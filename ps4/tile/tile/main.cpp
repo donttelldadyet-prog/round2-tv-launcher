@@ -81,7 +81,8 @@ unsigned char *stbi_load_from_memory(unsigned char const *buffer, int len, int *
 }
 
 #include "draw.h"
-#define TILE_V "0.22"   /* 0.22 (Karen 28 Nov 3:59am): the loading screen keeps its profiles (helper board only when it has rows, an empty board mid-load keeps them, one crew bar when there are none) and gets the older loading bar back under the reader */
+#define TILE_V "0.23"   /* 0.23 (owner 29 Nov 6:06pm video): the old profile list (face, name, Next/Loading/Ready, one by one) drawn small on the memory card, the loading row has a thin bar from the helper's games; rows kept for the whole loading screen (no flicker) */
+/* 0.22   /* 0.22 (Karen 28 Nov 3:59am): the loading screen keeps its profiles (helper board only when it has rows, an empty board mid-load keeps them, one crew bar when there are none) and gets the older loading bar back under the reader */
 /* 0.21   /* 0.21 (owner 27 Nov 11:37pm, Karen's member journey v5): real card shape; Scan waits with an empty deck + dashed outline (the card comes from the phone's Load); Loading = the card drops into a reader with a bar per profile (list dropped); Ready without wiggle; bigger LCD-style closing countdown */
 /* 0.20   /* 0.20 (owner 27 Nov 12:29pm, Karen's save screen v4): the orb on Scan + Ready is replaced by a memory card that wakes when a phone scans, slides into a save deck (on the phone's swipe-up or by itself) and lights the crew's room passport; scan-screen polls every 4 s */
 /* 0.19   /* 0.19: frames drawn in normal memory, then copied to the screen (the screen memory is very slow to read) */
@@ -264,7 +265,7 @@ int main() {
       if (lv_ok) { strcpy(st, lv_state == 'l' ? "loading" : "done"); }   /* 0.13: the helper on this PS4 knows best */
       AC = hexc(co, GOLD); busy = !strcmp(st, "loading") || !strcmp(st, "reset");
       { char bd[640]; pthread_mutex_lock(&mx); strcpy(bd, g_board); pthread_mutex_unlock(&mx); if (lv_ok && lv_board[0]) strcpy(bd, lv_board);   /* 0.22 (Karen 28 Nov 3:59am: LOADING 0/0, rows flick on and off): the helper's board only when it has rows, else the engine's */
-        int keep_bn = B.bn; if (!bd[0] && busy && keep_bn > 0) goto board_done;   /* 0.22: an empty board mid-load keeps the rows we had */
+        int keep_bn = B.bn; if (!bd[0] && keep_bn > 0 && (busy || mode == 1 || mode == 2)) goto board_done;   /* 0.22: an empty board mid-load keeps the rows we had; 0.23 (owner video 29 Nov: rows flicker): for the whole Loading/Ready screen, not just while 'busy' */
         B.bn = 0; { char *p = bd;
         while (*p && B.bn < 5) { char *e = strchr(p, '|'); if (e) *e = 0; char *f[4] = { p, (char *)"", (char *)"", (char *)"" }; int k = 1;
           for (char *q = p; *q && k < 4; q++) if (*q == '~') { *q = 0; f[k++] = q + 1; }
@@ -307,7 +308,8 @@ int main() {
         int pd = lv_ok ? lv_pd : done, pt = lv_ok ? lv_pt : total; static int lastk = -1; static double since2 = 0; int key = bnd * 100 + pd; if (key != lastk) { lastk = key; since2 = now_s(); }
         double tt = now_s() - since2; float inside = bli && pt > 0 ? ((float)pd + (float)(0.9 * (1.0 - 1.0 / (1.0 + tt / 20.0)))) / pt : (bli ? (float)(0.5 * (1.0 - 1.0 / (1.0 + tt / 15.0))) : 0);
         if (inside > 0.98f) inside = 0.98f; float want = ((float)bnd + inside) / bnt; shown += (want - shown) * 0.06f; if (shown > want) shown = want;
-        S.pmode = 1; S.prog = shown; snprintf(S.plab, sizeof S.plab, "%d of %d profile%s ready", bnd, bnt, bnt == 1 ? "" : "s"); }
+        S.pmode = 1; S.prog = shown; snprintf(S.plab, sizeof S.plab, "%d of %d profile%s ready", bnd, bnt, bnt == 1 ? "" : "s");
+        { static float rs = 0; float rw = bli ? (pt > 0 ? ((float)pd + (float)(0.9 * (1.0 - 1.0 / (1.0 + tt / 20.0)))) / pt : inside) : 0; if (rw > 0.98f) rw = 0.98f; if (rw < rs - 0.3f) rs = rw; rs += (rw - rs) * 0.08f; S.rprog = rs; } }   /* 0.23: the loading row's own bar = its games, from the helper */
       else if (total > 0) { static int lastdone = -1; static double since = 0; if (done != lastdone) { lastdone = done; since = now_s(); }
         double t = now_s() - since; float creep = done < total ? (float)(0.9 * (1.0 - 1.0 / (1.0 + t / 20.0))) : 0;   /* 0.09: inside a game */
         float want = ((float)done + creep) / total; shown += (want - shown) * 0.06f; if (shown > want) shown = want;

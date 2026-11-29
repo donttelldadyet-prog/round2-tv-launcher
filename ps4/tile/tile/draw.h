@@ -179,7 +179,7 @@ static void fonts_load(Fonts &F, FontLoad L, void *x) {
 }
 
 /* ---- screen state (what the engine + the helper said) ---- */
-struct TScr { char room[32], rname[32], url[200], crew[48], since[8], valid[8], title[80], line[200], line2[200], err[96], st[24], plab[96]; Color AC; int busy, done; float prog; int pmode; };
+struct TScr { char room[32], rname[32], url[200], crew[48], since[8], valid[8], title[80], line[200], line2[200], err[96], st[24], plab[96]; Color AC; int busy, done; float prog; int pmode; float rprog; };   /* 0.23: rprog = the loading profile's own games (helper) */
 
 /* positions (mockup, 1920x1080) */
 static const int LX = 130, RX = 1790, OCX = 960, OCY = 570, ORB_R = 165, ARC_R = 260, QX = 1440, QY = 330, QS = 300;
@@ -753,7 +753,43 @@ static void mc5_label(const Fonts &F, const TScr &S, const Spr &P, int dy, int k
 }
 /* 2 · Loading: the card drops into the reader (0.7 s, a little bounce), bars fill per profile, faces pop on the label */
 static double g_lit[5]; static char g_litc[5];
-static void load_v5(const Fonts &F, const TCfg &C, const TScr &S, const TRows &B, double now, double it) {
+/* 0.23 (owner 29 Nov 6:06pm video: "the loading bars keep flickering … just squeeze the design from the previous designs onto the
+   memory card"): the old list – face, name, Next / Loading / Ready, one by one as the helper finishes each – drawn small on the card.
+   The loading row carries a thin bar filled by the helper's games for that profile. */
+static void mini_badge(const Fonts &F, int xr, int cy, int kind, double t) {
+  const char *lab = kind == 1 ? "Loading" : kind == 2 ? "Ready" : kind == 3 ? "Ask staff" : kind == 4 ? "Clearing" : kind == 5 ? "Next" : "Waiting";
+  Color c = kind == 1 || kind == 4 ? YEL : kind == 2 ? GREEN : kind == 3 ? RED : LAV; int ba = kind == 0 || kind == 5 ? 89 : 125;
+  int tw = textw(F.sb15, lab), w = 8 + 8 + 5 + tw + 8, x = xr - w;
+  rrline(x, cy - 10, w, 20, 10, 1, c, ba);
+  int da = (kind == 1 || kind == 4) ? (int)(255 * (0.25f + 0.75f * (0.5f + 0.5f * cosf((float)t * 7.85f)))) : 255; circ((float)(x + 12), (float)cy, 3.5f, c, da);
+  text(F.sb15, lab, x + 8 + 8 + 5, bl(F.sb15, cy - 8, 17), c);
+}
+static void card_rows(const Fonts &F, const TScr &S, TRows &B, double t, int x0, int y0, int w) {
+  const int RH = 27, RS = 29;
+  for (int i = 0; i < B.bn; i++) { if (B.lit[i]) continue; char c = B.bst[i]; if ((c == 'd' || c == 'f' || c == 'u') && t - B.last_lit >= 0.45) { B.lit[i] = 1; B.lit_t[i] = t; B.last_lit = t; } break; }   /* same one-by-one as the old list */
+  for (int i = 0; i < B.bn && i < 5; i++) {
+    int y = y0 + i * RS, L = B.lit[i], active = !L && (B.bst[i] == 'c' || B.bst[i] == 'l'); double since = L ? t - B.lit_t[i] : 0; char c = B.bst[i];
+    if (L && c != 'f') { rrect(x0, y, w, RH, 9, GREEN, 22); rrline(x0, y, w, RH, 9, 1, GREEN, 110); }
+    else { rrect(x0, y, w, RH, 9, BLACK, 70); rrline(x0, y, w, RH, 9, 1, WHITE, 22); }
+    if (L && since < 0.6) rrect(x0, y, w, RH, 9, S.AC, (int)(90 * (1 - since / 0.6)));
+    if (active) { double ph = fmod(t, 1.6) / 1.6; int sx = x0 - 60 + (int)(ph * (w + 120)); clip(x0 + 2, y + 1, x0 + w - 2, y + RH - 1);
+      for (int xx = sx - 40; xx < sx + 40; xx++) { int a = 26 - abs(xx - sx) * 26 / 40; for (int yy = y + 1; yy < y + RH - 1; yy++) blend(xx, yy, WHITE, a); } noclip();
+      int bw = (int)((w - 20) * (S.rprog > 0.04f ? S.rprog : 0.04f)); rrect(x0 + 10, y + RH - 4, w - 20, 2, 1, WHITE, 30); rrect(x0 + 10, y + RH - 4, bw, 2, 1, YEL, 255); }
+    const char *nm = L ? B.btgt[i] : B.bcur[i]; int room = i == 0; float cx = (float)(x0 + 15), cy = (float)(y + RH / 2);
+    Color ac = room ? S.AC : AVC[(i + 3) % 4]; circ(cx, cy, 10, ac, 255);
+    char l[2] = { room ? (S.rname[0] ? S.rname[0] : 'R') : (nm[0] ? nm[0] : '?'), 0 }; if (l[0] >= 'a' && l[0] <= 'z') l[0] -= 32; int lw = textw(F.pix12, l); text(F.pix12, l, (int)cx - lw / 2 + 1, (int)cy + 6, room ? DARK : WHITE);
+    int kind = L ? (c == 'f' ? 3 : 2) : c == 'c' ? 4 : c == 'l' ? 1 : c == 'w' ? 5 : 0;
+    int bwid = 8 + 8 + 5 + textw(F.sb15, kind == 1 ? "Loading" : kind == 2 ? "Ready" : kind == 3 ? "Ask staff" : kind == 4 ? "Clearing" : kind == 5 ? "Next" : "Waiting") + 8;
+    int nx = x0 + 31, nr = x0 + w - 6 - bwid - 6, by = bl(F.sb16, y + 5, 18);
+    clip(nx, y + 1, nr, y + RH - 1);
+    if (L && strcmp(B.bcur[i], B.btgt[i]) && since < 0.55) { float k = (float)(since / 0.55);   /* "Player 1" turns into the member */
+      GA = (int)(255 * (1 - k)); text(F.sb16, B.bcur[i], nx, by - (int)(k * 14), WHITE); GA = (int)(255 * k); text(F.sb16, B.btgt[i], nx, by + 14 - (int)(k * 14), WHITE); GA = 255; }
+    else text(F.sb16, nm, nx, by, L || active ? WHITE : LAV);
+    noclip();
+    mini_badge(F, x0 + w - 6, (int)cy, kind, t);
+  }
+}
+static void load_v5(const Fonts &F, const TCfg &C, const TScr &S, TRows &B, double now, double it) {
   static const float T[] = { 0, .55f, .7f, .8f, .9f }, V[] = { -560, 8, -6, 2, 0 }; int dy = it < 0.9 ? (int)kf(T, V, 5, (float)it) : 0;
   static double last_it = 1e9; if (it < last_it) memset(g_litc, 0, sizeof g_litc); last_it = it;   /* a new Loading screen */
   int n = B.bn > 5 ? 5 : B.bn, nd = 0, nl = 0; for (int i = 0; i < n; i++) { char c = B.bst[i]; if (c == 'd' && g_litc[i] != 'd') g_lit[i] = now; g_litc[i] = c; if (c == 'd') nd++; if (c == 'l') nl = 1; }
@@ -768,19 +804,11 @@ static void load_v5(const Fonts &F, const TCfg &C, const TScr &S, const TRows &B
     int by = SPR_L.y + dy + 130, bx = SPR_L.x + 28, tx = bx + 28, tw = MCW - 56 - 28 - 26; circ((float)(bx + 10), (float)(by + 10), 10, S.AC, 255);
     char l[2] = { (S.crew[0] ? S.crew[0] : (g_mc.crew[0] ? g_mc.crew[0] : 'R')), 0 }; if (l[0] >= 'a' && l[0] <= 'z') l[0] -= 32; int lw2 = textw(F.pix12, l); text(F.pix12, l, bx + 10 - lw2 / 2 + 1, by + 16, DARK);
     rrect(tx, by + 5, tw, 10, 5, WHITE, 20); float f = S.pmode == 1 ? S.prog : (float)(0.5 - 0.5 * cos(now * 2.0)) * 0.6f; if (f > 0.02f) rrect(tx, by + 5, (int)(tw * f), 10, 5, S.AC, 255); }
-  for (int i = 0; i < n; i++) {   /* one bar per profile */
-    int by = SPR_L.y + dy + 130 + i * 24, bx = SPR_L.x + 28; char c = B.bst[i]; Color cc = i == 0 ? S.AC : AVC[(i + 3) % 4];
-    circ((float)(bx + 10), (float)(by + 10), 10, cc, 255); char l[2] = { i == 0 ? (S.rname[0] ? S.rname[0] : 'R') : (B.btgt[i][0] ? B.btgt[i][0] : '?'), 0 }; if (l[0] >= 'a' && l[0] <= 'z') l[0] -= 32;
-    int lw2 = textw(F.pix12, l); text(F.pix12, l, bx + 10 - lw2 / 2 + 1, by + 16, i == 0 ? DARK : WHITE);
-    int tx = bx + 28, tw = MCW - 56 - 28 - 26; rrect(tx, by + 5, tw, 10, 5, WHITE, 20);
-    float f = c == 'd' ? 1.f : c == 'l' ? (float)(0.15 + 0.7 * (0.5 - 0.5 * cos(fmod(now - g_lit[i], 3.0) * 1.047))) : 0.f; if (c == 'l' && S.prog > 0) f = fmaxf(f, 0.2f);
-    if (f > 0) { rrect(tx, by + 5, (int)(tw * f), 10, 5, cc, 255); glow_box(tx, by + 5, (int)(tw * f), 10, 5, 8, cc, 70); }
-    if (c == 'd') { int kx = tx + tw + 8, ky = by + 10; for (int q = 0; q < 6; q++) rect(kx + q, ky + q / 2, 2, 2, GREEN); for (int q = 0; q < 10; q++) rect(kx + 5 + q, ky + 3 - q, 2, 2, GREEN); }
-    if (c == 'f') text(F.pix12, "!", tx + tw + 8, by + 16, RED); }
+  else card_rows(F, S, B, now, SPR_L.x + 16, SPR_L.y + dy + 128, MCW - 32);   /* 0.23: the old list, small, on the card */
   { float pr = n ? (float)nd / n : 0; int ex = SPR_L.x + MCW - 4, y1 = SPR_L.y + dy + MCH - 60, y0 = y1 - (int)((MCH - 100) * pr);   /* the charging line */
     for (int y = y0; y < y1; y++) { blend(ex, y, S.AC, 255); blend(ex - 1, y, S.AC, 160); for (int g = 2; g < 9; g++) blend(ex - g, y, S.AC, 60 - g * 6); } }
   noclip();
-  for (int i = 0; i < n; i++) if (B.bst[i] == 'd') { mc_sparks(now, g_lit[i], i % 7, (float)(SPR_L.x + MCW - 30), (float)(SPR_L.y + dy + 140 + i * 24));
+  for (int i = 0; i < n; i++) if (B.bst[i] == 'd') { mc_sparks(now, g_lit[i], i % 7, (float)(SPR_L.x + MCW - 30), (float)(SPR_L.y + dy + 141 + i * 29));
     if (now - g_lit[i] < 0.6) glow_box(RDX - 144, RDCUT, 288, 26, 7, 22, S.AC, (int)(200 * (1 - (now - g_lit[i]) / 0.6))); }
   if (it >= 0.55 && it < 1.3) glow_box(RDX - 144, RDCUT, 288, 26, 7, 30, S.AC, (int)(220 * (1 - (it - 0.55) / 0.75)));   /* the reader lights as the card lands */
   if (nl && !allset) { float q = (float)fmod(now, 1.4) / 1.4f; int sx = RDX - 228 + (int)(456 * q); for (int i = -40; i < 40; i++) blend(sx + i, RDCUT + 9 + 1, S.AC, (int)(160 * (1 - fabsf(i / 40.f))));   /* light sweep */ }
