@@ -198,6 +198,13 @@
      "what": "Karen's v6 phone member page: tick who's playing, hold and swipe the memory card up to load saves on the TV, light boxes in player colours, confetti and ✓ LOADED. Renew / pay waits for pricing.",
      "runs": "Engine (book.round2.sg/m)",
      "code": "round2sg-home · worker/web/member-card.js"
+    },
+    {
+     "name": "PS4 screenshots for testing (owner paused 30 Nov)",
+     "status": "planned",
+     "what": "A picture of a room PS4's screen, only for testing designs/fixes. Chosen way: Remote Play from the owner's laptop (free chiaki-ng app, registered once with the Add Device number on the PS4) – nothing changes on the PS4. Ruled out: the PS4's screenshot function called by the helper (crashed it; froze PS5s in others' tests) and pressing SHARE (owner). Paused 30 Nov 12:56am – not important.",
+     "runs": "Owner's laptop (chiaki-ng)",
+     "code": "round2sg-home HANDOFF (screenshot research 30 Nov)"
     }
    ]
   },
