@@ -6,7 +6,7 @@ body{width:960px;height:540px;overflow:hidden;position:relative;--room:#4DB848;-
 .glow{position:absolute;inset:0;background:radial-gradient(38% 46% at 50% 52%, color-mix(in srgb, var(--room) calc(var(--b,30) * 1%), transparent) 0%, transparent 70%),linear-gradient(180deg,#0d0a16 0%,#06050a 100%)}
 canvas{position:absolute;left:0;top:0}
 .shade{position:absolute;inset:0;background:repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0, rgba(0,0,0,.18) 1px, transparent 1px, transparent 3px),linear-gradient(90deg, rgba(6,5,10,.55) 0%, rgba(6,5,10,.2) 28%, rgba(6,5,10,0) 48%, rgba(6,5,10,0) 62%, rgba(6,5,10,.35) 100%)}
-.wm{position:absolute;left:56px;top:20px;font:700 23px C;letter-spacing:.2em;line-height:24px;padding:0 4px 0 7px;border-left:1.5px solid var(--ink);border-right:1.5px solid var(--ink)}
+.wm{position:absolute;left:56px;top:20px;height:24px;width:auto}
 .keys{position:absolute;left:56px;bottom:22px;font:8px P;letter-spacing:.12em;color:var(--mute);word-spacing:.4em}
 .addr{position:absolute;right:56px;bottom:22px;font:8px P;letter-spacing:.12em;color:var(--mute)}
 .card{position:absolute;right:56px;bottom:48px;width:176px;padding:9px 10px 10px;background:rgba(10,8,18,.78)}
@@ -15,7 +15,7 @@ canvas{position:absolute;left:0;top:0}
 .card s{display:block;margin-top:4px;text-decoration:none;font:600 9px C;letter-spacing:.14em;color:var(--ink)}
 </style></head><body>
 <img id="scene" style="display:none"><div class="glow" id="g"></div><canvas id="c" width="960" height="540"></canvas><div class="shade" id="sh"></div>
-<div class="wm">ROUND2</div>
+<img class="wm" src="round2-logo.png" alt="Round2">
 <div class="card"><div class="k">* THIS ROOM<i>MEMBER</i></div><b id="rn">KAEDEN</b><s>ROUND2 MEMBER . P1 READY</s></div>
 <div class="keys" id="keys">[O] SELECT &nbsp; [&lt;&gt;] MOVE &nbsp; [PS] HOME</div><div class="addr">20 HAJI LANE . SINGAPORE</div>
 <script>

@@ -73,6 +73,8 @@ def main():
     ap.add_argument("--hd", action="store_true", help="HD test (owner 29 Nov 10:45pm 'can we increase resolution'): the frame (wordmark, room card,"
                     " key line, address) is its own sharp 1920x1080 layer (DXT5, own actor in front); --overlay is then the soft layer only"
                     " (glow + scanlines, baked into the frames) and --sharp the text layer; 16 video frames (2 s loop) to fit 6 MiB")
+    ap.add_argument("--label", help="the 16-character end of the content ID (default MEMBER<ROOM>[ST|HD]); from v1.0.2 one per version, e.g. MEMBERKAEDEN0102 – a new version installs beside the old one and member loads switch to it")
+    ap.add_argument("--thumb", help="740x416 theme picture (default design/ps4-theme/previews/theme-thumbnail.png)")
     ap.add_argument("--sharp", help="sharp text layer PNG (1920x1080, transparent) for --hd")
     o = ap.parse_args()
     global N, SEAM
@@ -82,8 +84,8 @@ def main():
     rooms = rooms.get("rooms", rooms)
     colour = rooms[o.room]["colour"].lstrip("#").upper()
     tj = json.load(open(os.path.join(o.design, "ps4-theme", "theme.json")))
-    cid = content_id(o.room, o.static, o.hd)
-    tag = o.room + ("_static" if o.static else "_hd" if o.hd else "")
+    cid = content_id(o.room, o.static, o.hd) if not o.label else "UP0000-RTWO00002_00-" + o.label.upper()[:16].ljust(16, "0")
+    tag = o.room + ("_static" if o.static else "_hd" if o.hd else "") + ("_" + o.label.lower()[-4:] if o.label else "")
     work = os.path.join(o.out, "work-" + tag); shutil.rmtree(work, ignore_errors=True)
     c = os.path.join(work, "content"); os.makedirs(c)
 
@@ -129,7 +131,7 @@ def main():
 
     # --- pictures + icons ---
     tx = os.path.join(c, "texture"); fi = os.path.join(tx, "function_icon"); os.makedirs(fi)
-    Image.open(os.path.join(o.design, "ps4-theme", "previews", "theme-thumbnail.png")).convert("RGBA").resize((740, 416), Image.LANCZOS).save(os.path.join(tx, "preview.png"))
+    Image.open(o.thumb or os.path.join(o.design, "ps4-theme", "previews", "theme-thumbnail.png")).convert("RGBA").resize((740, 416), Image.LANCZOS).save(os.path.join(tx, "preview.png"))
     for n in ICONS:
         for suf, sz in (("", 128), ("_glow", 152)):
             im = Image.open(os.path.join(o.design, "ps4-theme", "icons", n + suf + ".png")).convert("RGBA")
