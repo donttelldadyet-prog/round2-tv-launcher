@@ -50,7 +50,7 @@
 #if defined(R2_V116)
 #define R2_VERSION "1.1.116"   /* 20 Nov 7:10pm: round2_shell4 crashed Kaeden's menu on auto-load -> 1.1.116 test = release code, no auto-load */
 #elif R2_SHELL
-#define R2_VERSION "1.1.158"   /* 1.1.158 read-only theme probe "/_theme.<a>.<b>" (owner 29 Nov 6:58pm: member profiles get the room theme – find where the PS4 keeps it, Kaeden first); 1.1.157 1.1.157 a profile whose picture was reset (clean slate) gets it again - the "same picture" note no longer skips it; 1.1.156 1.1.156 a waiting picture is checked every 2 s (was once a minute - missed a 22-s sign-out); the tile is closed as soon as the menu add-on has logged everyone out after a load; 1.1.155 the tile is closed for real ~40 s after a member load if it is still open (its own exit only goes to the home screen);  1.1.154 the tile is no longer closed by the tile-update check unless an update is really there (it closed the tile mid-countdown) + a kept player's picture is put on too; 1.1.153 a member's picture that couldn't go on a signed-in profile is put on as soon as it signs out (av-pending.txt); 1.1.152 "/_memadd" = a second crew joins the room on the free profiles (nobody else's profile is touched) + a profile taking a NEW player is released first when it holds someone else's games; 1.1.151 Round2 tile first on the home screen after each load / clean slate (/_fold.pin); 1.1.150 old full-size cloud saves re-sent slim after a load; 1.1.149 tile-live.txt for the tile + batch end no longer early; 1.1.148 load board for the tile's profile cards; 1.1.147 report straight after a PKG download ends (next job starts in 1-3 min, not up to 15); 1.1.146 folder INSERT no longer cut; 1.1.145 /_fold.set + /_fold.del on every profile; 1.1.144 /_fold.list + /_fold.ren (home-screen folders); 1.1.143 /_tail.<file>@<line> reads from the top; 1.1.142 appdb-short.txt; 1.1.141 /_appdb read-only home-folder probe; 1.1.140 crash log says where; 1.1.139 empty pieces not sent + replays left out of member saves + /_resend; 1.1.138 stale save-list row replaced + failed part-making taken back; 1.1.117 shell5 + one try; 1.1.118 shell6, /_shtest end; 1.1.119 shell7 + fg.txt + pop-up after the tile closes; 1.1.120 tile download straight to a file; 1.1.121 bundles via a file + light reports during member loads; 1.1.122 "part already exists" = use it; 1.1.123 pre-load backup to the cloud AFTER the load; 1.1.124 switch = release the other profiles first, fast fg, shell9; 1.1.137 save downloads straight to files + fingerprints + no member upload after a failed load */
+#define R2_VERSION "1.1.159"   /* 1.1.159 theme copy test "/_themecopy.<from>.<to>" + "/_themeundo.<to>" (settings 6401-6403, Kaeden test bench); 1.1.158 1.1.158 read-only theme probe "/_theme.<a>.<b>" (owner 29 Nov 6:58pm: member profiles get the room theme – find where the PS4 keeps it, Kaeden first); 1.1.157 1.1.157 a profile whose picture was reset (clean slate) gets it again - the "same picture" note no longer skips it; 1.1.156 1.1.156 a waiting picture is checked every 2 s (was once a minute - missed a 22-s sign-out); the tile is closed as soon as the menu add-on has logged everyone out after a load; 1.1.155 the tile is closed for real ~40 s after a member load if it is still open (its own exit only goes to the home screen);  1.1.154 the tile is no longer closed by the tile-update check unless an update is really there (it closed the tile mid-countdown) + a kept player's picture is put on too; 1.1.153 a member's picture that couldn't go on a signed-in profile is put on as soon as it signs out (av-pending.txt); 1.1.152 "/_memadd" = a second crew joins the room on the free profiles (nobody else's profile is touched) + a profile taking a NEW player is released first when it holds someone else's games; 1.1.151 Round2 tile first on the home screen after each load / clean slate (/_fold.pin); 1.1.150 old full-size cloud saves re-sent slim after a load; 1.1.149 tile-live.txt for the tile + batch end no longer early; 1.1.148 load board for the tile's profile cards; 1.1.147 report straight after a PKG download ends (next job starts in 1-3 min, not up to 15); 1.1.146 folder INSERT no longer cut; 1.1.145 /_fold.set + /_fold.del on every profile; 1.1.144 /_fold.list + /_fold.ren (home-screen folders); 1.1.143 /_tail.<file>@<line> reads from the top; 1.1.142 appdb-short.txt; 1.1.141 /_appdb read-only home-folder probe; 1.1.140 crash log says where; 1.1.139 empty pieces not sent + replays left out of member saves + /_resend; 1.1.138 stale save-list row replaced + failed part-making taken back; 1.1.117 shell5 + one try; 1.1.118 shell6, /_shtest end; 1.1.119 shell7 + fg.txt + pop-up after the tile closes; 1.1.120 tile download straight to a file; 1.1.121 bundles via a file + light reports during member loads; 1.1.122 "part already exists" = use it; 1.1.123 pre-load backup to the cloud AFTER the load; 1.1.124 switch = release the other profiles first, fast fg, shell9; 1.1.137 save downloads straight to files + fingerprints + no member upload after a failed load */
 #else
 #define R2_VERSION "1.1.114"
 #endif
@@ -3471,6 +3471,36 @@ static void look_theme(const char *spec) {
     snprintf(v, sizeof v, "%d", nr); look_kv("config/ranges", v); }
   if (lg) fclose(lg); look_kv("theme/log", lp);
 }
+/* 1.1.159: the probe (main 16c45cc6 vs Player 2 on Kaeden, 29 Nov 7:06pm) found the profile settings 6401 / 6402 / 6403 differ
+   (main 0 / 0x2cc60 / 51, untouched profile 1 / 0x2cc40 / 1) – most likely the theme (51 = the room's colour theme?). TEST, one
+   profile at a time: "/_themecopy.<from>.<to>" copies those three from one profile to another (never onto the main profile, not
+   while a game is open, not onto a signed-in profile); the old values go to /data/round2/theme/undo-<to>.txt first;
+   "/_themeundo.<to>" puts them back. Reads back after writing. */
+static const long THK[3] = { 0x6401, 0x6402, 0x6403 };
+static int theme_guard(uint32_t to) {
+  char run[32]; running_title(run, sizeof run); if (run[0] && strcmp(run, "RTWO00001")) { look_kv("theme/refused", "a game is open"); return 0; }
+  if (to == r2_main_user()) { look_kv("theme/refused", "never the main profile"); return 0; }
+  UserIdList ul; memset(&ul, 0xff, sizeof ul); if (sceUserServiceGetLoginUserIdList(&ul) == 0) for (int i = 0; i < 4; i++) if ((uint32_t)ul.userId[i] == to) { look_kv("theme/refused", "that profile is signed in - sign it out first"); return 0; }
+  return 1;
+}
+static void look_themecopy(const char *spec) {
+  char ua[16] = "", ub[16] = "", k[48], v[96]; int undo = !strncmp(spec, "/_themeundo.", 12);
+  if (undo ? sscanf(spec, "/_themeundo.%8[0-9a-f]", ub) != 1 : sscanf(spec, "/_themecopy.%8[0-9a-f].%8[0-9a-f]", ua, ub) != 2) { look_kv("theme/error", "use /_themecopy.<from>.<to> or /_themeundo.<to>"); return; }
+  uint32_t to = (uint32_t)strtoul(ub, 0, 16); long B = prof_slot_base(to), A = undo ? 0 : prof_slot_base((uint32_t)strtoul(ua, 0, 16));
+  if (!B || (!undo && !A)) { look_kv("theme/error", "no such profile"); return; }
+  if (!theme_guard(to)) return;
+  mkdir("/data/round2/theme", 0777); char up[80]; snprintf(up, sizeof up, "/data/round2/theme/undo-%s.txt", ub);
+  int nv[3], ov[3];
+  for (int i = 0; i < 3; i++) { ov[i] = 0; sceRegMgrGetInt(B + THK[i], &ov[i]); }
+  if (undo) { FILE *f = fopen(up, "r"); if (!f || fscanf(f, "%d %d %d", &nv[0], &nv[1], &nv[2]) != 3) { if (f) fclose(f); look_kv("theme/error", "no undo file for that profile"); return; } fclose(f); }
+  else { for (int i = 0; i < 3; i++) { nv[i] = 0; sceRegMgrGetInt(A + THK[i], &nv[i]); }
+    if (!file_exists(up)) { FILE *f = fopen(up, "w"); if (!f) { look_kv("theme/error", "can't save the undo values"); return; } fprintf(f, "%d %d %d\n", ov[0], ov[1], ov[2]); fclose(f); } }   /* keeps the FIRST old values */
+  int rc = 0; for (int i = 0; i < 3; i++) rc |= sceRegMgrSetInt(B + THK[i], nv[i]);
+  for (int i = 0; i < 3; i++) { int x = 0; sceRegMgrGetInt(B + THK[i], &x); snprintf(k, sizeof k, "theme/%04lx", THK[i]); snprintf(v, sizeof v, "%d -> %d (read back %d)", ov[i], nv[i], x); look_kv(k, v); }
+  snprintf(v, sizeof v, "%d", rc); look_kv("theme/write-rc", v);
+  sv_log("theme: %s %s -> %s: 6401-6403 %d/%d/%d -> %d/%d/%d (rc %d)", undo ? "undo" : "copy", undo ? "-" : ua, ub, ov[0], ov[1], ov[2], nv[0], nv[1], nv[2], rc);
+  if (undo && !rc) unlink(up);
+}
 static void look_copy(const char *spec) {
   char st[16] = ""; cl_rd("state", st, sizeof st);
   if (strcmp(spec, "/_copy.all")) { look_kv("copy/error", "bad spec (use /_copy.all)"); return; }
@@ -5165,6 +5195,7 @@ static void do_look(const char *key, const char *cid, const char *body) {
     else if (!strncmp(t, "/_memplay.", 10) || !strncmp(t, "/_memadd.", 9)) look_memplay(key, t); /* 1.1.90; 1.1.152 add */
     else if (!strncmp(t, "/_regscan.", 10)) look_regscan(t); /* 1.1.97 */
     else if (!strncmp(t, "/_theme.", 8)) look_theme(t); /* 1.1.158: read-only theme probe */
+    else if (!strncmp(t, "/_themecopy.", 12) || !strncmp(t, "/_themeundo.", 12)) look_themecopy(t); /* 1.1.159 */
     /* 1.1.92: "/_padoff" removed - scePadDisconnectDevice hung the helper on Kaeden (1.1.91) */
     else if (!strcmp(t, "/_padoff.on")) { put_file("/data/round2/padoff-on", "1"); look_kv("padoff/auto", "on"); }
     else if (!strcmp(t, "/_padoff.off")) { unlink("/data/round2/padoff-on"); look_kv("padoff/auto", "off"); }
