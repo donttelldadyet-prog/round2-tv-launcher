@@ -17,7 +17,12 @@ jobs:
         run: |
           curl -fsSL --retry 3 -o lounge.mp4 "https://video.wixstatic.com/video/a46627_2584053005bc4034ace51b97bb5e89aa/file"
           ls -la lounge.mp4
+          # the real Round2 logo (white) - owner 29 Nov 10:53pm: "use our logo, make this a rule"
+          curl -fsSL --retry 3 -o round2-logo.webp "https://static.wixstatic.com/media/a46627_0c92a12b5ec442aeaaa57c744095d829~mv2.webp"
+          curl -fsSL --retry 3 -o round2-logo-1200.png "https://static.wixstatic.com/media/a46627_0c92a12b5ec442aeaaa57c744095d829~mv2.webp/v1/fit/w_1200,h_1200,q_100/logo.png" || true
+          ls -la round2-logo*
       - name: Upload to release ps4-theme-src
         run: |
           gh release view ps4-theme-src >/dev/null 2>&1 || gh release create ps4-theme-src --title "PS4 theme sources" --notes "Room background videos copied for the PS4 member theme build. Not used by the TVs." --prerelease --latest=false
-          gh release upload ps4-theme-src lounge.mp4 --clobber
+          gh release upload ps4-theme-src lounge.mp4 round2-logo.webp --clobber
+          if [ -s round2-logo-1200.png ]; then gh release upload ps4-theme-src round2-logo-1200.png --clobber; fi
