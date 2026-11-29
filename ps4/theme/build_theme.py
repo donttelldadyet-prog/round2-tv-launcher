@@ -85,7 +85,7 @@ def main():
     colour = rooms[o.room]["colour"].lstrip("#").upper()
     tj = json.load(open(os.path.join(o.design, "ps4-theme", "theme.json")))
     cid = content_id(o.room, o.static, o.hd) if not o.label else "UP0000-RTWO00002_00-" + o.label.upper()[:16].ljust(16, "0")
-    tag = o.room + ("_static" if o.static else "_hd" if o.hd else "") + ("_" + o.label.lower()[-4:] if o.label else "")
+    tag = o.room + ("_static" if o.static else "_hd" if o.hd else "") + ("_" + o.label.lower()[-4:] if o.label and o.label.upper().startswith("MEMBER") else "_" + o.label.lower() if o.label else "")
     work = os.path.join(o.out, "work-" + tag); shutil.rmtree(work, ignore_errors=True)
     c = os.path.join(work, "content"); os.makedirs(c)
 

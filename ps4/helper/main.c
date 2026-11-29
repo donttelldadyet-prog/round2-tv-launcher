@@ -63,7 +63,7 @@ static void dns_file_sha(const char *path, char out[16]);
 static int file_exists(const char *p);
 static void put_file(const char *p, const char *txt);
 static void tile_ver(char *v, size_t n); static int tile_check(const char *key, int force); /* 1.1.87 */
-static void theme_member(uint32_t u, const char *why); static void theme_plain(uint32_t u, const char *why); /* 1.1.163 */
+static void theme_member(const char *key, uint32_t u, const char *mid, const char *sl, const char *why); static void theme_plain(uint32_t u, const char *why); /* 1.1.163 */
 static void look_thdl(const char *key, const char *spec); static void look_thinst(const char *spec); static void look_thprog(const char *spec); static void look_thset(const char *spec); static void look_themeread(void); static void look_shot(const char *key, const char *spec); /* 1.1.162 */
 static int may_rename(uint32_t uid); /* 1.1.100 */
 static int cl_rd(const char *f, char *b, size_t n); /* 1.1.108 */
@@ -2725,7 +2725,7 @@ static void look_prepmember(const char *spec) {
   if (tmain) sv_log("member prep: %s is the main profile - keeps the room's name", tu);
   else if (!may_rename(tid)) sv_log("member prep: profile %s is signed in - name left as it is", tu);
   else { int r = sceUserServiceSetUserName((int32_t)tid, shown); sv_log("member prep: profile %s renamed to '%s' (0x%08x)", tu, shown, (unsigned)r); }
-  if (!tmain) theme_member(tid, "member prep");   /* 1.1.163 */
+  if (!tmain) theme_member(0, tid, "", "", "member prep");   /* 1.1.163 */
   cl_begin("prep", nm);
   cl_wr("pos", "0\n"); cl_wr("stat", "0 %d 0 0\n", ng); cl_wr("index", ""); cl_wr("rtime", "0\n"); cl_wr("mode", "restore %s %s\n", stamp, su);
   cl_wr("state", ng ? "running\n" : "done\n"); clean_on = ng > 0;
@@ -2852,7 +2852,7 @@ static void look_memload(const char *key, const char *spec) {
     free(b); }
   fclose(td); free(ix); free(only);
   char shown[40]; snprintf(shown, sizeof shown, "%s", nm); for (char *c = shown; *c; c++) if (*c == '_') *c = ' ';
-  theme_member(uid, "member load");   /* 1.1.163 */
+  theme_member(key, uid, id, sl, "member load");   /* 1.1.163 */
   if (may_rename(uid)) { bpop_key("ren", "Naming the profile '%s'", shown); int rr = sceUserServiceSetUserName((int32_t)uid, shown); if (user_signed_in(uid)) sv_log("member load: signed-in profile %08x renamed to '%s' (0x%08x)", uid, shown, (unsigned)rr); } /* 1.1.100 */
   { char op[120], tv[80]; snprintf(op, sizeof op, "/data/round2/prep/owner_%s.txt", u); snprintf(tv, sizeof tv, "%s/%s", id, sl); mkdir("/data/round2/prep", 0777); put_file(op, tv); }
   char lab[48]; snprintf(lab, sizeof lab, "%s", nm);
@@ -2929,7 +2929,7 @@ static void memplay_one(const char *key, const char *spec, int allow_main) {
   snprintf(ms, sizeof ms, "/_memtag.%s.%s.%s", u, id, sl); look_mute = 1; look_memtag(ms); look_mute = 0;
   int r = (pick == mainu || !may_rename(pick)) ? -1 : sceUserServiceSetUserName((int32_t)pick, shown); /* the main keeps the room name */
   sv_log("member play: %s/%s '%s' -> profile %s, linked (no saves in the cloud yet; rename 0x%08x)", id, sl, shown, u, (unsigned)r);
-  theme_member(pick, "member play (new member)");   /* 1.1.163 */
+  theme_member(key, pick, id, sl, "member play (new member)");   /* 1.1.163 */
   if (pick == mainu) bpop("%s: ready on the main profile - just play", shown); else bpop("%s: profile ready - sign in as %s", shown, shown);
   snprintf(v, sizeof v, "%s%s new member - profile linked%s", pick == mainu ? "main " : "", u, pick == mainu ? "" : " and named"); look_kv("memplay/ready", v);
   { int bi = mb_idx(pick); if (bi >= 0 && bi < g_mb_n) { mb_refresh(bi); mb_set(bi, 'd', g_mb_cur[bi], shown); if (!file_exists("/data/round2/memq")) g_mb_end = (long long)time(0) + 180; } }   /* 1.1.148 */
@@ -2948,15 +2948,34 @@ static int ren_si(void) { struct stat st; return !stat("/data/round2/rename-sign
    ("/_thmember.<content id>" / "/_thmember.off"; Kaeden only so far). A member load puts that theme on every non-main profile it
    loads into (only if the theme is installed); the clean slate (session reset) and a released profile go back to the main profile's
    look (dc01 empty + dc02-dc07 copied from the main profile). Every change is logged ("member theme" / "theme:" lines in save.log). */
-static void theme_member(uint32_t u, const char *why) {
-  char cid[48] = ""; FILE *f = fopen("/data/round2/theme/member-cid.txt", "r"); if (!f) return; if (!fgets(cid, sizeof cid, f)) cid[0] = 0; fclose(f); cid[strcspn(cid, "\r\n ")] = 0;
-  if (strlen(cid) != 36 || u == r2_main_user()) return;
-  char p[160]; snprintf(p, sizeof p, "/user/addcont/I00000002/%s/ac.pkg", cid); if (!file_exists(p)) { sv_log("member theme: %s not installed - %08x keeps the room colour (%s)", cid, u, why); return; }
+static void theme_member(const char *key, uint32_t u, const char *mid, const char *sl, const char *why) {
+  /* 29 Nov 11:15pm (owner: "aliff may have 1 theme and karen may have another theme selected"): the player's OWN pick first – the
+     engine (/ps4/memtheme) answers what this member's player chose on the phone for this room: {cid} / {plain} / {none = no pick known}.
+     No pick known → this PS4's default member theme (member-cid.txt). A pick that isn't installed here yet → the default, logged. */
+  if (u == r2_main_user()) return;
+  char cid[48] = "", def[48] = "", src[24] = "default"; int plain = 0;
+  { FILE *f = fopen("/data/round2/theme/member-cid.txt", "r"); if (f) { if (!fgets(def, sizeof def, f)) def[0] = 0; fclose(f); def[strcspn(def, "\r\n ")] = 0; } }
+  if (strlen(def) != 36) def[0] = 0;
+  if (!def[0]) return;   /* member themes switched off on this PS4 */
+  if (key && mid && mid[0] && sl && sl[0]) {
+    char hdr[200], body[160], err[120]; unsigned char *d = 0; size_t len = 0; snprintf(hdr, sizeof hdr, "x-r2-ps4: %s\r\nContent-Type: application/json\r\n", key);
+    int n = snprintf(body, sizeof body, "{\"id\":\"%s\",\"mid\":\"%s\",\"sl\":\"%s\"}", console_id, mid, sl);
+    int st = r2tls_fetch(ENGINE_HOST, "POST", "/ps4/memtheme", hdr, body, (size_t)n, &d, &len, 4096, err, sizeof err);
+    if (st == 200 && d) { char *b = malloc(len + 1); if (b) { memcpy(b, d, len); b[len] = 0; char pv[8] = "";
+        jget(b, "cid", cid, sizeof cid); jget(b, "plain", pv, sizeof pv); if (pv[0] == '1') plain = 1; free(b); } }
+    else sv_log("member theme: engine %d %s - using the default", st, err);
+    free(d);
+    if (plain) snprintf(src, sizeof src, "their pick"); else if (strlen(cid) == 36) snprintf(src, sizeof src, "their pick"); else cid[0] = 0; }
+  if (plain) { theme_plain(u, "member picked the room colour"); return; }
+  if (!cid[0]) snprintf(cid, sizeof cid, "%s", def);
+  char p[160]; snprintf(p, sizeof p, "/user/addcont/I00000002/%s/ac.pkg", cid);
+  if (!file_exists(p)) { sv_log("member theme: %s (%s) not installed here - default instead", cid, src); snprintf(cid, sizeof cid, "%s", def); snprintf(src, sizeof src, "default"); snprintf(p, sizeof p, "/user/addcont/I00000002/%s/ac.pkg", cid);
+    if (!file_exists(p)) { sv_log("member theme: default %s not installed either - %08x keeps the room colour (%s)", cid, u, why); return; } }
   long B = prof_slot_base(u); if (!B) return;
   char sb[40]; memset(sb, 0, sizeof sb); snprintf(sb, sizeof sb, "%s", cid);
   int rc = sceRegMgrSetStr(B + 0xdc01, sb, 37); rc |= sceRegMgrSetInt(B + 0xdc02, 0); rc |= sceRegMgrSetInt(B + 0xdc03, -1); rc |= sceRegMgrSetInt(B + 0xdc06, 1); rc |= sceRegMgrSetInt(B + 0xdc07, 1);
   char rb[48] = ""; sceRegMgrGetStr(B + 0xdc01, rb, 37);
-  sv_log("member theme: %08x -> %s (%s, rc %d, read back %s, signed in %d)", u, cid, why, rc, strcmp(rb, cid) ? "WRONG" : "ok", user_signed_in(u));
+  sv_log("member theme: %08x -> %s (%s, %s %s/%s, rc %d, read back %s, signed in %d)", u, cid, src, why, mid ? mid : "-", sl ? sl : "-", rc, strcmp(rb, cid) ? "WRONG" : "ok", user_signed_in(u));
 }
 static void theme_plain(uint32_t u, const char *why) {
   uint32_t m = r2_main_user(); if (u == m) return; long B = prof_slot_base(u), A = prof_slot_base(m); if (!B || !A) return;
