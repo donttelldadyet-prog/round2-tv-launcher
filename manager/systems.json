@@ -37,7 +37,7 @@
     },
     {
      "name": "Background timers (3, each with its own allowance)",
-     "status": "test",
+     "status": "live",
      "what": "Cloudflare's free plan lets one run of the engine make only 50 requests to the outside (SimplyBook, HitPay, the TVs, Apple). Since 14 Nov the background jobs are split over three timers so they can't starve each other: main, every 5 min (1-hour reminders, alert re-sends, tonight's calendar: Auto wrap-up, noise rule for tonight + tomorrow); side, every 5 min a minute later (TV OKs, paid-but-not-booked, keys); sweep, every 10 min (after-midnight notes, noise rule further ahead). If a timer goes missing the main one does its jobs as before and the System check says so. New background jobs (PS4 game-save prep and clean-up, membership reminders, Madd payout) go in side or sweep, or get their own timer – 5 allowed, 3 used. Alerts themselves are sent from the engine's store, outside all of this.",
      "runs": "Cloudflare › round2-book › Triggers (3 schedules)",
      "code": "round2sg-home · worker/round2-book.js (scheduled) · System check step 'Background jobs: 3 timers'"
@@ -112,30 +112,30 @@
    "name": "Members & game saves",
    "items": [
     {
-     "name": "Membership (3 / 6 / 12 months)",
+     "name": "Membership – paid part (pricing on hold)",
      "status": "planned",
-     "what": "One member per phone number (the booker; group saves sit under them). Pitched at That's a wrap with the guest's own game and time played. Draft prices: 3 months S$15, 6 months S$25, 12 months S$30 'Best value' (pre-selected); each gives the same amount back as booking credit ('pays for itself on your next visit'). One-off payment via HitPay + renewal reminder; no auto-renew at first. Lapsed: saves frozen ~3 months, then deleted. Prices not final – watch sign-ups, plan picked and return visits for a month.",
+     "what": "Joining is free today (member page live). The paid part is on hold since 24 Nov while the owners decide prices: latest asked 27 Nov – S$20 for the first 2 months, then S$10 a month; renew 1 month S$10 / 3 months S$30. Waiting on that: HitPay sign-up, renew sheet, VALID TO on the card, expired = card LOCKED (\"Renew to load your saves\"), receipts in crew settings, reminder before expiry. Earlier draft (3 / 6 / 12 months for S$15 / 25 / 30 as booking credit) is replaced.",
      "runs": "Booking engine (members table) + sign-up page + control centre › Members (owner key)",
      "code": "not started · plan in chat 5 Nov 2026"
     },
     {
      "name": "Guest game saves (PS4)",
-     "status": "build",
-     "what": "Members continue their PS4 games on a later visit, in any room. One membership = up to 2 personal PS4 profiles (member + partner) next to the room's main profile. At login their profiles appear with their saves; at session end the saves go to the cloud and the profiles are removed. Non-members: their saves are parked (kept, tied to the booking) so they can still be given back if the guest signs up; the next guest starts clean. Never touched: Gran Turismo Sport's save in Max's main profile (fully unlocked – the racing-sim draw). Saves prepared on each PS4 ahead of the day's bookings so a dropped internet connection can't block a login.",
+     "status": "test",
+     "what": "Members continue their PS4 games on a later visit, in any room. One membership = up to 2 personal PS4 profiles (member + partner) next to the room's main profile. At login their profiles appear with their saves; at session end the saves go to the cloud and the profiles are removed. Non-members: their saves are parked (kept, tied to the booking) so they can still be given back if the guest signs up; the next guest starts clean. Never touched: Gran Turismo Sport's save in Max's main profile (fully unlocked – the racing-sim draw). Saves prepared on each PS4 ahead of the day's bookings so a dropped internet connection can't block a login. Where it stands (29 Nov): members join and log in on the phone (book.round2.sg/m, crews of up to 4 players), the PS4 tile shows the load, and a member's saves load into the room's profiles – working on Kaeden (the test bench) only, e.g. 27 Nov a GTA V save copied to a new member. Other rooms: not switched on yet (helper 1.1.114, no tile).",
      "runs": "Round2 PS4 helper (round2d, on every room PS4) · booking engine · Cloudflare storage (bucket round2-saves)",
      "code": "round2-tv-launcher branch ps4-helper folder ps4/ · round2sg-home worker/round2-book.js (ps4*) · full log: project doc ps4-game-saves.md"
     },
     {
      "name": "Member crews: claim codes + two crews in one room (22 Nov)",
      "status": "test",
-     "what": "Removing a player from a crew now gives a one-time code (30 days, shown on the crew's page under Removed players). The removed player types it when they join with their own phone (or a crew types it under 'Got a claim code?') and their saves move to that account – nothing is copied twice, and a PS4 that still has them tonight sends their saves to the new account. Two crews in one room: when a second crew logs in with the same TV code, their players go on the free Player profiles and the first crew's profiles stay as they are; each player's saves go back to their own crew. Needs PS4 helper 1.1.152 (on the test channel, not installed yet) – rooms on older helpers load one crew at a time as before. Also in 1.1.152: a profile taking a new player is cleared first when it still holds someone else's games.",
+     "what": "Removing a player from a crew now gives a one-time code (30 days, shown on the crew's page under Removed players). The removed player types it when they join with their own phone (or a crew types it under 'Got a claim code?') and their saves move to that account – nothing is copied twice, and a PS4 that still has them tonight sends their saves to the new account. Two crews in one room: when a second crew logs in with the same TV code, their players go on the free Player profiles and the first crew's profiles stay as they are; each player's saves go back to their own crew. Needs PS4 helper 1.1.152 or later: Kaeden (test bench) has it (1.1.157 since 28 Nov); the other rooms are on 1.1.114 and load one crew at a time as before. Also in 1.1.152: a profile taking a new player is cleared first when it still holds someone else's games.",
      "runs": "Booking engine (member page /m + claim codes) + PS4 helper 1.1.152 (test) · System check › Member claim codes"
     },
     {
-     "name": "PS4 save screen v4: memory card + save deck (27 Nov, Karen's design)",
-     "status": "testing",
-     "what": "On the PS4 tile the orb is replaced by a little memory card with eyes above a save deck. It wakes up when a phone with the room's code signs in (crew name, 'HI, <CREW>!'), slides into the deck when the guest swipes the card up on the phone (or by itself after a few seconds), lights the crew's room passport block by block and says SAVE FOUND n/7. The Ready screen shows the card in the deck (GAME SAVED / PRESS PS). New member PINs are 6 numbers.",
-     "runs": "Booking engine (loadst + act insert, /ps4/tile scrw/spass/sago/siago/pass, /ps4/tilecfg v_* words, member page swipe card) + PS4 tile 0.20 (Kaeden only) · System check › PS4 save screen v4"
+     "name": "PS4 tile – member save screen (Karen's design, now tile 0.24)",
+     "status": "test",
+     "what": "The PS4 tile guests see when a crew loads their saves – Karen's design, rebuilt as her designs came in: v4 memory card + save deck (27 Nov, tile 0.20), v5 card into a reader with a loading bar per profile (28 Nov, 0.21), flicker fixed by keeping the old working profile list (0.23), and 29 Nov tile 0.24: her loading-bar look on top of that working list, faces flying onto the card under the crew name, smooth hand-over between screens. Rule since 29 Nov: a new look only restyles the working loading bars, never new ones. On Kaeden only (the test bench; the other rooms have no tile yet). Next: the owner's check on Kaeden that nothing flickers, then a decision on putting the tile in the other rooms.",
+     "runs": "PS4 tile 0.24 (Kaeden) + booking engine (/ps4/tile, /ps4/tilecfg, member page) · System check › PS4 save screen v4"
     },
     {
      "name": "New member page + new PS4 tile screens (24 Nov, design's membership look)",
@@ -159,7 +159,7 @@
     {
      "name": "Game saves – still to build, in order",
      "status": "planned",
-     "what": "Done: restore 11.00 → 9.00 (16 Nov); game versions per room checked (16 Nov); whole-game move + removing leftovers (17 Nov). Next: 2) Make a save part the receiving profile doesn't have yet – most games add parts as people play (Minecraft Dungeons characters, Spider-Man snapshots, FC 24 settings), so a member's game often has parts the room's profile lacks; until then such a move is refused and nothing is written. 4) Member profile from start to end (name → sign in → restore → play → back up → sign out → remove). 5) Parking non-members' saves; clean slate (the removal step now exists). 6) Back up during the session + a to-do list on the PS4 that survives rest mode. 7) Prepare the day's saves from the bookings (one job at a time per PS4 – a new command replaces one not yet taken). 8) Guest login on the PS4 (QR). 9) Morning wake-up of booked rooms. Saves filed by member, not by PS4, so a second outlet works.",
+     "what": "Done: restore 11.00 → 9.00 (16 Nov); game versions per room (16 Nov); whole-game move + removing leftovers (17 Nov); making a save part the receiving profile doesn't have (17 Nov, proven in game); member profile start to end – back up to the member's cloud folder, clean slate, load into a renamed spare (19 Nov, Kaeden); member login on the phone + the PS4 tile instead of a QR app (19–29 Nov); clean slate after each session (18 Nov). Still to do, in order: 1) roll the member load out from Kaeden to the other rooms (newer helper + the tile, owner's OK per room); 2) prepare the day's members' saves early from the bookings (morning + after each clean slate) – needs how a booking is known to be a member; 3) cloud upload of the clean-slate copies switched on for members; 4) morning wake of booked rooms; 5) parking non-members' saves for a later sign-up. Saves are filed by member, not by PS4, so a second outlet works.",
      "runs": "PS4 helper + engine; owner at a PS4 for the checks on the TV"
     },
     {
@@ -169,14 +169,16 @@
      "runs": "—"
     },
     {
-     "name": "PS4 helper – speed-up and slimming (to do, owner 19 Nov)",
-     "status": "planned",
-     "what": "Score 19 Nov: starter 8/10, controller detector 9/10, helper 5/10. In order: 1) timing logs first (how long check-ins, handshakes and the 15-min report really take on a PS4). 2) Slim the helper 2.4 → ~1.6 MB: only the 2–3 certificates our engine needs (not ~140), drop a leftover test program, compiler settings for unused code; free ~620 KB of memory that big buffers hold all the time; stop ~8,000 diagnostic disk writes a day; the 15-min report skips what hasn't changed. 3) Fast encryption (the PS4's AES/maths instructions) – Kaeden first. 4) Keep one connection to the engine open instead of a new secure connection every minute (fewer stalls, commands in seconds instead of up to 60 s). Detector: sleep 5 s instead of 1 s while asleep. Blockers: only live room PS4s to test on (use Kaeden's idle PS4 as the test bench), helper updates capped at 5 switches per PS4 start, the starter can only be changed by FTP at each PS4, no profiler on the PS4, Cloudflare free-plan limits."
+     "name": "PS4 helper – speed-up and slimming (done 19 Nov)",
+     "status": "live",
+     "what": "Owner's to-do of 19 Nov, done the same day on the test line and in the room release since (rooms on 1.1.114): timing logs in every report; helper slimmed 2.47 → 1.95 MB; secure connections resumed instead of redone (handshake ~127 → 15 ms); ~8,600 fewer disk writes a day; save downloads bundled (a member's games back in 99 s instead of 297 s) and fetched per game. Tried and dropped: the PS4's fast encryption (no gain – the time is the network). Still an idea: downloading big save files in parallel pieces.",
+     "runs": "PS4 helper (round2d) – release 1.1.114 in the rooms, test line on Kaeden"
     },
     {
      "name": "PS4 stays on before and during bookings (keep-awake)",
-     "status": "build",
-     "what": "Owner 19 Nov 2:10pm: a PS4 that is on stays awake from 2 hours before a booking until 15 min after the guest end (time for the auto reset). If the next booking is more than 2 hours away, or there is none left, the PS4 follows its own power-save settings, so a long gap is not spent switched on. Back-to-back bookings less than 2 hours apart keep it on. Live 19 Nov 2:12pm (engine only; PS4s on helper 1.1.68+). Next: the shop wakes a sleeping PS4 15 min before its booking (works on Kai, Vale, Max, Scarlett, Kaeden; Bella and Atlas need a LAN cable or staff)."
+     "status": "test",
+     "what": "Owner 19 Nov 2:10pm: a PS4 that is on stays awake from 2 hours before a booking until 15 min after the guest end (time for the auto reset). If the next booking is more than 2 hours away, or there is none left, the PS4 follows its own power-save settings, so a long gap is not spent switched on. Back-to-back bookings less than 2 hours apart keep it on. Running since 19 Nov 2:12pm on every room PS4 (engine + helper 1.1.68 and later). Not built yet: the shop waking a SLEEPING PS4 before its booking (morning wake – owner's plan 19 Nov: the first PS4 staff switch on wakes the early-bird rooms, later rooms 40 min before; Bella and Atlas need a LAN cable or staff).",
+     "runs": "Booking engine (10-min timer, kv ps4awake) + PS4 helper 1.1.68+"
     },
     {
      "name": "PS4 menu add-on: lock during save loads, then everyone logged out",
@@ -289,9 +291,9 @@
     },
     {
      "name": "AirPlay on Bella's LG",
-     "status": "build",
-     "what": "A custom AirPlay receiver, because Bella's TV can't get LG's own.",
-     "runs": "Bella's TV",
+     "status": "test",
+     "what": "Our own AirPlay receiver (Round2 AirPlay, app sg.round2.airplay, 0.2.6 in the LG Homebrew listing), because Bella's LG can't get LG's own. Runs on Bella; the Round2 Home menu opens it. A sound-speed check was added for this TV.",
+     "runs": "Bella's TV (round2-tv-launcher airplay-webos/, manager/lg.json)",
      "code": "round2-tv-launcher · airplay-webos/"
     },
     {
@@ -468,7 +470,7 @@
     },
     {
      "name": "Alerts shown by the iPhone itself (Declarative Web Push) – tried, switched off",
-     "status": "planned",
+     "status": "off",
      "what": "Tried on the owner's iPhone 14 Nov 2026, 4pm–11pm, then switched off. The idea: the alert tells the iPhone what to show, so it doesn't have to start the control centre's background helper first. Result: no gain – his phone still only showed a booking alert when our re-send arrived (about 50 s late, 2 copies), while staff phones had it in 3–4 s; and a phone on it can't report to \"Did the alerts arrive?\". Nothing merges copies on an iPhone, so the trade stays: re-send = within about a minute but 2+ copies, no re-send = one copy, later. The engine still has the switch (KV push:decl) if a later iOS makes it worth another try.",
      "runs": "Booking engine (Web Push) – KV push:decl",
      "code": "round2-tv-launcher · docs/staff-alerts.md 'Declarative Web Push'"
@@ -482,8 +484,9 @@
     },
     {
      "name": "One staff code for TV setup",
-     "status": "planned",
-     "what": "TV setup (Events, Rooms, Sounds, TV settings) asks for a GitHub key today. Replace it with one constant code through the engine, like every other tab."
+     "status": "live",
+     "what": "Built 2 Nov: TV setup (Events, Rooms, Sounds, TV settings) and the menu editor save through the engine with the staff code; the engine holds ONE GitHub key in Cloudflare (GH_TOKEN, only the two Round2 projects). A personal GitHub key is only a backup (Keys page). The key's expiry date is on the Keys page and phones get reminders before it runs out.",
+     "runs": "Booking engine (GitHub through the engine, GH_TOKEN) + control centre"
     },
     {
      "name": "Round2 vs Guest messages – review",
