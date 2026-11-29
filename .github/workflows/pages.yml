@@ -28,7 +28,7 @@ jobs:
       - uses: actions/configure-pages@v5
       # the TV page's code, as plain text, for System check › watchdog (one clock + 7am rule)
       - run: mkdir -p manager/src && cp web/index.html manager/src/tv-web.txt
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: manager
       - id: deployment
