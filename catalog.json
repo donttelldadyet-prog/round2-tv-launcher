@@ -1,0 +1,9 @@
+{
+  "_help": "Round2 member PS4 themes (owner 29 Nov 2026 11:15pm: each player picks their own theme on the phone member page). One package per theme x room (the room card is baked in). Add a theme = build its packages (round2-tv-launcher ps4/theme/build_theme.py), put them on this branch, add one entry here. defaults = what a player gets when they haven't picked; 'none' (room colour) is always offered.",
+  "v": 1,
+  "defaults": { "kaeden": "lounge" },
+  "themes": {
+    "lounge": { "name": "Round2 Lounge", "rooms": { "kaeden": { "cid": "UP0000-RTWO00002_00-MEMBERKAEDEN0102", "v": "1.0.2", "pkg": "round2_theme_kaeden_hd_0102" } } },
+    "sunset": { "name": "Sunset Drive", "rooms": { "kaeden": { "cid": "UP0000-RTWO00002_00-SUNSETKAEDEN0102", "v": "1.0.2", "pkg": "round2_theme_kaeden_hd_sunsetkaeden0102" } } }
+  }
+}
