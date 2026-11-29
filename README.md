@@ -118,6 +118,9 @@ the mic button). TCL's process freezer tracks Round2's `:guard` process (`AppRec
 Likely (not proven): TCL freezes/kills the Home-button helper's process; Android waits for an Accessibility key filter, so held
 presses come out late and in bursts. Same family as 14 Nov / 20 Nov. Next proof: the TV's own check-in `exits` for 29 Nov
 (engine/control centre) and a `diag` taken WHILE it's misbehaving.
+**Test chosen 29 Nov 4:24pm (owner: "lets try the battery fix"):** `round2tv.ps1 keepalive` puts Round2 Home on Android's battery
+list (`dumpsys deviceidle whitelist +sg.round2.tvhome`, kept across restarts; `keepalive off` undoes it). If Kai's remote bursts
+again with it on, TCL's freezer ignores that list → next step is option 1 below.
 
 **Ways forward, none chosen:**
 1. *Helper stops listening to the remote on TCL* – watch for the TV's own home screen appearing and jump back to Round2

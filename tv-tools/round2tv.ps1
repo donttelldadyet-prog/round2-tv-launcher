@@ -776,6 +776,26 @@ function Cmd-Rescue {
   Say 'The TV is on its own Android home screen now. When fixed, turn the Round2 Home button back on: .\round2tv.ps1 homeguard'
 }
 
+function Cmd-KeepAlive([string]$a) {
+  # 29 Nov 2026 (owner, Kai: "lets try the battery fix"): put Round2 Home on Android's battery list ("don't optimise"), hoping TCL's
+  # process freezer leaves its Home-button helper alone (diag 29 Nov: helper frozen/killed -> remote presses in bursts). A test:
+  # TCL may ignore the list. Kept by the TV across restarts. 'keepalive off' takes it off again.
+  Need-Tv
+  $pkg = 'sg.round2.tvhome'
+  $was = Q 'dumpsys deviceidle whitelist'
+  if ($a -eq 'off') {
+    Sh "dumpsys deviceidle whitelist -$pkg"; Say 'Round2 Home is off the battery list again.'
+  } elseif ($was -match [regex]::Escape($pkg)) {
+    Say 'Round2 Home is already on the battery list - nothing changed.'
+  } else {
+    Sh "dumpsys deviceidle whitelist +$pkg"
+    if (Test-Path $script:Undo) { Add-Undo "dumpsys deviceidle whitelist -$pkg" }
+    Say 'Round2 Home is on the battery list now. Undo: keepalive off'
+  }
+  $now = (Q 'dumpsys deviceidle whitelist') -split "`n" | Where-Object { $_ -match [regex]::Escape($pkg) }
+  if ($now) { Write-Host "   on the list: $($now -join ' ')" } else { Write-Host '   not on the list' }
+}
+
 function Show-Help {
   @"
 Round2 TV toolkit - this TV: $($script:TV)   files: $($script:TvDir)
@@ -800,6 +820,7 @@ Usage: Windows: powershell -ExecutionPolicy Bypass -File .\round2tv.ps1 <command
   alerts [test]          let food order alerts show over other apps ('test' first installs the newest test build here only)
   room <name>            set which room this TV is in (vale, kaeden, scarlett, bella, kai, atlas, maximillion)
   homeguard              make the Home button open Round2 Home when the TV keeps its own home (undo turns it off)
+  keepalive [off]        ask the TV not to freeze/close Round2 Home (Android's battery list; Kai test 29 Nov); off = take it off
   rescue                 menu stuck? close Round2 Home, switch its Home button off, show the Android home screen
   launcher-force         older Android TV only: disable the stock home app (never on Google TV)
   wallpaper file.png     copy a Round2 wallpaper to the TV for the launcher
@@ -827,6 +848,7 @@ switch ($Command.ToLower()) {
   'launcher' { Cmd-Launcher $a1 }
   'launcher-force' { Cmd-LauncherForce }
   'homeguard' { Cmd-HomeGuard }
+  'keepalive' { Cmd-KeepAlive $a1 }
   'rescue' { Cmd-Rescue }
   'wallpaper' { Cmd-Wallpaper $a1 }
   'room' { Cmd-Room $a1 }
