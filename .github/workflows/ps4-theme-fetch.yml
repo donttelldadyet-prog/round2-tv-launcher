@@ -1,0 +1,23 @@
+name: PS4 theme – fetch room background videos
+# Branch ps4-theme-fetch only. Copies room TV background videos that live outside GitHub (COMMON "lounge" on wixstatic)
+# onto the "ps4-theme-src" release so the PS4 member-theme build can read them. Nothing on any TV or PS4 changes.
+on:
+  push:
+    branches: [ps4-theme-fetch]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download
+        run: |
+          curl -fsSL --retry 3 -o lounge.mp4 "https://video.wixstatic.com/video/a46627_2584053005bc4034ace51b97bb5e89aa/file"
+          ls -la lounge.mp4
+      - name: Upload to release ps4-theme-src
+        run: |
+          gh release view ps4-theme-src >/dev/null 2>&1 || gh release create ps4-theme-src --title "PS4 theme sources" --notes "Room background videos copied for the PS4 member theme build. Not used by the TVs." --prerelease --latest=false
+          gh release upload ps4-theme-src lounge.mp4 --clobber
