@@ -9,17 +9,18 @@ Set up 29 Nov 2026 for the owner's new Mac.
    https://github.com/PowerShell/PowerShell/releases/latest → under "Assets" pick **powershell-…-osx-arm64.pkg**
    (Apple-chip Macs; an older Intel Mac takes **osx-x64.pkg**). Double-click it and click through.
    (If you use Homebrew: `brew install --cask powershell` does the same.)
-2. **Open Terminal** (Spotlight: ⌘ Space → "Terminal") and go to the toolkit folder:
+2. **Put the toolkit in your `round2-tv` folder** (in your home folder, next to Desktop and Downloads – the same folder that
+   keeps each TV's backups and reports). **Open Terminal** (Spotlight: ⌘ Space → "Terminal") and go there:
 
-       cd ~/Downloads/round2-tv-mac
+       cd ~/round2-tv
 
 3. **Get Google's adb for Mac** (the tool that talks to the TVs):
 
        pwsh ./round2tv.ps1 setup
 
    It also asks for the TV messages key – paste it here (never into a chat), or press Enter to skip.
-4. **Bring your Windows files over** (each TV's backup and undo list): copy the folder `C:\Users\<you>\round2-tv`
-   from the Windows PC to your Mac's home folder, so it becomes `round2-tv` next to Desktop and Downloads.
+4. **Bring your Windows files over** (each TV's backup and undo list): copy the `tvs` folder from
+   `C:\Users\<you>\round2-tv` on the Windows PC into `round2-tv` on the Mac (let the Windows copies replace same-named ones).
    USB stick, AirDrop or Google Drive all work. The Windows `platform-tools` folder inside is ignored on the Mac.
    Do this BEFORE making changes to a TV from the Mac – `undo` needs those lists.
 5. The first time it connects to a TV, macOS asks whether **Terminal may find devices on your local network** →
@@ -27,7 +28,7 @@ Set up 29 Nov 2026 for the owner's new Mac.
 
 **Shortcut (optional):** so you can type `r2tv` from anywhere:
 
-    echo "alias r2tv='pwsh ~/Downloads/round2-tv-mac/round2tv.ps1'" >> ~/.zshrc
+    echo "alias r2tv='pwsh ~/round2-tv/round2tv.ps1'" >> ~/.zshrc
 
 Close and reopen Terminal, then `r2tv status`, `r2tv connect kai`, `r2tv diag` …
 
@@ -37,7 +38,7 @@ Close and reopen Terminal, then `r2tv status`, `r2tv connect kai`, `r2tv diag` �
 |---|---|
 | `powershell -ExecutionPolicy Bypass -File .\round2tv.ps1 connect kai` | `pwsh ./round2tv.ps1 connect kai` (or `r2tv connect kai`) |
 | `.\round2tv.ps1 diag` | `pwsh ./round2tv.ps1 diag` |
-| files in `C:\Users\<you>\round2-tv` | files in `~/round2-tv` (your home folder) |
+| files in `C:\Users\<you>\round2-tv` | toolkit and files together in `~/round2-tv` (your home folder) |
 
 Every command works the same: `connect`, `diag`, `status`, `backup`, `undo`, `rescue`, `homeguard`, `launcher`, `room`,
 `monitor`, `cleanup`… Run `pwsh ./round2tv.ps1` with no command for the full list.
