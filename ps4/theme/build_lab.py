@@ -26,6 +26,7 @@ sys.path.insert(0, HERE)
 from utc import dxt1, mdx, raf   # MIT, Imxnxl/PS4-Ultimate-Theme-Creator
 from build_theme import ICONS, run
 
+SW, SH, SWIDE, SBAND = 1408, 224, 1.3, 224   # stack strips: texture size, plane width x screen, plane height px
 WIDE = 1.15          # wave plane is 15% wider than the screen so a sway never shows its edge
 SWAY = 5.0           # sideways move in scene units (screen half-width ~98.7 at the plane) ≈ 5% ≈ 48 px
 T = 6.0              # one sway / breath, seconds
@@ -35,7 +36,7 @@ def hexrgb(h):
     h = h.lstrip("#"); return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], np.float32)
 
 
-def waves(w, h, colour, lines, amp, y0, thick, seed):
+def waves(w, h, colour, lines, amp, y0, thick, seed, sheet=0.0):
     """Seamless-ish room-colour glow waves: soft glow + thin white core, transparent elsewhere. Kept in the bottom band
     (guide: the middle y 300-720 of 1080 holds the game tiles)."""
     rng = np.random.default_rng(seed)
@@ -47,6 +48,9 @@ def waves(w, h, colour, lines, amp, y0, thick, seed):
         d = np.abs(ys - yc)
         glow = np.maximum(glow, np.exp(-(d / (thick * 2.4)) ** 2) * (0.75 - 0.12 * i))
         core = np.maximum(core, np.exp(-(d / max(0.9, thick * 0.22)) ** 2) * (0.9 - 0.15 * i))
+        if sheet:   # soft translucent ribbon body hanging under the line (the PS4 waves' "sheet" look)
+            below = np.clip((ys - yc) / (thick * 10), 0, 1)
+            glow = np.maximum(glow, sheet * np.exp(-((ys - yc - thick * 5) / (thick * 6)) ** 2) * (1 - 0.6 * below))
     fade = np.clip(np.minimum(xs, w - 1 - xs) / (w * 0.06), 0, 1)        # soft ends
     glow *= fade; core *= fade
     c = hexrgb(colour)
@@ -63,6 +67,58 @@ def bottom_glow(w, h, colour):
     return np.dstack([np.broadcast_to(c, (h, w, 3)), np.clip(g, 0, 1) * 255]).astype(np.uint8)
 
 
+CYCLE, STEP = 120.0, 3.0                       # whole stack loops seamlessly every 2 minutes, one case every 3 s
+PXW = 0.0985                                   # scene units per screen pixel at the plane (98.7 units = half of 1920 px... ≈ 0.1)
+BAND_Y = [760, 778, 792, 806, 768, 820]         # each line's resting height on screen (px from top) – below the tile band
+# per line: (sway units, n sway, drift units, n drift, n fade, n tilt) – n = cycles per 2 minutes, all different so the lines
+# never move together
+PATHS = [(8, 2, 1.6, 5, 3, 4), (6, 3, 1.2, 7, 4, 3), (9, 2, 1.0, 4, 5, 5), (5, 5, 1.8, 3, 6, 2), (7, 4, 1.4, 6, 7, 6), (6, 6, 1.1, 8, 2, 7)]
+
+
+def stack_path(o, i, t):
+    sw, nx, dr, ny, na, nr = PATHS[i % 6]; ph = i * 1.3
+    x = sw * math.sin(2 * math.pi * nx * t / CYCLE + ph) * (1 if i % 2 else -1)
+    y = dr * math.sin(2 * math.pi * ny * t / CYCLE + ph * 0.7)
+    a = 0.62 + 0.38 * math.sin(2 * math.pi * na * t / CYCLE + ph * 1.9)
+    r = o.rot * math.sin(2 * math.pi * nr * t / CYCLE + ph * 0.4)
+    return x, y, a, r
+
+
+def stack_scene(o, rd, hw, hh, Z, strips):
+    """Lab 0002: one actor per wave line on its own thin wide strip; 40 cases × 3 s, every line gets its own target each case
+    (trans_time = the case length, so motion never stops)."""
+    open(os.path.join(rd, "strip.mdx"), "wb").write(mdx.quad_model(node_name="strip", half_w=hw * SWIDE, half_h=hh * SBAND / 1080))
+    def ly(i, y): return f"{(540 - BAND_Y[i % 6]) * PXW + y:.3f}"
+    L = ['<?xml version="1.0" encoding="UTF-8"?>', '<raf angle_unit="degree">', '',
+         '\t<system camera_switch_mode="vertical" layer_switch_distance="0"/>', '',
+         f'\t<camera id="camera1" type="perspective" yfov="{raf.CAMERA_YFOV:g}" znear="{raf.CAMERA_ZNEAR:g}" zfar="{raf.CAMERA_ZFAR:g}"'
+         ' position="0 0 0" direction="0 0 -1" up="0 1 0"/>', '\t<light id="light1" type="ambient" color="1 1 1"/>', '',
+         '\t<model id="plane" file="plane.fbx"/>', '\t<model id="strip" file="strip.fbx"/>', '']
+    mats = ["base", "glow"] + [f"w{i}" for i in range(len(strips))] + ["frame"]
+    for m in mats:
+        L += [f'\t<material id="{m}" effect="pure_texture">', f'\t\t<texture file="{m}.dds"/>', '\t</material>']
+    L += ['', f'\t<actor id="base" model="plane" material="base" color="1 1 1 1" position="0 0 {Z}" zsort="back_to_front"/>',
+          f'\t<actor id="glow" model="plane" material="glow" color="1 1 1 1" position="0 0 {Z + 0.01:g}" zsort="back_to_front"/>']
+    for i in range(len(strips)):
+        x, y, a, r = stack_path(o, i, 0.0); z = Z + 0.02 + i * 0.004
+        rot = f' rotation="0 0 {r:.2f}"' if o.rot else ""
+        L.append(f'\t<actor id="w{i}" model="strip" material="w{i}" color="1 1 1 {a:.2f}" position="{x:.3f} {ly(i, y)} {z:g}"{rot} zsort="back_to_front"/>')
+    L += [f'\t<actor id="frame" model="plane" material="frame" color="1 1 1 1" position="0 0 {Z + 0.05:g}" zsort="back_to_front"/>', '', '\t<sequence>']
+    k = int(CYCLE / STEP)
+    for c in range(k):
+        t = (c + 1) * STEP
+        L.append(f'\t\t<case wait="{STEP:g}">')
+        for i in range(len(strips)):
+            x, y, a, r = stack_path(o, i, t); z = Z + 0.02 + i * 0.004
+            rot = f' rotation="0 0 {r:.2f}"' if o.rot else ""
+            L.append(f'\t\t\t<actor id="w{i}" position="{x:.3f} {ly(i, y)} {z:g}" color="1 1 1 {a:.2f}"{rot} trans_time="{STEP:g}"/>')
+        ga = 0.55 + 0.45 * math.cos(2 * math.pi * 10 * t / CYCLE)
+        L.append(f'\t\t\t<actor id="glow" color="1 1 1 {ga:.2f}" trans_time="{STEP:g}"/>')
+        L.append('\t\t</case>')
+    L += ['\t</sequence>', '', '</raf>', '']
+    return L
+
+
 def dds5(img, path):
     p = path + ".png"; Image.fromarray(img).save(p)
     run(["convert", p, "-define", "dds:compression=dxt5", "-define", "dds:mipmaps=0", path]); os.unlink(p)
@@ -77,6 +133,8 @@ def main():
     ap.add_argument("--design", required=True); ap.add_argument("--pkgtool", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--label", default="LABKAEDEN0001"); ap.add_argument("--version", default="1.0")
     ap.add_argument("--thumb")
+    ap.add_argument("--stack", type=int, default=0, help="lab 0002 (owner 1:37am 'normal waves are multiple waves stacked'): N separate wave lines, each its own layer/strip with its own sway, drift, fade")
+    ap.add_argument("--rot", type=float, default=0.0, help="also tilt each line up to this many degrees (actor rotation – untested attribute)")
     o = ap.parse_args()
     rooms = json.load(open(os.path.join(o.design, "rooms.json"))); rooms = rooms.get("rooms", rooms)
     colour = rooms[o.room]["colour"]
@@ -96,7 +154,15 @@ def main():
     # --- layers ---
     total += dds5(bottom_glow(960, 540, colour), os.path.join(rd, "glow.dds"))
     wa = waves(1104, 540, colour, 3, 13, 372, 4.2, 7); wb = waves(1104, 540, colour, 2, 9, 392, 2.8, 11)
-    total += dds5(wa, os.path.join(rd, "wavea.dds")); total += dds5(wb, os.path.join(rd, "waveb.dds"))
+    strips = []
+    if o.stack:
+        for i in range(o.stack):   # one line per strip: 1408x160 texture on a 1.3x wide, 160 px tall plane
+            st = waves(SW, SH, colour, 1, [34, 26, 40, 22, 30, 24][i % 6], SH // 2 - 20, [5.0, 3.4, 6.5, 2.6, 4.2, 3.0][i % 6], 31 + i * 7, sheet=[0.22, 0, 0.3, 0, 0.18, 0][i % 6])
+            if i % 3 == 2:   # every third line whiter/thinner so the stack reads as several ribbons
+                st[..., :3] = np.clip(st[..., :3].astype(np.float32) * 0.6 + 100, 0, 255).astype(np.uint8)
+            total += dds5(st, os.path.join(rd, f"w{i}.dds")); strips.append(st)
+    else:
+        total += dds5(wa, os.path.join(rd, "wavea.dds")); total += dds5(wb, os.path.join(rd, "waveb.dds"))
     sh = np.asarray(Image.open(o.sharp).convert("RGBA").resize((1920, 1080), Image.LANCZOS))
     total += dds5(sh, os.path.join(rd, "frame.dds"))
     if total > 6 * 1024 * 1024:
@@ -132,11 +198,23 @@ def main():
           f'\t\t\t<actor id="glow" color="1 1 1 1" trans_time="{T:g}"/>',
           '\t\t</case>',
           '\t</sequence>', '', '</raf>', '']
+    if o.stack:
+        L = stack_scene(o, rd, hw, hh, Z, strips)
     open(os.path.join(rd, "index.xml"), "w", newline="\n").write("\n".join(L))
 
     # --- preview of the two end positions (for the owner, not in the package) ---
     def comp(dx):
         im = Image.fromarray(base_np).convert("RGBA")
+        if o.stack:   # stack preview at t=0: each strip at its start offset
+            for i, st in enumerate(strips):
+                x, y, a, r = stack_path(o, i, 0.0)
+                lay = Image.fromarray(st).resize((int(1920 * SWIDE), SBAND), Image.LANCZOS)
+                if r: lay = lay.rotate(r, resample=Image.BICUBIC)
+                lay.putalpha(lay.split()[3].point(lambda v, a=a: int(v * a)))
+                t = Image.new("RGBA", (1920, 1080)); t.paste(lay, (int(-(1920 * (SWIDE - 1)) / 2 + x / PXW), int(BAND_Y[i % 6] - SBAND / 2 - y / PXW)))
+                im = Image.alpha_composite(im, t)
+            im = Image.alpha_composite(im, Image.fromarray(bottom_glow(960, 540, colour)).resize((1920, 1080)))
+            return Image.alpha_composite(im, Image.fromarray(sh)).convert("RGB")
         for arr, sgn in ((wa, 1), (wb, -1)):
             lay = Image.fromarray(arr).resize((int(1920 * WIDE), 1080), Image.LANCZOS)
             off = int(-(1920 * (WIDE - 1)) / 2 + sgn * dx)
