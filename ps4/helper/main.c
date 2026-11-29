@@ -48,7 +48,7 @@
 #if R2_SHELL
 #define R2_VERSION "1.1.115"
 #else
-#define R2_VERSION "1.1.114"
+#define R2_VERSION "1.1.161"   /* Kai only: release 1.1.114 + read-only theme looks (/_theme, /_themeread) – owner 29 Nov 8:05pm */
 #endif
 #define ENGINE_HOST "round2-book.donttelldadyet.workers.dev"
 #define VUE_ID "CUSA00960" /* PS Vue + its half-downloaded update keep the Vue jailbreak working – never touch, never count */
@@ -2883,6 +2883,51 @@ static void look_memplay(const char *key, const char *spec) {
 /* 1.1.97 (owner 20 Nov 1:19am: switch trophy pop-ups off on every profile automatically): "/_regscan.<user>" lists every number the
    PS4 keeps for that profile (registry, the profile's own block, read-only). Compare one profile before/after changing a
    setting by hand to find where the setting lives. */
+static void theme_file(const char *path, unsigned char *b, int cap, int *n) { *n = 0; FILE *f = fopen(path, "rb"); if (!f) { *n = -1; return; } *n = (int)fread(b, 1, cap, f); fclose(f); }
+static void look_theme(const char *spec) {
+  char ua[16] = "", ub[16] = "", k[64], v[200]; if (sscanf(spec, "/_theme.%8[0-9a-f].%8[0-9a-f]", ua, ub) != 2) { look_kv("theme/error", "use /_theme.<user a>.<user b>"); return; }
+  long A = prof_slot_base((uint32_t)strtoul(ua, 0, 16)), B = prof_slot_base((uint32_t)strtoul(ub, 0, 16)); if (!A || !B) { look_kv("theme/error", "no such profile"); return; }
+  mkdir("/data/round2/theme", 0777); char lp[96]; snprintf(lp, sizeof lp, "/data/round2/theme/probe-%s-%s.txt", ua, ub); FILE *lg = fopen(lp, "w");
+  int nd = 0;   /* 1) the settings block: numbers, then text */
+  for (long off = 0; off < 0x10000 && nd < 150; off++) { int xa = 0, xb = 0; int ra = sceRegMgrGetInt(A + off, &xa), rb = sceRegMgrGetInt(B + off, &xb);
+    if (!ra && !rb) { if (xa != xb) { snprintf(k, sizeof k, "reg/%04lx", off); snprintf(v, sizeof v, "i %d (%08x) | %d (%08x)", xa, (unsigned)xa, xb, (unsigned)xb); look_kv(k, v); if (lg) fprintf(lg, "%s %s\n", k, v); nd++; } continue; }
+    char sa[72] = "", sb[72] = ""; int qa = sceRegMgrGetStr(A + off, sa, 65), qb = sceRegMgrGetStr(B + off, sb, 65);
+    if ((!qa || !qb) && strcmp(sa, sb)) { snprintf(k, sizeof k, "reg/%04lx", off); snprintf(v, sizeof v, "s %.60s | %.60s", qa ? "(none)" : sa, qb ? "(none)" : sb); look_kv(k, v); if (lg) fprintf(lg, "%s %s\n", k, v); nd++; continue; }
+    if (qa && qb) { unsigned char ba[16] = { 0 }, bb[16] = { 0 }; int wa = sceRegMgrGetBin(A + off, ba, 16), wb = sceRegMgrGetBin(B + off, bb, 16);
+      if ((!wa || !wb) && memcmp(ba, bb, 16)) { char ha[40], hb[40]; hexs(ba, 16, ha); hexs(bb, 16, hb); snprintf(k, sizeof k, "reg/%04lx", off); snprintf(v, sizeof v, "b %s | %s", wa ? "(none)" : ha, wb ? "(none)" : hb); look_kv(k, v); if (lg) fprintf(lg, "%s %s\n", k, v); nd++; } } }
+  snprintf(v, sizeof v, "%d", nd); look_kv("reg/differ", v);
+  /* 2) topmenu/conf/public.json – as text */
+  static unsigned char fa[8192], fb[8192]; int na, nb; const char *U[2] = { ua, ub };
+  for (int w = 0; w < 2; w++) { char pth[96]; snprintf(pth, sizeof pth, "/user/home/%s/topmenu/conf/public.json", U[w]); theme_file(pth, fa, 4000, &na);
+    if (na < 0) { snprintf(k, sizeof k, "topmenu/%s", U[w]); look_kv(k, "(no file)"); continue; }
+    fa[na] = 0; for (int i = 0; i < na; i++) if (fa[i] < 32) fa[i] = ' ';
+    if (lg) fprintf(lg, "topmenu/%s %s\n", U[w], fa);
+    for (int c = 0; c * 180 < na && c < 10; c++) { snprintf(k, sizeof k, "topmenu/%s/%d", U[w], c); snprintf(v, sizeof v, "%.180s", fa + c * 180); look_kv(k, v); } }
+  /* 3) config.dat – the byte ranges that differ */
+  { char pa[96], pb[96]; snprintf(pa, sizeof pa, "/system_data/priv/home/%s/config.dat", ua); snprintf(pb, sizeof pb, "/system_data/priv/home/%s/config.dat", ub);
+    theme_file(pa, fa, sizeof fa, &na); theme_file(pb, fb, sizeof fb, &nb); snprintf(v, sizeof v, "%d | %d bytes", na, nb); look_kv("config/size", v);
+    if (lg && na > 0) { for (int i = 0; i < na; i += 32) { char h[72]; hexs(fa + i, na - i < 32 ? na - i : 32, h); fprintf(lg, "cfgA %04x %s\n", i, h); } }
+    if (lg && nb > 0) { for (int i = 0; i < nb; i += 32) { char h[72]; hexs(fb + i, nb - i < 32 ? nb - i : 32, h); fprintf(lg, "cfgB %04x %s\n", i, h); } }
+    int m = na < nb ? na : nb, nr = 0;
+    for (int i = 0; i < m && nr < 60; ) { if (fa[i] == fb[i]) { i++; continue; } int j = i; while (j < m && j - i < 24 && (fa[j] != fb[j] || (j + 1 < m && fa[j + 1] != fb[j + 1]))) j++; if (j == i) j = i + 1;
+      char ha[52], hb[52]; hexs(fa + i, j - i, ha); hexs(fb + i, j - i, hb); snprintf(k, sizeof k, "config/%04x", i); snprintf(v, sizeof v, "%s | %s", ha, hb); look_kv(k, v); nr++; i = j; }
+    snprintf(v, sizeof v, "%d", nr); look_kv("config/ranges", v); }
+  if (lg) fclose(lg); look_kv("theme/log", lp);
+}
+/* 1.1.159: the probe (main 16c45cc6 vs Player 2 on Kaeden, 29 Nov 7:06pm) found the profile settings 6401 / 6402 / 6403 differ
+   (main 0 / 0x2cc60 / 51, untouched profile 1 / 0x2cc40 / 1) – most likely the theme (51 = the room's colour theme?). TEST, one
+   profile at a time: "/_themecopy.<from>.<to>" copies those three from one profile to another (never onto the main profile, not
+   while a game is open, not onto a signed-in profile); the old values go to /data/round2/theme/undo-<to>.txt first;
+   "/_themeundo.<to>" puts them back. Reads back after writing. */
+/* 1.1.161 (Kai only, owner 29 Nov 8:05pm: "update to newest helper, but as usual don't activate anything, keep settings as before"):
+   = release 1.1.114 + the two READ-ONLY theme looks. "/_themeread" lists every profile's THEME block (dc01 which installed theme,
+   dc02 colour, dc03-07) – changes nothing. */
+static void look_themeread(void) {
+  RegUserIdList L; memset(&L, 0xff, sizeof L); sceUserServiceGetRegisteredUserIdList(&L); char k[64], v[96];
+  for (int i = 0; i < 16; i++) { if (L.userId[i] == -1 || !L.userId[i]) continue; long B = prof_slot_base((uint32_t)L.userId[i]); if (!B) continue;
+    char s1[48] = ""; sceRegMgrGetStr(B + 0xdc01, s1, 37); snprintf(k, sizeof k, "theme/%08x/dc01", (unsigned)L.userId[i]); snprintf(v, sizeof v, "s:%s", s1); look_kv(k, v);
+    for (long o = 0xdc02; o <= 0xdc07; o++) { int x = 0; sceRegMgrGetInt(B + o, &x); snprintf(k, sizeof k, "theme/%08x/%04lx", (unsigned)L.userId[i], o); snprintf(v, sizeof v, "%d", x); look_kv(k, v); } }
+}
 static void look_regscan(const char *spec) {
   char u[16] = "", k[48], v[48]; if (sscanf(spec, "/_regscan.%8[0-9a-f]", u) != 1) { look_kv("regscan/error", "bad spec"); return; }
   long base = prof_slot_base((uint32_t)strtoul(u, 0, 16)); if (!base) { look_kv("regscan/error", "no such profile"); return; }
@@ -4495,6 +4540,8 @@ static void do_look(const char *key, const char *cid, const char *body) {
     else if (!strncmp(t, "/_memload.", 10)) look_memload(key, t);
     else if (!strncmp(t, "/_memplay.", 10)) look_memplay(key, t); /* 1.1.90 */
     else if (!strncmp(t, "/_regscan.", 10)) look_regscan(t); /* 1.1.97 */
+    else if (!strncmp(t, "/_theme.", 8)) look_theme(t); /* 1.1.161: read-only */
+    else if (!strcmp(t, "/_themeread")) look_themeread(); /* 1.1.161: read-only */
     /* 1.1.92: "/_padoff" removed - scePadDisconnectDevice hung the helper on Kaeden (1.1.91) */
     else if (!strcmp(t, "/_padoff.on")) { put_file("/data/round2/padoff-on", "1"); look_kv("padoff/auto", "on"); }
     else if (!strcmp(t, "/_padoff.off")) { unlink("/data/round2/padoff-on"); look_kv("padoff/auto", "off"); }
