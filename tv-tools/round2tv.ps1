@@ -1,11 +1,12 @@
 <#
-  round2tv.ps1 - reversible ADB toolkit for the Round2 shop TVs (Windows)
+  round2tv.ps1 - reversible ADB toolkit for the Round2 shop TVs (Windows and Mac)
   Tested: TCL Google TV (Android 11), Sony KD-65X8500C (Android TV 8.0)
   Each TV gets its own folder (backups, screenshots, undo.ps1) under round2-tv\tvs\<ip>.
   'connect <ip>' picks which TV the other commands work on. 'connect usb' picks the TV on the USB cable.
 
   Run from the folder holding this file:
-    powershell -ExecutionPolicy Bypass -File .\round2tv.ps1 <command> [args]
+    Windows: powershell -ExecutionPolicy Bypass -File .\round2tv.ps1 <command> [args]
+    Mac (29 Nov 2026, owner's new Mac): install PowerShell 7 once (docs: tv-tools/MAC.md), then: pwsh ./round2tv.ps1 <command> [args]
   Run with no command for help. Every change is recorded in undo.ps1.
 #>
 param(
@@ -13,6 +14,7 @@ param(
   [Parameter(Position = 1, ValueFromRemainingArguments = $true)][string[]]$Rest
 )
 $ErrorActionPreference = 'Continue'
+$OnWin = ($env:OS -eq 'Windows_NT')   # Windows PowerShell 5.1 has no $IsWindows; everything else here also runs in PowerShell 7 on a Mac
 $ProgressPreference = 'SilentlyContinue'
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
 
@@ -74,7 +76,7 @@ function Die([string]$m) { Write-Host "XX $m" -ForegroundColor Red; Log "ERROR $
 function Find-Adb {
   $c = Get-Command adb -ErrorAction SilentlyContinue
   if ($c) { return $c.Source }
-  foreach ($n in 'adb.exe', 'adb') {
+  foreach ($n in $(if ($OnWin) { 'adb.exe', 'adb' } else { , 'adb' })) {
     $p = Join-Path (Join-Path $Dir 'platform-tools') $n
     if (Test-Path $p) { return $p }
   }
@@ -221,12 +223,14 @@ function Get-Packages([string]$flag) {
 # ---------------- commands ----------------
 function Cmd-Setup {
   if ($script:Adb) { Say "adb already installed: $($script:Adb)"; Write-Host ((& $script:Adb version) | Select-Object -First 1); return }
-  $url = 'https://dl.google.com/android/repository/platform-tools-latest-windows.zip'
+  $os = if ($OnWin) { 'windows' } elseif ($IsMacOS) { 'darwin' } else { 'linux' }
+  $url = "https://dl.google.com/android/repository/platform-tools-latest-$os.zip"
   $zip = Join-Path $Dir 'platform-tools.zip'
   Say "Downloading Google's official Android platform-tools: $url"
   Log "`$ download $url"
   try { Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing } catch { Die "Download failed: $_" }
   Expand-Archive -Path $zip -DestinationPath $Dir -Force
+  if (-not $OnWin) { $pt = Join-Path $Dir 'platform-tools'; & chmod +x (Join-Path $pt 'adb') 2>$null; if ($IsMacOS) { & xattr -dr com.apple.quarantine $pt 2>$null } }   # unzipping drops the 'can run' flag on Mac/Linux
   $script:Adb = Find-Adb
   if (-not $script:Adb) { Die 'adb not found after unzipping' }
   Say ("Installed: " + ((& $script:Adb version) | Select-Object -First 1))
@@ -775,7 +779,7 @@ function Cmd-Rescue {
 function Show-Help {
   @"
 Round2 TV toolkit - this TV: $($script:TV)   files: $($script:TvDir)
-Usage: powershell -ExecutionPolicy Bypass -File .\round2tv.ps1 <command>
+Usage: Windows: powershell -ExecutionPolicy Bypass -File .\round2tv.ps1 <command>   Mac: pwsh ./round2tv.ps1 <command>
 
   start [IP|room]        setup + connect + backup + draft cleanup list (changes nothing); IP picks the TV
   setup                  install adb from Google's official platform-tools if missing

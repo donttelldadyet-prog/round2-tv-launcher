@@ -91,7 +91,7 @@ before the fix, so the cause is likely, not proven: an Accessibility helper that
 (Android has no "Home only"), so when Safety Guard slows or kills its process, every button is late or repeated – not just Home.
 (6 Nov measurements: volume moved once with the helper off, twice with it on; 9 Nov: the helper swallows volume on TCL.)
 
-**Next time, before fixing:** `round2tv.ps1 diag` from the shop laptop (a restart or the off/on wipes part of the record).
+**Next time, before fixing:** `round2tv.ps1 diag` from the shop laptop (a restart or the off/on wipes part of the record). On the Mac: `pwsh ./round2tv.ps1 diag` (tv-tools/MAC.md).
 
 **20 Nov 2026, ~6pm – again, right after updating Kai to 1.0.287** (owner: "updating kai fucked up the remote again"). The TV's
 own check-in (`exits`): 17:58:54 `stop sg.round2.tvhome due to installPackageLI` for both `guard` (the Home-button helper) and
