@@ -50,7 +50,7 @@
 #if defined(R2_V116)
 #define R2_VERSION "1.1.116"   /* 20 Nov 7:10pm: round2_shell4 crashed Kaeden's menu on auto-load -> 1.1.116 test = release code, no auto-load */
 #elif R2_SHELL
-#define R2_VERSION "1.1.163"   /* 1.1.163 member theme on member loads (/_thmember.<content id> switch, Kaeden), clean slate + released profiles back to the main profile's look, /_thplain.<user>, shot probe logged (owner 29 Nov 10:50pm/10:53pm); 1.1.162 member theme v1.0.1 look jobs /_thdl /_thinst /_thprog /_thset /_thundo /_themeread + read-only-first screenshot probe /_shot.probe, /_shot.take.<a-d> (owner 29 Nov 9:51pm + 10:09pm, Kaeden only); 1.1.160 the theme is settings dc02 + dc03 (found by changing it by hand on the profile named Player 2, 29 Nov 7:32pm): "/_themecopy2.<from>.<to>" / "/_themeundo2.<to>" copy just those; 1.1.159 1.1.159 theme copy test "/_themecopy.<from>.<to>" + "/_themeundo.<to>" (settings 6401-6403, Kaeden test bench); 1.1.158 1.1.158 read-only theme probe "/_theme.<a>.<b>" (owner 29 Nov 6:58pm: member profiles get the room theme – find where the PS4 keeps it, Kaeden first); 1.1.157 1.1.157 a profile whose picture was reset (clean slate) gets it again - the "same picture" note no longer skips it; 1.1.156 1.1.156 a waiting picture is checked every 2 s (was once a minute - missed a 22-s sign-out); the tile is closed as soon as the menu add-on has logged everyone out after a load; 1.1.155 the tile is closed for real ~40 s after a member load if it is still open (its own exit only goes to the home screen);  1.1.154 the tile is no longer closed by the tile-update check unless an update is really there (it closed the tile mid-countdown) + a kept player's picture is put on too; 1.1.153 a member's picture that couldn't go on a signed-in profile is put on as soon as it signs out (av-pending.txt); 1.1.152 "/_memadd" = a second crew joins the room on the free profiles (nobody else's profile is touched) + a profile taking a NEW player is released first when it holds someone else's games; 1.1.151 Round2 tile first on the home screen after each load / clean slate (/_fold.pin); 1.1.150 old full-size cloud saves re-sent slim after a load; 1.1.149 tile-live.txt for the tile + batch end no longer early; 1.1.148 load board for the tile's profile cards; 1.1.147 report straight after a PKG download ends (next job starts in 1-3 min, not up to 15); 1.1.146 folder INSERT no longer cut; 1.1.145 /_fold.set + /_fold.del on every profile; 1.1.144 /_fold.list + /_fold.ren (home-screen folders); 1.1.143 /_tail.<file>@<line> reads from the top; 1.1.142 appdb-short.txt; 1.1.141 /_appdb read-only home-folder probe; 1.1.140 crash log says where; 1.1.139 empty pieces not sent + replays left out of member saves + /_resend; 1.1.138 stale save-list row replaced + failed part-making taken back; 1.1.117 shell5 + one try; 1.1.118 shell6, /_shtest end; 1.1.119 shell7 + fg.txt + pop-up after the tile closes; 1.1.120 tile download straight to a file; 1.1.121 bundles via a file + light reports during member loads; 1.1.122 "part already exists" = use it; 1.1.123 pre-load backup to the cloud AFTER the load; 1.1.124 switch = release the other profiles first, fast fg, shell9; 1.1.137 save downloads straight to files + fingerprints + no member upload after a failed load */
+#define R2_VERSION "1.1.164"   /* 1.1.164 screenshots: /_vpad.probe (read-only: virtual pad + content delete), /_shot.take switched off (direct capture can freeze the console), probe passes int* to IsVsh; 1.1.163 member theme on member loads (/_thmember.<content id> switch, Kaeden), clean slate + released profiles back to the main profile's look, /_thplain.<user>, shot probe logged (owner 29 Nov 10:50pm/10:53pm); 1.1.162 member theme v1.0.1 look jobs /_thdl /_thinst /_thprog /_thset /_thundo /_themeread + read-only-first screenshot probe /_shot.probe, /_shot.take.<a-d> (owner 29 Nov 9:51pm + 10:09pm, Kaeden only); 1.1.160 the theme is settings dc02 + dc03 (found by changing it by hand on the profile named Player 2, 29 Nov 7:32pm): "/_themecopy2.<from>.<to>" / "/_themeundo2.<to>" copy just those; 1.1.159 1.1.159 theme copy test "/_themecopy.<from>.<to>" + "/_themeundo.<to>" (settings 6401-6403, Kaeden test bench); 1.1.158 1.1.158 read-only theme probe "/_theme.<a>.<b>" (owner 29 Nov 6:58pm: member profiles get the room theme – find where the PS4 keeps it, Kaeden first); 1.1.157 1.1.157 a profile whose picture was reset (clean slate) gets it again - the "same picture" note no longer skips it; 1.1.156 1.1.156 a waiting picture is checked every 2 s (was once a minute - missed a 22-s sign-out); the tile is closed as soon as the menu add-on has logged everyone out after a load; 1.1.155 the tile is closed for real ~40 s after a member load if it is still open (its own exit only goes to the home screen);  1.1.154 the tile is no longer closed by the tile-update check unless an update is really there (it closed the tile mid-countdown) + a kept player's picture is put on too; 1.1.153 a member's picture that couldn't go on a signed-in profile is put on as soon as it signs out (av-pending.txt); 1.1.152 "/_memadd" = a second crew joins the room on the free profiles (nobody else's profile is touched) + a profile taking a NEW player is released first when it holds someone else's games; 1.1.151 Round2 tile first on the home screen after each load / clean slate (/_fold.pin); 1.1.150 old full-size cloud saves re-sent slim after a load; 1.1.149 tile-live.txt for the tile + batch end no longer early; 1.1.148 load board for the tile's profile cards; 1.1.147 report straight after a PKG download ends (next job starts in 1-3 min, not up to 15); 1.1.146 folder INSERT no longer cut; 1.1.145 /_fold.set + /_fold.del on every profile; 1.1.144 /_fold.list + /_fold.ren (home-screen folders); 1.1.143 /_tail.<file>@<line> reads from the top; 1.1.142 appdb-short.txt; 1.1.141 /_appdb read-only home-folder probe; 1.1.140 crash log says where; 1.1.139 empty pieces not sent + replays left out of member saves + /_resend; 1.1.138 stale save-list row replaced + failed part-making taken back; 1.1.117 shell5 + one try; 1.1.118 shell6, /_shtest end; 1.1.119 shell7 + fg.txt + pop-up after the tile closes; 1.1.120 tile download straight to a file; 1.1.121 bundles via a file + light reports during member loads; 1.1.122 "part already exists" = use it; 1.1.123 pre-load backup to the cloud AFTER the load; 1.1.124 switch = release the other profiles first, fast fg, shell9; 1.1.137 save downloads straight to files + fingerprints + no member upload after a failed load */
 #else
 #define R2_VERSION "1.1.114"
 #endif
@@ -64,7 +64,8 @@ static int file_exists(const char *p);
 static void put_file(const char *p, const char *txt);
 static void tile_ver(char *v, size_t n); static int tile_check(const char *key, int force); /* 1.1.87 */
 static void theme_member(const char *key, uint32_t u, const char *mid, const char *sl, const char *why); static void theme_plain(uint32_t u, const char *why); /* 1.1.163 */
-static void look_thdl(const char *key, const char *spec); static void look_thinst(const char *spec); static void look_thprog(const char *spec); static void look_thset(const char *spec); static void look_themeread(void); static void look_shot(const char *key, const char *spec); /* 1.1.162 */
+static void look_thdl(const char *key, const char *spec); static void look_thinst(const char *spec); static void look_thprog(const char *spec); static void look_thset(const char *spec); static void look_themeread(void); static void look_vpad(void); /* 1.1.164 */
+static void look_shot(const char *key, const char *spec); /* 1.1.162 */
 static int may_rename(uint32_t uid); /* 1.1.100 */
 static int cl_rd(const char *f, char *b, size_t n); /* 1.1.108 */
 static int r2_homebrew(const char *t);
@@ -5278,6 +5279,7 @@ static void do_look(const char *key, const char *cid, const char *body) {
     else if (!strncmp(t, "/_thset.", 8) || !strncmp(t, "/_thundo.", 9)) look_thset(t);
     else if (!strcmp(t, "/_themeread")) look_themeread();
     else if (!strncmp(t, "/_shot.", 7)) look_shot(key, t); /* 1.1.162 screenshot probe (owner 10:09pm) */
+    else if (!strcmp(t, "/_vpad.probe")) look_vpad(); /* 1.1.164 read-only */
     /* 1.1.92: "/_padoff" removed - scePadDisconnectDevice hung the helper on Kaeden (1.1.91) */
     else if (!strcmp(t, "/_padoff.on")) { put_file("/data/round2/padoff-on", "1"); look_kv("padoff/auto", "on"); }
     else if (!strcmp(t, "/_padoff.off")) { unlink("/data/round2/padoff-on"); look_kv("padoff/auto", "off"); }
@@ -5681,8 +5683,25 @@ static void shot_newest(const char *d, int depth, char *best, size_t bn, time_t 
     else if (S_ISREG(st.st_mode)) { const char *x = strrchr(e->d_name, '.'); if (x && (!strcasecmp(x, ".jpg") || !strcasecmp(x, ".png")) && st.st_mtime >= *bt) { *bt = st.st_mtime; snprintf(best, bn, "%s", p); } } }
   closedir(g);
 }
+/* 1.1.164 (owner 30 Nov 12:32am "do your next step" – screenshots): READ-ONLY look at the PS4's virtual controller + content delete. The PS5
+   way that works (griches/PS5_DevLoop): a virtual pad (scePadVirtualDevice*, what Remote Play uses) holds SHARE 1.2 s, the picture appears
+   under /user/av_contents/photo, it's sent, then removed with sceContentDeleteByPath (gallery row too). This only loads the modules and
+   looks the names up – nothing is called. Every answer also goes to save.log. */
+static void look_vpad(void) {
+  static const char *MOD[3] = { "/system/common/lib/libScePad.sprx", "/system/common/lib/libSceMbus.sprx", "/system/common/lib/libSceContentDelete.sprx" };
+  static const char *NM[3][8] = { { "scePadVirtualDeviceAddDevice", "scePadVirtualDeviceInsertData", "scePadVirtualDeviceDeleteDevice", "scePadVirtualDeviceGetRemoteSetting", "scePadVirtualDeviceDisableButtonRemap", "scePadSetProcessPrivilege", 0 },
+    { "sceMbusBindDeviceWithUserId", "sceMbusDisconnectDevice", "sceMbusAddHandleByUserId", "sceMbusGetDeviceInfo", 0 },
+    { "sceContentDeleteInitialize", "sceContentDeleteByPath", "sceContentDeleteTerminate", 0 } };
+  char k[80], v[120], lg[600]; int n = 0;
+  for (int i = 0; i < 3; i++) { int mh = sceKernelLoadStartModule(MOD[i], 0, 0, 0, 0, 0); const char *b = strrchr(MOD[i], '/') + 1;
+    snprintf(k, sizeof k, "vpad/%s", b); snprintf(v, sizeof v, "0x%08x", (unsigned)mh); look_kv(k, v); n += snprintf(lg + n, sizeof lg - n, "%s 0x%08x:", b, (unsigned)mh);
+    for (int j = 0; NM[i][j] && n < (int)sizeof lg - 60; j++) { void *a = 0; int r = mh > 0 ? sceKernelDlsym(mh, NM[i][j], &a) : -1; int ok = mh > 0 && !r && a;
+      snprintf(k, sizeof k, "vpad/%s", NM[i][j]); look_kv(k, ok ? "found" : "missing"); n += snprintf(lg + n, sizeof lg - n, " %s=%s", NM[i][j] + 3, ok ? "Y" : "n"); }
+    n += snprintf(lg + n, sizeof lg - n, "; "); }
+  sv_log("vpad probe: %s", lg);
+}
 static void look_shot(const char *key, const char *spec) {
-  static int mh = -1; static int (*f_cap)(uint64_t, uint64_t, uint64_t, uint64_t), (*f_isdis)(void), (*f_isvsh)(void);
+  static int mh = -1; static int (*f_cap)(uint64_t, uint64_t, uint64_t, uint64_t), (*f_isdis)(void), (*f_isvsh)(int *);
   static const char *NM[] = { "sceScreenShotCapture", "sceScreenShotEnable", "sceScreenShotDisable", "sceScreenShotIsDisabled", "sceScreenShotIsVshScreenCaptureDisabled",
     "sceScreenShotGetAppInfo", "sceScreenShotSetParam", "sceScreenShotEnableNotification", "sceScreenShotDisableNotification", "sceScreenShotSetOverlayImage" };
   char v[220], k[64];
@@ -5692,9 +5711,13 @@ static void look_shot(const char *key, const char *spec) {
     if (!r && a) { if (i == 0) f_cap = a; if (i == 3) f_isdis = a; if (i == 4) f_isvsh = a; } }
   if (!strcmp(spec, "/_shot.probe")) { shot_step("probe: IsDisabled / IsVshScreenCaptureDisabled");
     if (f_isdis) { snprintf(v, sizeof v, "%d", f_isdis()); look_kv("shot/isDisabled", v); }
-    if (f_isvsh) { snprintf(v, sizeof v, "%d", f_isvsh()); look_kv("shot/isVshCaptureDisabled", v); }
+    if (f_isvsh) { int dis = -9; int r2 = f_isvsh(&dis); snprintf(v, sizeof v, "rc 0x%08x, disabled %d", (unsigned)r2, dis); look_kv("shot/isVshCaptureDisabled", v); }   /* 1.1.164: takes int* */
     sv_log("shot probe: module 0x%08x, capture %s, isDisabled %s, isVsh %s", (unsigned)mh, f_cap ? "found" : "missing", f_isdis ? "found" : "missing", f_isvsh ? "found" : "missing");
     shot_step("probe done"); return; }
+  /* 1.1.164 (30 Nov 12:40am): /_shot.take is OFF. Its argument layout is (type, result, cancel, cancelArg) – AnyPS5 #14223 – and on PS5
+     every direct call from a payload froze the console (sbihaiko/ariel #53). Take b crashed our helper (junk "cancel"). The safe way is the
+     PS4's own SHARE button (virtual pad), see /_vpad.probe. */
+  look_kv("shot/refused", "direct capture is switched off (it can freeze the console) - see /_vpad.probe"); return;
   char m = 0; if (sscanf(spec, "/_shot.take.%c", &m) != 1 || m < 'a' || m > 'd') { look_kv("shot/error", "use /_shot.probe or /_shot.take.<a|b|c|d>"); return; }
   if (!f_cap) { look_kv("shot/error", "no capture call"); return; }
   char before[400] = "", after[400] = ""; time_t bt = 0, at = 0; shot_newest("/user/av_contents/photo", 0, before, sizeof before, &bt);
