@@ -4168,7 +4168,7 @@ body.r2on dialog::backdrop { background: color-mix(in srgb, #000 58%, transparen
        them asks SimplyBook anything. A new step is NOT in the light check until its name is added here (safe by default). */
     var LIGHT = false, sb0 = null;
     function autoQ() { return LIGHT ? { action: 'auto', lite: '1' } : { action: 'auto' }; }   /* lite: counters only, no SimplyBook */
-    var LIGHT_OK = ['PS4 games queue', 'Booking engine is up', 'One clock', 'Screens follow the 7am rule', 'Watchdog', 'Background jobs running', 'Background jobs: 3 timers', 'SimplyBook requests today',
+    var LIGHT_OK = ['Member PS4 themes', 'PS4 games queue', 'Booking engine is up', 'One clock', 'Screens follow the 7am rule', 'Watchdog', 'Background jobs running', 'Background jobs: 3 timers', 'SimplyBook requests today',
       'Food menu', 'TVs reporting in', 'TVs say what', 'PS4 helpers', 'PS4 blocker settings', 'PS4 remote wake', 'PS4 clean slate after each session', 'Phone widgets', 'TV setup can save', 'Keys not about to expire', 'Public pages reachable', 'Design files', 'Member claim codes', 'PS4 tile words', 'Light check:'];
     function step(name, fn) {
       if (LIGHT && !LIGHT_OK.some(function (p) { return name.indexOf(p) === 0; })) return Promise.resolve();
@@ -4589,6 +4589,24 @@ body.r2on dialog::backdrop { background: color-mix(in srgb, #000 58%, transparen
           must(r[1] && r[1].error, 'An insert without a signed-in member and the room code must be refused: ' + JSON.stringify(r[1]).slice(0, 120));
           must(!r[2] || r[2].indexOf('function mcPhone') > -1, 'The member page lost its memory card to swipe');
           return 'Deck screen "' + c.v_insert + '" / "' + c.v_hi + '" / "' + c.v_found + '" · fake insert refused · member page has the swipe card';
+        });
+      }); })
+      .then(function () { return step('Member PS4 themes: catalog, phone picker, clean slate (nothing changes)', function () {
+        /* 29 Nov (owner: each player picks their own PS4 theme on the phone; Load puts it on their profile; the clean slate puts every
+           spare back to the main profile's look – helper 1.1.163). The theme list (round2-tv-launcher branch ps4-theme catalog.json)
+           must give Kaeden "Room colour" + at least one theme with plain names; a room without themes gives an empty list (no
+           picker); the member page carries the picker; the PS4-only answer stays locked to the PS4 key. Read-only. */
+        return Promise.all([fetch(ENG + '/m/themes?room=kaeden').then(function (r) { return r.json(); }), fetch(ENG + '/m/themes?room=vale').then(function (r) { return r.json(); }),
+          fetch(ENG + '/m?room=kaeden&k=x').then(function (r) { return r.text(); }).catch(function () { return ''; }),
+          fetch(ENG + '/ps4/memtheme', { method: 'POST', body: '{}' }).then(function (r) { return r.status; }), gm({ action: 'ps4list' })]).then(function (r) {
+          var k = r[0] || {}, T = k.themes || [];
+          must(k.ok && T.length >= 2 && T[0].key === 'none', 'Kaeden’s theme list did not come back: ' + JSON.stringify(k).slice(0, 140));
+          must(T.filter(function (t) { return t.def; }).length === 1, 'Kaeden needs exactly one default theme');
+          must(r[1] && r[1].ok && Array.isArray(r[1].themes), 'A room without themes must give an empty list');
+          must(!r[2] || r[2].indexOf('v6thPaint') > -1, 'The member page lost its PS4 theme picker');
+          must(r[3] === 403, 'The PS4 theme answer must need the PS4 key (got ' + r[3] + ')');
+          var kd = ((r[4] && (r[4].ps4s || r[4].list || r[4])) || []).filter(function (p) { return p.room === 'kaeden'; })[0];
+          return T.length - 1 + ' theme(s) for Kaeden (default ' + T.filter(function (t) { return t.def; })[0].name + ') · ' + (r[1].themes.length ? r[1].themes.length - 1 + ' for Vale' : 'Vale: none yet') + ' · Kaeden helper ' + (kd ? kd.v : '?');
         });
       }); })
       .then(function () { return step('Member claim codes + two crews in a room (nothing changes)', function () {

@@ -1,6 +1,6 @@
 {
  "_readme": "Control centre › Systems reads this file. Keep it up to date whenever a system changes stage. Plain words – the owners read it. ‘All systems’ shows what is RUNNING (live, test, broken, off); ‘Planned’ shows what isn't running yet (build, planned, parked). status: live = guests/staff use it now · test = running, still being checked · build = being built · planned = decided, not started · parked = idea on the shelf · off = switched off/retired · broken = should work but doesn't.",
- "updated": "2026-11-27",
+ "updated": "2026-11-30",
  "areas": [
   {
    "name": "Website & booking",
@@ -184,6 +184,20 @@
      "what": "A small Round2 add-on inside the PS4's own menu (round2_shell6). While the tile loads a member's saves it locks the PS button (staff unlock: hold L2+R2+L3+R3 for 2 s; never longer than 10 min). When the load is done it uses the menu's own Log Out, so guests land on the profile picker and choose their profile. 20 Nov evening on Kaeden (test helper 1.1.118, loads it at every start): self-tests and a real member load all worked; buttons read live. Next: confirm on screen, then one room at a time.",
      "runs": "PS4 system menu (GoldHEN add-on round2_shell4), loaded by the PS4 helper",
      "code": "round2-tv-launcher · ps4/plugin/round2_shell, ps4/helper/main.c (shell_auto, /_shtest), docs/ps4-shellui.md"
+    },
+    {
+     "name": "Member PS4 themes – each player picks their own (29 Nov)",
+     "status": "test",
+     "what": "Members get a Round2 PS4 theme on their own profile: each player picks one on the phone member page (Edit player › PS4 theme – Room colour, Round2 Lounge, Sunset Drive on Kaeden). Load puts it on their profile, the clean slate puts every profile back to the room colour. Kaeden only (tested 30 Nov 12:13am: Karen → Sunset Drive, Aliff → Round2 Lounge, clean slate reset all 4).",
+     "runs": "Engine (theme list + picks), Kaeden PS4 helper 1.1.163, theme files on GitHub",
+     "code": "round2-tv-launcher · ps4/theme (builder), branch ps4-theme (catalog.json + packages); round2sg-home · worker/web/member-card.js"
+    },
+    {
+     "name": "Member page v6 – swipe the memory card to load (29 Nov)",
+     "status": "live",
+     "what": "Karen's v6 phone member page: tick who's playing, hold and swipe the memory card up to load saves on the TV, light boxes in player colours, confetti and ✓ LOADED. Renew / pay waits for pricing.",
+     "runs": "Engine (book.round2.sg/m)",
+     "code": "round2sg-home · worker/web/member-card.js"
     }
    ]
   },
