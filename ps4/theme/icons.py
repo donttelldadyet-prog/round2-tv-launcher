@@ -1,32 +1,26 @@
-# 9 top-row icons as 16x16 pixel art (Press Start 2P feel of the launcher/website), 128 px white + 152 px glow in the room colour
-import sys
-from PIL import Image, ImageFilter
-AC=(0x4D,0xB8,0x48) if len(sys.argv)<2 else tuple(int(sys.argv[1][i:i+2],16) for i in (0,2,4))
-P={
-'community':["................","..###......###..",".#...#....#...#.",".#...#....#...#.",".#...#....#...#.","..###......###..","................",".#####....#####.","#.....#..#.....#","#.....#..#.....#","#.....#..#.....#","................","................","................","................","................"],
-'event':["................","..#........#....","..#........#....","############....","#..........#....","############....","#..........#....","#..##..##..#....","#..##..##..#....","#..........#....","#..##......#....","#..##......#....","############....","................","................","................"],
-'friend':["................","....####........","...#....#.......","...#....#.......","...#....#.......","....####....#...","...........###..","..########..#...",".#........#.....","#..........#....","#..........#....","############....","................","................","................","................"],
-'message':["................","##############..","#............#..","#.##########.#..","#............#..","#.#######....#..","#............#..","##############..","...##...........","...#............","................","................","................","................","................","................"],
-'notification':["......##........",".....####.......","....#....#......","...#......#.....","...#......#.....","...#......#.....","...#......#.....","..#........#....",".############...","................",".....####.......","................","................","................","................","................"],
-'party':["................","....######......","...#......#.....","..#........#....",".#..........#...",".#..........#...","###........###..","###........###..","###........###..","###........###..","...........#....","........###.....","................","................","................","................"],
-'power':[".......#........",".......#........","...#...#...#....","..#....#....#...",".#.....#.....#..",".#...........#..",".#...........#..",".#...........#..","..#.........#...","...#.......#....","....#######.....","................","................","................","................","................"],
-'setting':["................","....##..........","###.##.#######..","....##..........","................","..........##....","#######...##.##.","..........##....","................","......##........","#####.##.######.","......##........","................","................","................","................"],
-'trophy':["................","...########.....","##.########.##..","#..########..#..","#..########..#..",".#.########.#...","..##########....","....######......","......##........","......##........","....######......","...########.....","................","................","................","................"],
+import asyncio
+from playwright.async_api import async_playwright
+S='stroke="#F4F1FB" stroke-width="6" fill="none" stroke-linecap="square" stroke-linejoin="miter"'
+I={
+ 'community':f'<circle cx="44" cy="46" r="13" {S}/><circle cx="84" cy="46" r="13" {S}/><path d="M20 96c2-16 12-24 24-24s22 8 24 24M60 96c2-16 12-24 24-24s22 8 24 24" {S}/>',
+ 'event':f'<rect x="22" y="28" width="84" height="76" rx="12" {S}/><path d="M22 50h84M44 18v18M84 18v18" {S}/><rect x="58" y="70" width="12" height="12" fill="#F4F1FB"/>',
+ 'friend':f'<circle cx="54" cy="46" r="16" {S}/><path d="M24 102c2-20 14-30 30-30s28 10 30 30M96 50v24M84 62h24" {S}/>',
+ 'message':f'<path d="M24 34h80a8 8 0 0 1 8 8v42a8 8 0 0 1-8 8H56l-18 14v-14H24a8 8 0 0 1-8-8V42a8 8 0 0 1 8-8z" {S}/><path d="M38 56h52M38 72h34" {S}/>',
+ 'notification':f'<path d="M40 88V60a24 24 0 0 1 48 0v28l8 10H32z" {S}/><path d="M56 106h16" {S}/>',
+ 'party':f'<path d="M26 74v-6a38 38 0 0 1 76 0v6" {S}/><rect x="20" y="72" width="18" height="30" rx="6" {S}/><rect x="90" y="72" width="18" height="30" rx="6" {S}/><path d="M99 102c0 8-8 12-20 12h-8" {S}/>',
+ 'power':f'<path d="M64 22v38" {S}/><path d="M42 36a36 36 0 1 0 44 0" {S}/>',
+ 'setting':f'<path d="M24 40h48M92 40h12M24 64h12M56 64h48M24 88h56M100 88h4" {S}/><circle cx="82" cy="40" r="9" {S}/><circle cx="46" cy="64" r="9" {S}/><circle cx="90" cy="88" r="9" {S}/>',
+ 'trophy':f'<path d="M42 24h44v26a22 22 0 0 1-44 0z" {S}/><path d="M42 32H28v6a14 14 0 0 0 14 14M86 32h14v6a14 14 0 0 1-14 14M64 72v16M48 104h32M52 104v-8h24v8" {S}/>',
 }
-def draw(rows,scale,pad,col):
-    n=16; im=Image.new('RGBA',(n*scale+2*pad,n*scale+2*pad),(0,0,0,0)); px=im.load()
-    for y,r in enumerate(rows):
-        for x,ch in enumerate(r):
-            if ch=='#':
-                for j in range(scale-1):
-                    for i in range(scale-1): px[pad+x*scale+i,pad+y*scale+j]=col
-    return im
-for n,rows in P.items():
-    # icons drawn on a 16-grid, centred in 128 (8 px per pixel; art sits in the top-left 14x12 so shift to centre)
-    w=max(len(r.rstrip('.')) for r in rows); h=max(i for i,r in enumerate(rows) if '#' in r)+1
-    sh=[('.'*((16-w)//2)+r)[:16] for r in rows]; sh=['.'*16]*((16-h)//2)+sh[:16-(16-h)//2]
-    a=draw(sh,8,0,(245,243,250,255)); a.save(f'icons/{n}.png')
-    g=draw(sh,8,12,AC+(255,)); big=g.filter(ImageFilter.MaxFilter(5)); glow=big.filter(ImageFilter.GaussianBlur(9)); out=Image.new('RGBA',g.size,(0,0,0,0))
-    for k in range(3): out=Image.alpha_composite(out,glow)
-    core=draw(sh,8,12,(232,255,228,255)); out=Image.alpha_composite(out,core); out.save(f'icons/{n}_glow.png')
-print('ok')
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+        pg=await b.new_page(viewport={'width':152,'height':152})
+        for n,svg in I.items():
+            await pg.set_content(f'<html><body style="margin:0;background:transparent"><svg width="128" height="128" viewBox="0 0 128 128">{svg}</svg></body></html>')
+            await pg.set_viewport_size({'width':128,'height':128}); await pg.screenshot(path=f'./icons/{n}.png',omit_background=True)
+            g=svg.replace('#F4F1FB','#0b0914')
+            await pg.set_content(f'<html><body style="margin:0;background:transparent"><div style="position:absolute;left:10px;top:18px;width:132px;height:116px;background:#4DB848;clip-path:polygon(0 0,100% 0,88% 100%,0 100%);box-shadow:0 0 18px #4DB848"></div><div style="position:absolute;left:6px;top:14px;width:140px;height:124px;filter:blur(10px);background:rgba(77,184,72,.55);clip-path:polygon(0 0,100% 0,88% 100%,0 100%)"></div><svg style="position:absolute;left:16px;top:16px" width="120" height="120" viewBox="0 0 128 128">{g}</svg></body></html>')
+            await pg.set_viewport_size({'width':152,'height':152}); await pg.screenshot(path=f'./icons/{n}_glow.png',omit_background=True)
+        await b.close()
+asyncio.run(main())

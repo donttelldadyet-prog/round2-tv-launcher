@@ -4,14 +4,13 @@ Not built, not installed – previews only so far. Plan + findings: project docs
 profile setting dc01 = the theme package's content ID) and `claude/ps4-theme-design-guide.md` (file rules – also
 round2sg-home `docs/ps4-theme-design-guide.md`).
 
-**v2 (owner 8:28pm: "the R2 UI is for staff-facing apps only – draft a design based on 100% design cues of our TV launcher and
-Round2 website")** – void #06050a, CRT scanlines, soft room-colour glow, Press Start 2P pixel text, Chakra Petch wordmark, the
-slanted selection bar and the ◇ rule (thumbnail only), room colour as the accent.
-- `waves.py <RRGGBB> <ROOM>` – the animated background: 48 looping frames at 640x360 (within the PS4's limit of 48 frames / 6 MiB
-  of DXT1 .dds): chunky 8-bit "pixel" waves (blocks, white top block, like the launcher's segmented PRESS OK bar) glowing in the room
-  colour, scanlines, and a bottom line "> PLAYER 1 · READY" / "ROUND2 MEMBER · <ROOM>" in Press Start 2P at its native 8 px.
-- `icons.py <RRGGBB>` – the 9 top-row icons as 16x16 pixel art, 128x128 white + 152x152 glow versions in the room colour.
-- `thumb.html` – the 740x416 theme picture (|ROUND2| wordmark, PLAYER 1 · READY, ◇ rule, slanted room-colour "▶ MEMBER" bar).
-
-Owner's requirement (29 Nov 8:21pm): **themes must auto-install and auto-update on every PS4** (like the Round2 tile), so one change
-can reach all PS4s at once in future. Not launched – owner 8:05pm "we are not ready to launch just yet".
+**v3 (owner 8:49pm: "the designs are too far apart, feels disconnected, synchronise them more, lean into the TV launcher more since
+guests will see that layout and design as well")** – built from the launcher's own CSS (round2-tv-launcher `web/index.html`):
+`.bg-glow` (room colour radial 38%x46% at 50%/52% over #0d0a16→#06050a) + `.bg-shade` (1px scanlines every 3px, side darkening),
+the |ROUND2| wordmark top-left, the key line + "20 HAJI LANE · SINGAPORE" at the bottom, the "★ THIS ROOM" room card, and the waves
+drawn as the launcher's segmented bar (boot bar / PRESS OK rhythm) in the room colour.
+- `frame.html` + `render.py <#RRGGBB> <ROOM>` – 24 looping frames at 960x540 (DXT1 fits the 6 MiB limit), rendered in Chrome so
+  the fonts (Chakra Petch, Press Start 2P) are the launcher's.
+- `icons.py` – the 9 top-row icons as angular line icons in the launcher ink (#f4f1fb); the selected (_glow) version is the
+  launcher's selected menu row: a slanted room-colour bar with the icon in dark ink (#0b0914).
+- `thumb.html` – the 740x416 theme picture: a mini launcher (wordmark, MAIN MENU + ◇ rule, slanted "▶ MEMBER" bar, room card).
