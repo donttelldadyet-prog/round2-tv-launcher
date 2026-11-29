@@ -28,8 +28,8 @@ ICONS = ["community", "event", "friend", "message", "notification", "party", "po
 W, H, N, FPS, SEAM = 960, 540, 24, 8, 6
 
 
-def content_id(room, static=False):
-    lab = ("MEMBER" + room.upper() + ("ST" if static else ""))[:16].ljust(16, "0")
+def content_id(room, static=False, hd=False):
+    lab = ("MEMBER" + room.upper() + ("ST" if static else "HD" if hd else ""))[:16].ljust(16, "0")
     return "UP0000-RTWO00002_00-" + lab
 
 
@@ -70,13 +70,20 @@ def main():
     ap.add_argument("--design", required=True); ap.add_argument("--version", required=True); ap.add_argument("--pkgtool", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--static", action="store_true", help="test twin: still picture (texture/background), no animated scene, own content ID")
+    ap.add_argument("--hd", action="store_true", help="HD test (owner 29 Nov 10:45pm 'can we increase resolution'): the frame (wordmark, room card,"
+                    " key line, address) is its own sharp 1920x1080 layer (DXT5, own actor in front); --overlay is then the soft layer only"
+                    " (glow + scanlines, baked into the frames) and --sharp the text layer; 16 video frames (2 s loop) to fit 6 MiB")
+    ap.add_argument("--sharp", help="sharp text layer PNG (1920x1080, transparent) for --hd")
     o = ap.parse_args()
+    global N, SEAM
+    if o.hd:
+        N, SEAM = 16, 4
     rooms = json.load(open(os.path.join(o.design, "rooms.json")))
     rooms = rooms.get("rooms", rooms)
     colour = rooms[o.room]["colour"].lstrip("#").upper()
     tj = json.load(open(os.path.join(o.design, "ps4-theme", "theme.json")))
-    cid = content_id(o.room, o.static)
-    tag = o.room + ("_static" if o.static else "")
+    cid = content_id(o.room, o.static, o.hd)
+    tag = o.room + ("_static" if o.static else "_hd" if o.hd else "")
     work = os.path.join(o.out, "work-" + tag); shutil.rmtree(work, ignore_errors=True)
     c = os.path.join(work, "content"); os.makedirs(c)
 
@@ -95,8 +102,15 @@ def main():
     hw, hh = raf.plane_half_size()
     plane = mdx.quad_model(node_name=raf.MODEL_ID, half_w=hw, half_h=hh)
     open(os.path.join(rd, raf.MODEL_REAL_FILE), "wb").write(plane)
+    scene = raf.build_scene(names, 1.0 / FPS)
+    if o.hd:   # the sharp frame layer: one more material + an actor just in front of the video (same plane, always shown)
+        sp = os.path.join(work, "sharp.png"); Image.open(o.sharp).convert("RGBA").resize((1920, 1080), Image.LANCZOS).save(sp)
+        run(["convert", sp, "-define", "dds:compression=dxt5", "-define", "dds:mipmaps=0", os.path.join(rd, "ov.dds")])
+        total += os.path.getsize(os.path.join(rd, "ov.dds"))
+        scene = scene.replace("\n\t<actor id=\"f00\"", '\t<material id="ov" effect="pure_texture">\n\t\t<texture file="ov.dds"/>\n\t</material>\n\n\t<actor id="f00"', 1)
+        scene = scene.replace("\n\n\t<sequence>", '\n\t<actor id="ov" model="plane" material="ov" color="1 1 1 1" position="0 0 9.05" zsort="back_to_front"/>\n\n\t<sequence>', 1)
     with open(os.path.join(rd, "index.xml"), "w", newline="\n") as fh:
-        fh.write(raf.build_scene(names, 1.0 / FPS))
+        fh.write(scene)
     if len(names) > 48 or total > 6 * 1024 * 1024:
         raise SystemExit(f"scene over the limit: {len(names)} frames, {total} B")
 
@@ -139,7 +153,7 @@ def main():
     maj, mi = o.version.split(".")[0], "".join(o.version.split(".")[1:])
     for k, t, ms, v in [("ATTRIBUTE", "integer", None, "0"), ("CATEGORY", "utf8", 4, "ac"), ("CONTENT_ID", "utf8", 48, cid),
                         ("CONTENT_VER", "utf8", 8, f"{int(maj):02d}.{int(mi):02d}"), ("FORMAT", "utf8", 4, "obs"), ("IRO_TAG", "integer", None, "2"),
-                        ("PUBTOOLINFO", "utf8", 512, "c_date=20261129"), ("TITLE", "utf8", 128, f"Round2 Member {o.room.capitalize()}" + (" (still)" if o.static else "")),
+                        ("PUBTOOLINFO", "utf8", 512, "c_date=20261129"), ("TITLE", "utf8", 128, f"Round2 Member {o.room.capitalize()}" + (" (still)" if o.static else " (HD test)" if o.hd else "")),
                         ("TITLE_ID", "utf8", 12, "RTWO00002"), ("VERSION", "utf8", 8, "01.00")]:
         a = ["sfo_setentry", "--value", v, "--type", t] + (["--maxsize", str(ms)] if ms else []) + [sfo, k]
         run(pt + a)
@@ -174,7 +188,7 @@ def main():
     import hashlib
     sha = hashlib.sha256(open(dst, "rb").read()).hexdigest()
     info = {"v": o.version, "room": o.room, "content_id": cid, "sha256": sha, "size": os.path.getsize(dst), "frames": 0 if o.static else len(names), "scene_bytes": 0 if o.static else total}
-    info["static"] = o.static
+    info["static"] = o.static; info["hd"] = o.hd
     json.dump(info, open(os.path.join(o.out, f"round2_theme_{tag}.json"), "w"))
     print(json.dumps(info))
 
