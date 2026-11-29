@@ -50,7 +50,7 @@
 #if defined(R2_V116)
 #define R2_VERSION "1.1.116"   /* 20 Nov 7:10pm: round2_shell4 crashed Kaeden's menu on auto-load -> 1.1.116 test = release code, no auto-load */
 #elif R2_SHELL
-#define R2_VERSION "1.1.162"   /* 1.1.162 member theme v1.0.1 look jobs /_thdl /_thinst /_thprog /_thset /_thundo /_themeread + read-only-first screenshot probe /_shot.probe, /_shot.take.<a-d> (owner 29 Nov 9:51pm + 10:09pm, Kaeden only); 1.1.160 the theme is settings dc02 + dc03 (found by changing it by hand on the profile named Player 2, 29 Nov 7:32pm): "/_themecopy2.<from>.<to>" / "/_themeundo2.<to>" copy just those; 1.1.159 1.1.159 theme copy test "/_themecopy.<from>.<to>" + "/_themeundo.<to>" (settings 6401-6403, Kaeden test bench); 1.1.158 1.1.158 read-only theme probe "/_theme.<a>.<b>" (owner 29 Nov 6:58pm: member profiles get the room theme – find where the PS4 keeps it, Kaeden first); 1.1.157 1.1.157 a profile whose picture was reset (clean slate) gets it again - the "same picture" note no longer skips it; 1.1.156 1.1.156 a waiting picture is checked every 2 s (was once a minute - missed a 22-s sign-out); the tile is closed as soon as the menu add-on has logged everyone out after a load; 1.1.155 the tile is closed for real ~40 s after a member load if it is still open (its own exit only goes to the home screen);  1.1.154 the tile is no longer closed by the tile-update check unless an update is really there (it closed the tile mid-countdown) + a kept player's picture is put on too; 1.1.153 a member's picture that couldn't go on a signed-in profile is put on as soon as it signs out (av-pending.txt); 1.1.152 "/_memadd" = a second crew joins the room on the free profiles (nobody else's profile is touched) + a profile taking a NEW player is released first when it holds someone else's games; 1.1.151 Round2 tile first on the home screen after each load / clean slate (/_fold.pin); 1.1.150 old full-size cloud saves re-sent slim after a load; 1.1.149 tile-live.txt for the tile + batch end no longer early; 1.1.148 load board for the tile's profile cards; 1.1.147 report straight after a PKG download ends (next job starts in 1-3 min, not up to 15); 1.1.146 folder INSERT no longer cut; 1.1.145 /_fold.set + /_fold.del on every profile; 1.1.144 /_fold.list + /_fold.ren (home-screen folders); 1.1.143 /_tail.<file>@<line> reads from the top; 1.1.142 appdb-short.txt; 1.1.141 /_appdb read-only home-folder probe; 1.1.140 crash log says where; 1.1.139 empty pieces not sent + replays left out of member saves + /_resend; 1.1.138 stale save-list row replaced + failed part-making taken back; 1.1.117 shell5 + one try; 1.1.118 shell6, /_shtest end; 1.1.119 shell7 + fg.txt + pop-up after the tile closes; 1.1.120 tile download straight to a file; 1.1.121 bundles via a file + light reports during member loads; 1.1.122 "part already exists" = use it; 1.1.123 pre-load backup to the cloud AFTER the load; 1.1.124 switch = release the other profiles first, fast fg, shell9; 1.1.137 save downloads straight to files + fingerprints + no member upload after a failed load */
+#define R2_VERSION "1.1.163"   /* 1.1.163 member theme on member loads (/_thmember.<content id> switch, Kaeden), clean slate + released profiles back to the main profile's look, /_thplain.<user>, shot probe logged (owner 29 Nov 10:50pm/10:53pm); 1.1.162 member theme v1.0.1 look jobs /_thdl /_thinst /_thprog /_thset /_thundo /_themeread + read-only-first screenshot probe /_shot.probe, /_shot.take.<a-d> (owner 29 Nov 9:51pm + 10:09pm, Kaeden only); 1.1.160 the theme is settings dc02 + dc03 (found by changing it by hand on the profile named Player 2, 29 Nov 7:32pm): "/_themecopy2.<from>.<to>" / "/_themeundo2.<to>" copy just those; 1.1.159 1.1.159 theme copy test "/_themecopy.<from>.<to>" + "/_themeundo.<to>" (settings 6401-6403, Kaeden test bench); 1.1.158 1.1.158 read-only theme probe "/_theme.<a>.<b>" (owner 29 Nov 6:58pm: member profiles get the room theme – find where the PS4 keeps it, Kaeden first); 1.1.157 1.1.157 a profile whose picture was reset (clean slate) gets it again - the "same picture" note no longer skips it; 1.1.156 1.1.156 a waiting picture is checked every 2 s (was once a minute - missed a 22-s sign-out); the tile is closed as soon as the menu add-on has logged everyone out after a load; 1.1.155 the tile is closed for real ~40 s after a member load if it is still open (its own exit only goes to the home screen);  1.1.154 the tile is no longer closed by the tile-update check unless an update is really there (it closed the tile mid-countdown) + a kept player's picture is put on too; 1.1.153 a member's picture that couldn't go on a signed-in profile is put on as soon as it signs out (av-pending.txt); 1.1.152 "/_memadd" = a second crew joins the room on the free profiles (nobody else's profile is touched) + a profile taking a NEW player is released first when it holds someone else's games; 1.1.151 Round2 tile first on the home screen after each load / clean slate (/_fold.pin); 1.1.150 old full-size cloud saves re-sent slim after a load; 1.1.149 tile-live.txt for the tile + batch end no longer early; 1.1.148 load board for the tile's profile cards; 1.1.147 report straight after a PKG download ends (next job starts in 1-3 min, not up to 15); 1.1.146 folder INSERT no longer cut; 1.1.145 /_fold.set + /_fold.del on every profile; 1.1.144 /_fold.list + /_fold.ren (home-screen folders); 1.1.143 /_tail.<file>@<line> reads from the top; 1.1.142 appdb-short.txt; 1.1.141 /_appdb read-only home-folder probe; 1.1.140 crash log says where; 1.1.139 empty pieces not sent + replays left out of member saves + /_resend; 1.1.138 stale save-list row replaced + failed part-making taken back; 1.1.117 shell5 + one try; 1.1.118 shell6, /_shtest end; 1.1.119 shell7 + fg.txt + pop-up after the tile closes; 1.1.120 tile download straight to a file; 1.1.121 bundles via a file + light reports during member loads; 1.1.122 "part already exists" = use it; 1.1.123 pre-load backup to the cloud AFTER the load; 1.1.124 switch = release the other profiles first, fast fg, shell9; 1.1.137 save downloads straight to files + fingerprints + no member upload after a failed load */
 #else
 #define R2_VERSION "1.1.114"
 #endif
@@ -63,6 +63,7 @@ static void dns_file_sha(const char *path, char out[16]);
 static int file_exists(const char *p);
 static void put_file(const char *p, const char *txt);
 static void tile_ver(char *v, size_t n); static int tile_check(const char *key, int force); /* 1.1.87 */
+static void theme_member(uint32_t u, const char *why); static void theme_plain(uint32_t u, const char *why); /* 1.1.163 */
 static void look_thdl(const char *key, const char *spec); static void look_thinst(const char *spec); static void look_thprog(const char *spec); static void look_thset(const char *spec); static void look_themeread(void); static void look_shot(const char *key, const char *spec); /* 1.1.162 */
 static int may_rename(uint32_t uid); /* 1.1.100 */
 static int cl_rd(const char *f, char *b, size_t n); /* 1.1.108 */
@@ -2388,6 +2389,7 @@ static int sv_make_part(const char *key, const char *u, const char *t, const cha
    copies the picture files (not online.json - first test); "/_avreset.<user>" puts the default picture back. Before any
    change the target's files are kept in /data/round2/avbak/<user>-<time>/. Never the main profile as a target. */
 static int user_signed_in(uint32_t uid) { UserIdList l; memset(&l, 0xff, sizeof l); sceUserServiceGetLoginUserIdList(&l);
+
   for (int i = 0; i < 4; i++) if ((uint32_t)l.userId[i] == uid) return 1; return 0; }
 static int av_name(const char *n) { return (!strncmp(n, "avatar", 6) || !strncmp(n, "picture", 7)) && (strstr(n, ".png") || strstr(n, ".dds")); }
 static void av_dir(uint32_t uid, char *d, size_t n) { snprintf(d, n, "/system_data/priv/cache/profile/0x%08X", uid); }
@@ -2723,6 +2725,7 @@ static void look_prepmember(const char *spec) {
   if (tmain) sv_log("member prep: %s is the main profile - keeps the room's name", tu);
   else if (!may_rename(tid)) sv_log("member prep: profile %s is signed in - name left as it is", tu);
   else { int r = sceUserServiceSetUserName((int32_t)tid, shown); sv_log("member prep: profile %s renamed to '%s' (0x%08x)", tu, shown, (unsigned)r); }
+  if (!tmain) theme_member(tid, "member prep");   /* 1.1.163 */
   cl_begin("prep", nm);
   cl_wr("pos", "0\n"); cl_wr("stat", "0 %d 0 0\n", ng); cl_wr("index", ""); cl_wr("rtime", "0\n"); cl_wr("mode", "restore %s %s\n", stamp, su);
   cl_wr("state", ng ? "running\n" : "done\n"); clean_on = ng > 0;
@@ -2849,6 +2852,7 @@ static void look_memload(const char *key, const char *spec) {
     free(b); }
   fclose(td); free(ix); free(only);
   char shown[40]; snprintf(shown, sizeof shown, "%s", nm); for (char *c = shown; *c; c++) if (*c == '_') *c = ' ';
+  theme_member(uid, "member load");   /* 1.1.163 */
   if (may_rename(uid)) { bpop_key("ren", "Naming the profile '%s'", shown); int rr = sceUserServiceSetUserName((int32_t)uid, shown); if (user_signed_in(uid)) sv_log("member load: signed-in profile %08x renamed to '%s' (0x%08x)", uid, shown, (unsigned)rr); } /* 1.1.100 */
   { char op[120], tv[80]; snprintf(op, sizeof op, "/data/round2/prep/owner_%s.txt", u); snprintf(tv, sizeof tv, "%s/%s", id, sl); mkdir("/data/round2/prep", 0777); put_file(op, tv); }
   char lab[48]; snprintf(lab, sizeof lab, "%s", nm);
@@ -2925,6 +2929,7 @@ static void memplay_one(const char *key, const char *spec, int allow_main) {
   snprintf(ms, sizeof ms, "/_memtag.%s.%s.%s", u, id, sl); look_mute = 1; look_memtag(ms); look_mute = 0;
   int r = (pick == mainu || !may_rename(pick)) ? -1 : sceUserServiceSetUserName((int32_t)pick, shown); /* the main keeps the room name */
   sv_log("member play: %s/%s '%s' -> profile %s, linked (no saves in the cloud yet; rename 0x%08x)", id, sl, shown, u, (unsigned)r);
+  theme_member(pick, "member play (new member)");   /* 1.1.163 */
   if (pick == mainu) bpop("%s: ready on the main profile - just play", shown); else bpop("%s: profile ready - sign in as %s", shown, shown);
   snprintf(v, sizeof v, "%s%s new member - profile linked%s", pick == mainu ? "main " : "", u, pick == mainu ? "" : " and named"); look_kv("memplay/ready", v);
   { int bi = mb_idx(pick); if (bi >= 0 && bi < g_mb_n) { mb_refresh(bi); mb_set(bi, 'd', g_mb_cur[bi], shown); if (!file_exists("/data/round2/memq")) g_mb_end = (long long)time(0) + 180; } }   /* 1.1.148 */
@@ -2938,6 +2943,29 @@ static void memplay_one(const char *key, const char *spec, int allow_main) {
    renamed a signed-in profile (only our own safety rule, never tested). "/_rename.<user>.<Name>" renames even a signed-in spare
    and reads the name back. Once /data/round2/rename-signedin exists ("/_renamesi.on"), member loads rename signed-in spares too. */
 static int ren_si(void) { struct stat st; return !stat("/data/round2/rename-signedin", &st); }
+/* 1.1.163 (owner 29 Nov 10:50pm: "a clean slate would need to reset themes to follow the main profile … a load saves would need to load
+   a themed profile as well"). Member theme switch: /data/round2/theme/member-cid.txt = the content ID of this room's member theme
+   ("/_thmember.<content id>" / "/_thmember.off"; Kaeden only so far). A member load puts that theme on every non-main profile it
+   loads into (only if the theme is installed); the clean slate (session reset) and a released profile go back to the main profile's
+   look (dc01 empty + dc02-dc07 copied from the main profile). Every change is logged ("member theme" / "theme:" lines in save.log). */
+static void theme_member(uint32_t u, const char *why) {
+  char cid[48] = ""; FILE *f = fopen("/data/round2/theme/member-cid.txt", "r"); if (!f) return; if (!fgets(cid, sizeof cid, f)) cid[0] = 0; fclose(f); cid[strcspn(cid, "\r\n ")] = 0;
+  if (strlen(cid) != 36 || u == r2_main_user()) return;
+  char p[160]; snprintf(p, sizeof p, "/user/addcont/I00000002/%s/ac.pkg", cid); if (!file_exists(p)) { sv_log("member theme: %s not installed - %08x keeps the room colour (%s)", cid, u, why); return; }
+  long B = prof_slot_base(u); if (!B) return;
+  char sb[40]; memset(sb, 0, sizeof sb); snprintf(sb, sizeof sb, "%s", cid);
+  int rc = sceRegMgrSetStr(B + 0xdc01, sb, 37); rc |= sceRegMgrSetInt(B + 0xdc02, 0); rc |= sceRegMgrSetInt(B + 0xdc03, -1); rc |= sceRegMgrSetInt(B + 0xdc06, 1); rc |= sceRegMgrSetInt(B + 0xdc07, 1);
+  char rb[48] = ""; sceRegMgrGetStr(B + 0xdc01, rb, 37);
+  sv_log("member theme: %08x -> %s (%s, rc %d, read back %s, signed in %d)", u, cid, why, rc, strcmp(rb, cid) ? "WRONG" : "ok", user_signed_in(u));
+}
+static void theme_plain(uint32_t u, const char *why) {
+  uint32_t m = r2_main_user(); if (u == m) return; long B = prof_slot_base(u), A = prof_slot_base(m); if (!B || !A) return;
+  char cur[48] = ""; sceRegMgrGetStr(B + 0xdc01, cur, 37); int v[8] = { 0 }, o0[8] = { 0 }, diff = cur[0] != 0;
+  for (int o = 2; o <= 7; o++) { sceRegMgrGetInt(A + 0xdc00 + o, &v[o]); sceRegMgrGetInt(B + 0xdc00 + o, &o0[o]); if (v[o] != o0[o]) diff = 1; }
+  if (!diff) return;
+  char z[40]; memset(z, 0, sizeof z); int rc = sceRegMgrSetStr(B + 0xdc01, z, 37); for (int o = 2; o <= 7; o++) rc |= sceRegMgrSetInt(B + 0xdc00 + o, v[o]);
+  sv_log("theme: %08x back to the room colour (%s, had '%s' %d/%d, rc %d, signed in %d)", u, why, cur, o0[2], o0[3], rc, user_signed_in(u));
+}
 static int may_rename(uint32_t uid) { return uid != r2_main_user() && (!user_signed_in(uid) || ren_si()); }
 /* 1.1.103 (owner 20 Nov 3:50am: "probe the sceShellui and make logs using the helper"): GoldHEN's own SDK call (syscall 500,
    cmd 6 = load a module into a running process) puts round2_shprobe.prx into SceShellUI. The probe only LISTS the names of the
@@ -3236,6 +3264,7 @@ static void release_names(void) {   /* after the release clean slate: names, pic
     if (uid == mainu || k < 1) continue;   /* the main profile keeps the room's name and picture */
     char want[16], have[64] = ""; snprintf(want, sizeof want, "Player %d", k); sceUserServiceGetUserName((int32_t)uid, have, sizeof have);
     if (strcmp(have, want) && !sceUserServiceSetUserName((int32_t)uid, want)) ren++;
+    theme_plain(uid, "released");   /* 1.1.163 */
     char s1[48]; snprintf(s1, sizeof s1, "/_avreset.%s", u); int m0 = look_mute; look_mute = 1; look_last[0] = 0; look_avcopy(s1, 1); look_mute = m0; if (!strncmp(look_last, "avatar/result", 13)) pic++; }
   sv_log("switch: released profiles - %d renamed, %d picture(s) reset, %d tag(s) removed", ren, pic, tags);
 }
@@ -3639,6 +3668,7 @@ static void reset_profiles(char *out, size_t on) {
     if (strcmp(have, want)) { bpop_key("ren", "Room reset: renaming '%s' back to '%s'", have, want); int r = sceUserServiceSetUserName((int32_t)sp[i], want); if (r == 0) ren++; else { bad++; cl_err("spare %08x '%s' not renamed to %s (0x%08x)", sp[i], have, want, (unsigned)r); } }
     snprintf(s1, sizeof s1, "/_avreset.%08x", sp[i]); look_mute = 1; look_last[0] = 0; look_avcopy(s1, 1); look_mute = 0;
     if (!strncmp(look_last, "avatar/result", 13)) pic++; else { bad++; cl_err("spare %08x picture not reset: %s", sp[i], look_last); }
+    theme_plain(sp[i], "clean slate");   /* 1.1.163 */
   }
   char ord[200] = "-";
   if (keep) {
@@ -5219,6 +5249,10 @@ static void do_look(const char *key, const char *cid, const char *body) {
     else if (!strncmp(t, "/_theme.", 8)) look_theme(t); /* 1.1.158: read-only theme probe */
     else if (!strncmp(t, "/_themecopy.", 12) || !strncmp(t, "/_themeundo.", 12)) look_themecopy(t); /* 1.1.159 */
     else if (!strncmp(t, "/_themecopy2.", 13) || !strncmp(t, "/_themeundo2.", 13)) look_themecopy2(t); /* 1.1.160 */
+    else if (!strcmp(t, "/_thmember.off")) { unlink("/data/round2/theme/member-cid.txt"); sv_log("member theme: switched OFF"); look_kv("thmember/result", "off - member loads keep the room colour"); } /* 1.1.163 */
+    else if (!strncmp(t, "/_thmember.", 11)) { char c2[48] = ""; if (sscanf(t, "/_thmember.%36[A-Z0-9_-]", c2) != 1 || strlen(c2) != 36) look_kv("thmember/error", "use /_thmember.<content id> or /_thmember.off");
+      else { mkdir("/data/round2/theme", 0777); put_file("/data/round2/theme/member-cid.txt", c2); char p2[160]; snprintf(p2, sizeof p2, "/user/addcont/I00000002/%s/ac.pkg", c2); sv_log("member theme: switched ON - %s (%s)", c2, file_exists(p2) ? "installed" : "NOT installed yet"); look_kv("thmember/result", file_exists(p2) ? "on (installed)" : "on - but NOT installed yet"); } }
+    else if (!strncmp(t, "/_thplain.", 10)) { uint32_t u2 = (uint32_t)strtoul(t + 10, 0, 16); theme_plain(u2, "by hand"); look_kv("thplain/result", "done - see save.log"); } /* 1.1.163 */
     else if (!strncmp(t, "/_thdl.", 7)) look_thdl(key, t); /* 1.1.162 member theme */
     else if (!strncmp(t, "/_thinst.", 9)) look_thinst(t);
     else if (!strncmp(t, "/_thprog.", 9)) look_thprog(t);
@@ -5640,6 +5674,7 @@ static void look_shot(const char *key, const char *spec) {
   if (!strcmp(spec, "/_shot.probe")) { shot_step("probe: IsDisabled / IsVshScreenCaptureDisabled");
     if (f_isdis) { snprintf(v, sizeof v, "%d", f_isdis()); look_kv("shot/isDisabled", v); }
     if (f_isvsh) { snprintf(v, sizeof v, "%d", f_isvsh()); look_kv("shot/isVshCaptureDisabled", v); }
+    sv_log("shot probe: module 0x%08x, capture %s, isDisabled %s, isVsh %s", (unsigned)mh, f_cap ? "found" : "missing", f_isdis ? "found" : "missing", f_isvsh ? "found" : "missing");
     shot_step("probe done"); return; }
   char m = 0; if (sscanf(spec, "/_shot.take.%c", &m) != 1 || m < 'a' || m > 'd') { look_kv("shot/error", "use /_shot.probe or /_shot.take.<a|b|c|d>"); return; }
   if (!f_cap) { look_kv("shot/error", "no capture call"); return; }
