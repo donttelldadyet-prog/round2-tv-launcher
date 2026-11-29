@@ -14,3 +14,9 @@ drawn as the launcher's segmented bar (boot bar / PRESS OK rhythm) in the room c
 - `icons.py` – the 9 top-row icons as angular line icons in the launcher ink (#f4f1fb); the selected (_glow) version is the
   launcher's selected menu row: a slanted room-colour bar with the icon in dark ink (#0b0914).
 - `thumb.html` – the 740x416 theme picture: a mini launcher (wordmark, MAIN MENU + ◇ rule, slanted "▶ MEMBER" bar, room card).
+
+**Six background feels (owner 9:11pm: "the xmb waves are throwing the theme off … generate 6 each with different feels, adhere to
+basic design principles")** – `frame.html` `draw(variant, frame, N, colour)`, same launcher frame on all six, waves dropped:
+A still (the glow breathes) · B light sweep (the selection shine) · C horizon rule with a travelling ◇ (the launcher divider) ·
+D CRT roll · E the launcher's boot/loading bar filling · F the room's own launcher video (`scene/`, frames taken from the TV theme)
+behind the launcher shade. Key line per room: **Atlas and Kai confirm with X, the other rooms with O** (owner 9:11pm).

@@ -1,35 +1,36 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><style>
-/* Round2 member PS4 theme v3 – the TV launcher's own background + frame (web/index.html): #world .bg-glow, .bg-shade scanlines,
-   |ROUND2| wordmark, key hints, address line, the room card. Drawn at 960x540 (the PS4 scales the scene to 1080p). */
-@font-face{font-family:C;src:url(ChakraPetch-Bold.ttf);font-weight:700}
-@font-face{font-family:C;src:url(ChakraPetch-SemiBold.ttf);font-weight:600}
-@font-face{font-family:P;src:url(PressStart2P-Regular.ttf)}
+@font-face{font-family:C;src:url(ChakraPetch-Bold.ttf);font-weight:700}@font-face{font-family:C;src:url(ChakraPetch-SemiBold.ttf);font-weight:600}@font-face{font-family:P;src:url(PressStart2P-Regular.ttf)}
 *{margin:0;box-sizing:border-box}
-body{width:960px;height:540px;overflow:hidden;position:relative;--room:#4DB848;--ink:#f4f1fb;--mute:#b9b0cf;--accent:#F2C21B;color:var(--ink)}
+body{width:960px;height:540px;overflow:hidden;position:relative;--room:#4DB848;--ink:#f4f1fb;--mute:#b9b0cf;--accent:#F2C21B;color:var(--ink);background:#06050a}
+#scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
 .glow{position:absolute;inset:0;background:radial-gradient(38% 46% at 50% 52%, color-mix(in srgb, var(--room) calc(var(--b,30) * 1%), transparent) 0%, transparent 70%),linear-gradient(180deg,#0d0a16 0%,#06050a 100%)}
 canvas{position:absolute;left:0;top:0}
 .shade{position:absolute;inset:0;background:repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0, rgba(0,0,0,.18) 1px, transparent 1px, transparent 3px),linear-gradient(90deg, rgba(6,5,10,.55) 0%, rgba(6,5,10,.2) 28%, rgba(6,5,10,0) 48%, rgba(6,5,10,0) 62%, rgba(6,5,10,.35) 100%)}
 .wm{position:absolute;left:56px;top:20px;font:700 23px C;letter-spacing:.2em;line-height:24px;padding:0 4px 0 7px;border-left:1.5px solid var(--ink);border-right:1.5px solid var(--ink)}
 .keys{position:absolute;left:56px;bottom:22px;font:8px P;letter-spacing:.12em;color:var(--mute);word-spacing:.4em}
 .addr{position:absolute;right:56px;bottom:22px;font:8px P;letter-spacing:.12em;color:var(--mute)}
-.card{position:absolute;right:56px;bottom:48px;width:176px;padding:9px 10px 10px;background:rgba(10,8,18,.72)}
-.card .k{display:flex;justify-content:space-between;font:6px P;letter-spacing:.14em;color:var(--accent)}
-.card .k i{font-style:normal;color:var(--mute)}
+.card{position:absolute;right:56px;bottom:48px;width:176px;padding:9px 10px 10px;background:rgba(10,8,18,.78)}
+.card .k{display:flex;justify-content:space-between;font:6px P;letter-spacing:.14em;color:var(--accent)}.card .k i{font-style:normal;color:var(--mute)}
 .card b{display:block;margin-top:6px;font:700 25px C;letter-spacing:.06em;color:var(--room);line-height:1}
 .card s{display:block;margin-top:4px;text-decoration:none;font:600 9px C;letter-spacing:.14em;color:var(--ink)}
 </style></head><body>
-<div class="glow" id="g"></div><canvas id="c" width="960" height="540"></canvas><div class="shade"></div>
+<img id="scene"><div class="glow" id="g"></div><canvas id="c" width="960" height="540"></canvas><div class="shade" id="sh"></div>
 <div class="wm">ROUND2</div>
 <div class="card"><div class="k">&#9733; THIS ROOM<i>MEMBER</i></div><b id="rn">KAEDEN</b><s>ROUND2 MEMBER &middot; P1 READY</s></div>
-<div class="keys">[X] SELECT &nbsp; [&#9664;&#9654;] MOVE &nbsp; [PS] HOME</div><div class="addr">20 HAJI LANE &middot; SINGAPORE</div>
+<div class="keys" id="keys">[O] SELECT &nbsp; [&#9664;&#9654;] MOVE &nbsp; [PS] HOME</div><div class="addr">20 HAJI LANE &middot; SINGAPORE</div>
 <script>
-// the "waves": the launcher's segmented bar (boot bar / PRESS OK – vertical segments with gaps) bent into slow waves, room colour
-function draw(f,N,room){document.body.style.setProperty('--room',room);document.getElementById('g').style.setProperty('--b',28+4*Math.sin(2*Math.PI*f/N));
- const c=document.getElementById('c').getContext('2d');c.clearRect(0,0,960,540);const t=2*Math.PI*f/N;
- const SEG=9,GAP=4;   // 1.1vw / 0.3vw at 960 px wide ≈ the launcher's bar rhythm
- const L=[{y:400,a:22,k:1.0,s:1,al:.9,h:5},{y:420,a:16,k:1.7,s:-1,al:.55,h:4},{y:438,a:12,k:0.7,s:1,al:.35,h:3}];
- c.shadowColor=room;c.shadowBlur=12;
- for(const w of L){for(let x=0;x<960;x+=SEG+GAP){const u=x/960;const y=w.y+w.a*Math.sin(2*Math.PI*w.k*u+w.s*t)+0.4*w.a*Math.sin(2*Math.PI*2.2*w.k*u-2*w.s*t);
-   c.globalAlpha=w.al;c.fillStyle=room;c.fillRect(x,y,SEG,w.h);}}
- c.globalAlpha=1;c.shadowBlur=0;}
+const ease=q=>1-Math.pow(1-q,3);
+function draw(v,f,N,room){document.body.style.setProperty('--room',room);const g=document.getElementById('g');const c=document.getElementById('c').getContext('2d');c.clearRect(0,0,960,540);
+ const q=f/N,t=2*Math.PI*q;g.style.setProperty('--b',30);g.style.opacity=1;document.getElementById('scene').style.display='none';
+ if(v=='A'){g.style.setProperty('--b',24+8*(0.5-0.5*Math.cos(t)));}                              // still: the glow breathes
+ if(v=='B'){const x=-300+1560*q;const gr=c.createLinearGradient(x-140,0,x+140,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,'rgba(255,255,255,.07)');gr.addColorStop(1,'rgba(255,255,255,0)');
+   c.save();c.transform(1,0,-0.35,1,0,0);c.fillStyle=gr;c.fillRect(x-160,0,320,540);c.restore();}  // light sweep (the selection shine)
+ if(v=='C'){const y=402;c.fillStyle='rgba(244,241,251,.35)';c.fillRect(56,y,848,1);const x=56+848*q;  // horizon rule + travelling diamond
+   c.fillStyle=room;c.shadowColor=room;c.shadowBlur=14;c.fillRect(56,y,Math.max(0,x-56),1);c.save();c.translate(x,y+.5);c.rotate(Math.PI/4);c.fillStyle='#06050a';c.strokeStyle=room;c.lineWidth=1.5;c.fillRect(-5,-5,10,10);c.strokeRect(-5,-5,10,10);c.restore();c.shadowBlur=0;}
+ if(v=='D'){const y=(q*720)-90;const gr=c.createLinearGradient(0,y-60,0,y+60);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,'color-mix(in srgb,'+room+' 18%,transparent)');gr.addColorStop(1,'rgba(0,0,0,0)');
+   c.fillStyle=gr;c.fillRect(0,y-60,960,120);c.fillStyle='rgba(244,241,251,.05)';c.fillRect(0,y,960,1);}  // CRT roll
+ if(v=='E'){const n=60,w=12,gp=3,x0=480-(n*(w+gp))/2,y=470;const lit=Math.floor(n*q*1.25)%(n+12);   // the boot bar, filling
+   for(let i=0;i<n;i++){const on=i<lit;c.globalAlpha=on?1:.18;c.fillStyle=room;if(on){c.shadowColor=room;c.shadowBlur=10}else c.shadowBlur=0;c.fillRect(x0+i*(w+gp),y,w,6);}c.globalAlpha=1;c.shadowBlur=0;}
+ if(v=='F'){const s=document.getElementById('scene');s.style.display='block';s.src='scene/'+String(f%24+1).padStart(2,'0')+'.jpg';g.style.opacity=.55;}   // the room's own launcher video
+}
 </script></body></html>
