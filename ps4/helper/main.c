@@ -50,7 +50,7 @@
 #if defined(R2_V116)
 #define R2_VERSION "1.1.116"   /* 20 Nov 7:10pm: round2_shell4 crashed Kaeden's menu on auto-load -> 1.1.116 test = release code, no auto-load */
 #elif R2_SHELL
-#define R2_VERSION "1.1.160"   /* 1.1.160 the theme is settings dc02 + dc03 (found by changing it by hand on the profile named Player 2, 29 Nov 7:32pm): "/_themecopy2.<from>.<to>" / "/_themeundo2.<to>" copy just those; 1.1.159 1.1.159 theme copy test "/_themecopy.<from>.<to>" + "/_themeundo.<to>" (settings 6401-6403, Kaeden test bench); 1.1.158 1.1.158 read-only theme probe "/_theme.<a>.<b>" (owner 29 Nov 6:58pm: member profiles get the room theme – find where the PS4 keeps it, Kaeden first); 1.1.157 1.1.157 a profile whose picture was reset (clean slate) gets it again - the "same picture" note no longer skips it; 1.1.156 1.1.156 a waiting picture is checked every 2 s (was once a minute - missed a 22-s sign-out); the tile is closed as soon as the menu add-on has logged everyone out after a load; 1.1.155 the tile is closed for real ~40 s after a member load if it is still open (its own exit only goes to the home screen);  1.1.154 the tile is no longer closed by the tile-update check unless an update is really there (it closed the tile mid-countdown) + a kept player's picture is put on too; 1.1.153 a member's picture that couldn't go on a signed-in profile is put on as soon as it signs out (av-pending.txt); 1.1.152 "/_memadd" = a second crew joins the room on the free profiles (nobody else's profile is touched) + a profile taking a NEW player is released first when it holds someone else's games; 1.1.151 Round2 tile first on the home screen after each load / clean slate (/_fold.pin); 1.1.150 old full-size cloud saves re-sent slim after a load; 1.1.149 tile-live.txt for the tile + batch end no longer early; 1.1.148 load board for the tile's profile cards; 1.1.147 report straight after a PKG download ends (next job starts in 1-3 min, not up to 15); 1.1.146 folder INSERT no longer cut; 1.1.145 /_fold.set + /_fold.del on every profile; 1.1.144 /_fold.list + /_fold.ren (home-screen folders); 1.1.143 /_tail.<file>@<line> reads from the top; 1.1.142 appdb-short.txt; 1.1.141 /_appdb read-only home-folder probe; 1.1.140 crash log says where; 1.1.139 empty pieces not sent + replays left out of member saves + /_resend; 1.1.138 stale save-list row replaced + failed part-making taken back; 1.1.117 shell5 + one try; 1.1.118 shell6, /_shtest end; 1.1.119 shell7 + fg.txt + pop-up after the tile closes; 1.1.120 tile download straight to a file; 1.1.121 bundles via a file + light reports during member loads; 1.1.122 "part already exists" = use it; 1.1.123 pre-load backup to the cloud AFTER the load; 1.1.124 switch = release the other profiles first, fast fg, shell9; 1.1.137 save downloads straight to files + fingerprints + no member upload after a failed load */
+#define R2_VERSION "1.1.162"   /* 1.1.162 member theme v1.0.1 look jobs /_thdl /_thinst /_thprog /_thset /_thundo /_themeread + read-only-first screenshot probe /_shot.probe, /_shot.take.<a-d> (owner 29 Nov 9:51pm + 10:09pm, Kaeden only); 1.1.160 the theme is settings dc02 + dc03 (found by changing it by hand on the profile named Player 2, 29 Nov 7:32pm): "/_themecopy2.<from>.<to>" / "/_themeundo2.<to>" copy just those; 1.1.159 1.1.159 theme copy test "/_themecopy.<from>.<to>" + "/_themeundo.<to>" (settings 6401-6403, Kaeden test bench); 1.1.158 1.1.158 read-only theme probe "/_theme.<a>.<b>" (owner 29 Nov 6:58pm: member profiles get the room theme – find where the PS4 keeps it, Kaeden first); 1.1.157 1.1.157 a profile whose picture was reset (clean slate) gets it again - the "same picture" note no longer skips it; 1.1.156 1.1.156 a waiting picture is checked every 2 s (was once a minute - missed a 22-s sign-out); the tile is closed as soon as the menu add-on has logged everyone out after a load; 1.1.155 the tile is closed for real ~40 s after a member load if it is still open (its own exit only goes to the home screen);  1.1.154 the tile is no longer closed by the tile-update check unless an update is really there (it closed the tile mid-countdown) + a kept player's picture is put on too; 1.1.153 a member's picture that couldn't go on a signed-in profile is put on as soon as it signs out (av-pending.txt); 1.1.152 "/_memadd" = a second crew joins the room on the free profiles (nobody else's profile is touched) + a profile taking a NEW player is released first when it holds someone else's games; 1.1.151 Round2 tile first on the home screen after each load / clean slate (/_fold.pin); 1.1.150 old full-size cloud saves re-sent slim after a load; 1.1.149 tile-live.txt for the tile + batch end no longer early; 1.1.148 load board for the tile's profile cards; 1.1.147 report straight after a PKG download ends (next job starts in 1-3 min, not up to 15); 1.1.146 folder INSERT no longer cut; 1.1.145 /_fold.set + /_fold.del on every profile; 1.1.144 /_fold.list + /_fold.ren (home-screen folders); 1.1.143 /_tail.<file>@<line> reads from the top; 1.1.142 appdb-short.txt; 1.1.141 /_appdb read-only home-folder probe; 1.1.140 crash log says where; 1.1.139 empty pieces not sent + replays left out of member saves + /_resend; 1.1.138 stale save-list row replaced + failed part-making taken back; 1.1.117 shell5 + one try; 1.1.118 shell6, /_shtest end; 1.1.119 shell7 + fg.txt + pop-up after the tile closes; 1.1.120 tile download straight to a file; 1.1.121 bundles via a file + light reports during member loads; 1.1.122 "part already exists" = use it; 1.1.123 pre-load backup to the cloud AFTER the load; 1.1.124 switch = release the other profiles first, fast fg, shell9; 1.1.137 save downloads straight to files + fingerprints + no member upload after a failed load */
 #else
 #define R2_VERSION "1.1.114"
 #endif
@@ -63,6 +63,7 @@ static void dns_file_sha(const char *path, char out[16]);
 static int file_exists(const char *p);
 static void put_file(const char *p, const char *txt);
 static void tile_ver(char *v, size_t n); static int tile_check(const char *key, int force); /* 1.1.87 */
+static void look_thdl(const char *key, const char *spec); static void look_thinst(const char *spec); static void look_thprog(const char *spec); static void look_thset(const char *spec); static void look_themeread(void); static void look_shot(const char *key, const char *spec); /* 1.1.162 */
 static int may_rename(uint32_t uid); /* 1.1.100 */
 static int cl_rd(const char *f, char *b, size_t n); /* 1.1.108 */
 static int r2_homebrew(const char *t);
@@ -5218,6 +5219,12 @@ static void do_look(const char *key, const char *cid, const char *body) {
     else if (!strncmp(t, "/_theme.", 8)) look_theme(t); /* 1.1.158: read-only theme probe */
     else if (!strncmp(t, "/_themecopy.", 12) || !strncmp(t, "/_themeundo.", 12)) look_themecopy(t); /* 1.1.159 */
     else if (!strncmp(t, "/_themecopy2.", 13) || !strncmp(t, "/_themeundo2.", 13)) look_themecopy2(t); /* 1.1.160 */
+    else if (!strncmp(t, "/_thdl.", 7)) look_thdl(key, t); /* 1.1.162 member theme */
+    else if (!strncmp(t, "/_thinst.", 9)) look_thinst(t);
+    else if (!strncmp(t, "/_thprog.", 9)) look_thprog(t);
+    else if (!strncmp(t, "/_thset.", 8) || !strncmp(t, "/_thundo.", 9)) look_thset(t);
+    else if (!strcmp(t, "/_themeread")) look_themeread();
+    else if (!strncmp(t, "/_shot.", 7)) look_shot(key, t); /* 1.1.162 screenshot probe (owner 10:09pm) */
     /* 1.1.92: "/_padoff" removed - scePadDisconnectDevice hung the helper on Kaeden (1.1.91) */
     else if (!strcmp(t, "/_padoff.on")) { put_file("/data/round2/padoff-on", "1"); look_kv("padoff/auto", "on"); }
     else if (!strcmp(t, "/_padoff.off")) { unlink("/data/round2/padoff-on"); look_kv("padoff/auto", "off"); }
@@ -5517,6 +5524,145 @@ static int bg_load(char *why, size_t wn) {
   if (!bg_init || !bg_reg || !bg_start) { snprintf(why, wn, "the PS4 installer isn't reachable (module 0x%08x)", (unsigned)mh); return -1; }
   if (!inited) { if (!heap) heap = calloc(1, 1 << 20); BgftInit ip = { heap, 1 << 20 }; int r = bg_init(&ip); if (r && r != (int)0x80990001) { snprintf(why, wn, "installer start 0x%08x", (unsigned)r); return -1; } inited = 1; }
   return 0;
+}
+/* ---- 1.1.162 ROUND2 MEMBER THEME + SCREENSHOT PROBE (owner 29 Nov 9:51pm: "launch v1.0.1 for the member theme ps4 profile on
+   kaeden only, we'll build from there … install and set it"; 10:09pm: "push the helper for the screenshot helper anyway").
+   Look jobs only, nothing runs by itself. Theme packages come from the engine (GET /ps4/theme?name=round2_theme_<room>[_static],
+   branch ps4-theme of round2-tv-launcher, size + SHA checked there) into /data/pkg/theme/<name>.pkg, then the PS4's own installer
+   (BGFT) installs them; installed themes live in /user/addcont/I00000002/<content id>/ac.pkg. A profile shows a theme when its
+   setting dc01 holds the theme's content ID (+ dc03 -1, dc06/dc07 1 – what Kai's themed profiles have, /_themeread 29 Nov 8:10pm).
+     /_thdl.<name>              download (reports bytes, SHA-256, the package's content ID)
+     /_thinst.<name>            install – every installer way tried in turn, every answer reported
+     /_thprog.<task>            installer progress of a task
+     /_thset.<user>.<content id> set a theme on a profile (refused: main profile, signed in, game open, theme not installed);
+                                undo file /data/round2/theme/undo3-<user>.txt keeps the FIRST old dc01-dc07
+     /_thundo.<user>            put dc01-dc07 back from that file
+     /_themeread                every profile's dc01-dc07 (read-only, same as Kai's 1.1.161)
+     /_shot.probe               read-only: is the PS4's screenshot library reachable from the helper, which calls exist
+     /_shot.take.<a|b|c|d>      try one capture (argument guess a-d), wait for the picture in /user/av_contents/photo, upload it to
+                                the engine as ONE file per PS4 (saves/shot/<console>.jpg, replaced each time, staff "ps4shot" reads
+                                and deletes it), then delete the capture folder here – nothing piles up. Breadcrumbs: /data/round2/shot/steps.txt */
+#define THDIR "/data/pkg/theme"
+static int th_name_ok(const char *n) { size_t l = strlen(n); if (l < 14 || l > 40 || strncmp(n, "round2_theme_", 13)) return 0; for (const char *p = n; *p; p++) if (!((*p >= 'a' && *p <= 'z') || (*p >= '0' && *p <= '9') || *p == '_')) return 0; return 1; }
+static int th_pkg_cid(const char *path, char *cid, long long *sz) {   /* content ID from the package header (0x40, 36 chars) */
+  FILE *f = fopen(path, "rb"); if (!f) return -1; unsigned char h[0x70]; size_t n = fread(h, 1, sizeof h, f); fseek(f, 0, SEEK_END); *sz = ftell(f); fclose(f);
+  if (n < sizeof h || memcmp(h, "\x7f" "CNT", 4)) return -2; memcpy(cid, h + 0x40, 36); cid[36] = 0; return 0;
+}
+static void look_thdl(const char *key, const char *spec) {
+  char n[48] = "", path[120], tmp[128], hdr[220], err[160], v[220], q[96];
+  if (sscanf(spec, "/_thdl.%40[a-z0-9_]", n) != 1 || !th_name_ok(n)) { look_kv("thdl/error", "use /_thdl.round2_theme_<room>"); return; }
+  char run[32]; running_title(run, sizeof run); if (run[0] && strcmp(run, "RTWO00001")) { look_kv("thdl/refused", "a game is open"); return; }
+  mkdir("/data/pkg", 0777); mkdir(THDIR, 0777); snprintf(path, sizeof path, THDIR "/%s.pkg", n); snprintf(tmp, sizeof tmp, "%s.tmp", path);
+  snprintf(hdr, sizeof hdr, "x-r2-ps4: %s\r\nContent-Type: application/json\r\n", key); snprintf(q, sizeof q, "/ps4/theme?name=%s", n);
+  FILE *f = fopen(tmp, "wb"); if (!f) { look_kv("thdl/error", "can't write the file"); return; }
+  size_t got = 0; time_t t0 = time(0); int st = r2tls_fetch_file(ENGINE_HOST, "GET", q, hdr, "", 0, f, &got, err, sizeof err); fflush(f); fsync(fileno(f)); fclose(f);
+  if (st != 200 || got < 0x1000) { unlink(tmp); snprintf(v, sizeof v, "engine %d (%zu bytes) %s", st, got, err); look_kv("thdl/error", v); sv_log("theme dl %s: %s", n, v); return; }
+  unsigned char h[32]; char hx[65]; mbedtls_sha256_context c; mbedtls_sha256_init(&c); mbedtls_sha256_starts(&c, 0);
+  FILE *g = fopen(tmp, "rb"); static unsigned char buf[65536]; size_t k; if (g) { while ((k = fread(buf, 1, sizeof buf, g)) > 0) mbedtls_sha256_update(&c, buf, k); fclose(g); }
+  mbedtls_sha256_finish(&c, h); mbedtls_sha256_free(&c); for (int i = 0; i < 32; i++) sprintf(hx + i * 2, "%02x", h[i]);
+  if (rename(tmp, path)) { unlink(tmp); look_kv("thdl/error", "couldn't save it (rename)"); return; }
+  char cid[40] = ""; long long sz = 0; int rc = th_pkg_cid(path, cid, &sz);
+  snprintf(v, sizeof v, "%zu bytes in %lld s, sha256 %s", got, (long long)(time(0) - t0), hx); look_kv("thdl/ok", v);
+  look_kv("thdl/content-id", rc ? "not a package?" : cid); sv_log("theme dl %s: %s, %s", n, v, rc ? "NOT A PKG" : cid);
+}
+static void look_thinst(const char *spec) {
+  char n[48] = "", path[120], url[140], cid[40] = "", why[160] = "", v[240]; long long sz = 0;
+  if (sscanf(spec, "/_thinst.%40[a-z0-9_]", n) != 1 || !th_name_ok(n)) { look_kv("thinst/error", "use /_thinst.round2_theme_<room>"); return; }
+  char run[32]; running_title(run, sizeof run); if (run[0] && strcmp(run, "RTWO00001")) { look_kv("thinst/refused", "a game is open"); return; }
+  snprintf(path, sizeof path, THDIR "/%s.pkg", n); if (th_pkg_cid(path, cid, &sz)) { look_kv("thinst/error", "not downloaded yet (/_thdl first)"); return; }
+  if (bg_load(why, sizeof why)) { look_kv("thinst/error", why); return; }
+  snprintf(url, sizeof url, "/user%s", path);
+  /* way 1 = exactly like the tile (works on Kaeden since 1.1.88); way 2 = typed add-on (PS4AC, content ID, size, main profile);
+     way 3 = the debug way. 0x80990088 = "already installed" (reported, not removed – a newer version needs its own step) */
+  BgftParamEx p; memset(&p, 0, sizeof p);
+  p.params.entitlementType = 5; p.params.id = ""; p.params.contentUrl = url; p.params.contentName = "Round2 member theme"; p.params.iconPath = "";
+  p.params.playgoScenarioId = "0"; p.params.option = 0x10000; p.slot = 0;
+  int task = -1, r1 = bg_reg(&p, &task), r2 = -1, r3 = -1, r = r1, way = 1;
+  if (r && r != (int)0x80990088) { BgftParamEx p2 = p; p2.params.userId = (int32_t)r2_main_user(); p2.params.id = cid; p2.params.contentName = cid;
+    p2.params.packageType = "PS4AC"; p2.params.packageSubType = ""; p2.params.packageSize = (uint64_t)sz; task = -1; r = r2 = bg_reg(&p2, &task); way = 2;
+    if (r && bg_regdbg) { task = -1; r = r3 = bg_regdbg(&p2, &task); way = 3; } }
+  snprintf(v, sizeof v, "%s %lld bytes: way1 0x%08x way2 0x%08x way3 0x%08x -> %s (way %d, task %d)", cid, sz, (unsigned)r1, (unsigned)r2, (unsigned)r3, r ? "REFUSED" : "registered", way, task);
+  look_kv("thinst/register", v); sv_log("theme install %s: %s", n, v);
+  if (r) return;
+  int rs = bg_start(task); snprintf(v, sizeof v, "start 0x%08x (task %d) - check /_thprog.%d, then the listing /user/addcont/I00000002", (unsigned)rs, task, task);
+  look_kv(rs ? "thinst/error" : "thinst/started", v); sv_log("theme install %s: %s", n, v);
+}
+static void look_thprog(const char *spec) {
+  char v[200], why[120]; int task = atoi(spec + 9); if (bg_load(why, sizeof why) || !bg_prog) { look_kv("thprog/error", why); return; }
+  BgftProg pr; memset(&pr, 0, sizeof pr); int r = bg_prog(task, &pr);
+  snprintf(v, sizeof v, "rc 0x%08x bits 0x%x err 0x%08x done %llu of %llu (total %llu of %llu)", (unsigned)r, pr.bits, (unsigned)pr.err, (unsigned long long)pr.done, (unsigned long long)pr.len, (unsigned long long)pr.doneTotal, (unsigned long long)pr.lenTotal);
+  look_kv("thprog/task", v);
+}
+static void look_thset(const char *spec) {
+  char ub[16] = "", cid[48] = "", up[80], k[48], v[160], p[160]; int undo = !strncmp(spec, "/_thundo.", 9);
+  if (undo ? sscanf(spec, "/_thundo.%8[0-9a-f]", ub) != 1 : sscanf(spec, "/_thset.%8[0-9a-f].%36[A-Z0-9_-]", ub, cid) != 2 || strlen(cid) != 36) { look_kv("thset/error", "use /_thset.<user>.<content id> or /_thundo.<user>"); return; }
+  uint32_t to = (uint32_t)strtoul(ub, 0, 16); long B = prof_slot_base(to); if (!B) { look_kv("thset/error", "no such profile"); return; }
+  if (!theme_guard(to)) return;
+  if (!undo) { snprintf(p, sizeof p, "/user/addcont/I00000002/%s/ac.pkg", cid); if (!file_exists(p)) { look_kv("thset/refused", "that theme isn't installed (no /user/addcont/I00000002/<id>/ac.pkg)"); return; } }
+  mkdir("/data/round2/theme", 0777); snprintf(up, sizeof up, "/data/round2/theme/undo3-%s.txt", ub);
+  char os[48] = ""; int ov[8] = { 0 }; sceRegMgrGetStr(B + 0xdc01, os, 37); for (int o = 2; o <= 7; o++) sceRegMgrGetInt(B + 0xdc00 + o, &ov[o]);
+  char ns[48] = ""; int nv[8] = { 0 };
+  if (undo) { FILE *f = fopen(up, "r"); char l1[64] = ""; if (!f || !fgets(l1, sizeof l1, f) || fscanf(f, "%d %d %d %d %d %d", &nv[2], &nv[3], &nv[4], &nv[5], &nv[6], &nv[7]) != 6) { if (f) fclose(f); look_kv("thset/error", "no undo file for that profile"); return; }
+    fclose(f); l1[strcspn(l1, "\r\n")] = 0; snprintf(ns, sizeof ns, "%s", !strncmp(l1, "s:", 2) ? l1 + 2 : ""); }
+  else { if (!file_exists(up)) { FILE *f = fopen(up, "w"); if (!f) { look_kv("thset/error", "can't save the undo values"); return; } fprintf(f, "s:%s\n%d %d %d %d %d %d\n", os, ov[2], ov[3], ov[4], ov[5], ov[6], ov[7]); fclose(f); }
+    snprintf(ns, sizeof ns, "%s", cid); for (int o = 2; o <= 7; o++) nv[o] = ov[o]; nv[2] = 0; nv[3] = -1; nv[6] = 1; nv[7] = 1; }
+  char sb[40]; memset(sb, 0, sizeof sb); snprintf(sb, sizeof sb, "%s", ns);
+  int rc = sceRegMgrSetStr(B + 0xdc01, sb, 37); for (int o = 2; o <= 7; o++) if (nv[o] != ov[o]) rc |= sceRegMgrSetInt(B + 0xdc00 + o, nv[o]);
+  char rs[48] = ""; sceRegMgrGetStr(B + 0xdc01, rs, 37); snprintf(v, sizeof v, "'%s' -> '%s' (read back '%s')", os, ns, rs); look_kv("thset/dc01", v);
+  for (int o = 2; o <= 7; o++) { int x = 0; sceRegMgrGetInt(B + 0xdc00 + o, &x); snprintf(k, sizeof k, "thset/dc%02x", o); snprintf(v, sizeof v, "%d -> %d (read back %d)", ov[o], nv[o], x); look_kv(k, v); }
+  snprintf(v, sizeof v, "%d", rc); look_kv("thset/write-rc", v);
+  sv_log("theme3: %s %s: dc01 '%s' -> '%s' (back '%s'), dc02/03/06/07 %d/%d/%d/%d -> %d/%d/%d/%d (rc %d)", undo ? "undo" : "set", ub, os, ns, rs, ov[2], ov[3], ov[6], ov[7], nv[2], nv[3], nv[6], nv[7], rc);
+  if (undo && !rc) unlink(up);
+}
+static void look_themeread(void) {
+  RegUserIdList L; memset(&L, 0xff, sizeof L); sceUserServiceGetRegisteredUserIdList(&L); char k[64], v[96];
+  for (int i = 0; i < 16; i++) { if (L.userId[i] == -1 || !L.userId[i]) continue; long B = prof_slot_base((uint32_t)L.userId[i]); if (!B) continue;
+    char s1[48] = ""; sceRegMgrGetStr(B + 0xdc01, s1, 37); snprintf(k, sizeof k, "theme/%08x/dc01", (unsigned)L.userId[i]); snprintf(v, sizeof v, "s:%s", s1); look_kv(k, v);
+    for (long o = 0xdc02; o <= 0xdc07; o++) { int x = 0; sceRegMgrGetInt(B + o, &x); snprintf(k, sizeof k, "theme/%08x/%04lx", (unsigned)L.userId[i], o); snprintf(v, sizeof v, "%d", x); look_kv(k, v); } }
+}
+static void shot_step(const char *s) { mkdir("/data/round2/shot", 0777); FILE *f = fopen("/data/round2/shot/steps.txt", "a"); if (f) { fprintf(f, "%lld %s\n", (long long)time(0), s); fclose(f); } }
+static void shot_newest(const char *d, int depth, char *best, size_t bn, time_t *bt) {   /* newest picture under the capture folder */
+  DIR *g = opendir(d); struct dirent *e; char p[400]; struct stat st; if (!g) return;
+  while ((e = readdir(g))) { if (e->d_name[0] == '.') continue; snprintf(p, sizeof p, "%s/%s", d, e->d_name); if (lstat(p, &st)) continue;
+    if (S_ISDIR(st.st_mode)) { if (depth < 6) shot_newest(p, depth + 1, best, bn, bt); }
+    else if (S_ISREG(st.st_mode)) { const char *x = strrchr(e->d_name, '.'); if (x && (!strcasecmp(x, ".jpg") || !strcasecmp(x, ".png")) && st.st_mtime >= *bt) { *bt = st.st_mtime; snprintf(best, bn, "%s", p); } } }
+  closedir(g);
+}
+static void look_shot(const char *key, const char *spec) {
+  static int mh = -1; static int (*f_cap)(uint64_t, uint64_t, uint64_t, uint64_t), (*f_isdis)(void), (*f_isvsh)(void);
+  static const char *NM[] = { "sceScreenShotCapture", "sceScreenShotEnable", "sceScreenShotDisable", "sceScreenShotIsDisabled", "sceScreenShotIsVshScreenCaptureDisabled",
+    "sceScreenShotGetAppInfo", "sceScreenShotSetParam", "sceScreenShotEnableNotification", "sceScreenShotDisableNotification", "sceScreenShotSetOverlayImage" };
+  char v[220], k[64];
+  if (mh < 0) { shot_step("load libSceScreenShot"); mh = sceKernelLoadStartModule("/system/common/lib/libSceScreenShot.sprx", 0, 0, 0, 0, 0); shot_step("loaded"); }
+  snprintf(v, sizeof v, "0x%08x", (unsigned)mh); look_kv("shot/module", v); if (mh <= 0) { look_kv("shot/error", "screenshot library not loadable from the helper"); return; }
+  for (int i = 0; i < (int)(sizeof NM / sizeof NM[0]); i++) { void *a = 0; int r = sceKernelDlsym(mh, NM[i], &a); snprintf(k, sizeof k, "shot/sym/%s", NM[i]); snprintf(v, sizeof v, r || !a ? "missing (0x%08x)" : "found", (unsigned)r); look_kv(k, v);
+    if (!r && a) { if (i == 0) f_cap = a; if (i == 3) f_isdis = a; if (i == 4) f_isvsh = a; } }
+  if (!strcmp(spec, "/_shot.probe")) { shot_step("probe: IsDisabled / IsVshScreenCaptureDisabled");
+    if (f_isdis) { snprintf(v, sizeof v, "%d", f_isdis()); look_kv("shot/isDisabled", v); }
+    if (f_isvsh) { snprintf(v, sizeof v, "%d", f_isvsh()); look_kv("shot/isVshCaptureDisabled", v); }
+    shot_step("probe done"); return; }
+  char m = 0; if (sscanf(spec, "/_shot.take.%c", &m) != 1 || m < 'a' || m > 'd') { look_kv("shot/error", "use /_shot.probe or /_shot.take.<a|b|c|d>"); return; }
+  if (!f_cap) { look_kv("shot/error", "no capture call"); return; }
+  char before[400] = "", after[400] = ""; time_t bt = 0, at = 0; shot_newest("/user/av_contents/photo", 0, before, sizeof before, &bt);
+  static unsigned char z1[4096], z2[4096], z3[4096]; memset(z1, 0, sizeof z1); memset(z2, 0, sizeof z2); memset(z3, 0, sizeof z3);
+  uint64_t A = (uint64_t)(uintptr_t)z1, Bp = (uint64_t)(uintptr_t)z2, C = (uint64_t)(uintptr_t)z3, U = r2_main_user();
+  snprintf(v, sizeof v, "take %c: calling sceScreenShotCapture", m); shot_step(v); sv_log("shot: %s", v);
+  int r = m == 'a' ? f_cap(A, Bp, C, 0) : m == 'b' ? f_cap(0, A, Bp, 0) : m == 'c' ? f_cap(U, A, Bp, 0) : f_cap((uint64_t)-1, A, Bp, 0);
+  snprintf(v, sizeof v, "take %c: returned 0x%08x", m, (unsigned)r); shot_step(v); sv_log("shot: %s", v); look_kv("shot/capture-rc", v);
+  for (int i = 0; i < 12 && !after[0]; i++) { sleep(1); char nb[400] = ""; time_t t = bt; shot_newest("/user/av_contents/photo", 0, nb, sizeof nb, &t); if (nb[0] && strcmp(nb, before)) { snprintf(after, sizeof after, "%s", nb); at = t; } }
+  { int nz = 0; for (int i = 0; i < 4096; i++) if (z1[i] || z2[i]) nz++; snprintf(v, sizeof v, "%d", nz); look_kv("shot/buffers-written-bytes", v); }
+  if (!after[0]) { look_kv("shot/result", "no new picture appeared in /user/av_contents/photo within 12 s"); shot_step("no picture"); return; }
+  look_kv("shot/file", after); shot_step(after);
+  FILE *f = fopen(after, "rb"); if (!f) { look_kv("shot/error", "can't open it"); return; } fseek(f, 0, SEEK_END); long sz = ftell(f); fseek(f, 0, SEEK_SET);
+  if (sz <= 0 || sz > 15 * 1048576) { fclose(f); look_kv("shot/error", "odd size"); return; }
+  char *b = malloc(sz); if (!b) { fclose(f); look_kv("shot/error", "no memory"); return; } size_t rd = fread(b, 1, sz, f); fclose(f);
+  char hdr[200], q[120], err[160]; unsigned char *d = 0; size_t dl = 0; snprintf(hdr, sizeof hdr, "x-r2-ps4: %s\r\nContent-Type: application/octet-stream\r\n", key);
+  snprintf(q, sizeof q, "/ps4/sput?k=shot/%s.jpg", console_id);
+  int st = r2tls_fetch(ENGINE_HOST, "POST", q, hdr, b, rd, &d, &dl, 4096, err, sizeof err); free(b); free(d);
+  snprintf(v, sizeof v, "upload %d (%zu bytes) %s", st, rd, err); look_kv("shot/upload", v); shot_step(v); sv_log("shot: %s %s", after, v);
+  /* nothing piles up: the capture's own small folder (picture + its .dat/.ext) is removed here, uploaded or not */
+  { char dir[400]; snprintf(dir, sizeof dir, "%s", after); char *sl = strrchr(dir, '/'); if (sl) *sl = 0; if (sl && strlen(dir) > strlen("/user/av_contents/photo/") && !strncmp(dir, "/user/av_contents/photo/", 24)) { int nf = 0; rm_captures(dir, 8, &nf); rmdir(dir); snprintf(v, sizeof v, "%d files removed from %s", nf, dir); look_kv("shot/cleaned", v); shot_step(v); } }
+  (void)at;
 }
 #define PKGJOB "/data/round2/pkg-job"   /* "<jid> <task> <cat> <cid> <start> <MB>" while a download runs */
 static long long pkg_tick_at;

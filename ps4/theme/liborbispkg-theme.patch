@@ -1,0 +1,65 @@
+diff --git a/LibOrbisPkg.Core/LibOrbisPkg.Core.csproj b/LibOrbisPkg.Core/LibOrbisPkg.Core.csproj
+index 5f0fe49..6929eee 100644
+--- a/LibOrbisPkg.Core/LibOrbisPkg.Core.csproj
++++ b/LibOrbisPkg.Core/LibOrbisPkg.Core.csproj
+@@ -1,7 +1,7 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk">
+ 
+   <PropertyGroup>
+-    <TargetFramework>netcoreapp3.0</TargetFramework>
++    <TargetFramework>netcoreapp3.1</TargetFramework>
+     <RootNamespace>LibOrbisPkg</RootNamespace>
+     <LangVersion>7.3</LangVersion>
+     <Platforms>AnyCPU</Platforms>
+diff --git a/LibOrbisPkg/GP4/Gp4Project.cs b/LibOrbisPkg/GP4/Gp4Project.cs
+index 5227852..55ecba5 100644
+--- a/LibOrbisPkg/GP4/Gp4Project.cs
++++ b/LibOrbisPkg/GP4/Gp4Project.cs
+@@ -73,7 +73,7 @@ namespace LibOrbisPkg.GP4
+       // An entitlement key is required for AC PKGs. So here we ensure that one exists.
+       if(proj.volume.Package.EntitlementKey == null
+         && (proj.volume.Type == VolumeType.pkg_ps4_ac_data
+-        || proj.volume.Type == VolumeType.pkg_ps4_ac_nodata))
++        || proj.volume.Type == VolumeType.pkg_ps4_ac_nodata || proj.volume.Type == VolumeType.pkg_ps4_theme))
+       {
+         proj.volume.Package.EntitlementKey = "00000000000000000000000000000000";
+       }
+diff --git a/LibOrbisPkg/GP4/Gp4Validator.cs b/LibOrbisPkg/GP4/Gp4Validator.cs
+index d735816..1c8d109 100644
+--- a/LibOrbisPkg/GP4/Gp4Validator.cs
++++ b/LibOrbisPkg/GP4/Gp4Validator.cs
+@@ -97,6 +97,8 @@ namespace LibOrbisPkg.GP4
+           break;
+         case VolumeType.pkg_ps4_ac_nodata:
+           break;
++        case VolumeType.pkg_ps4_theme:   /* Round2: system theme (iro_tag SS_THEME) */
++          break;
+         default:
+           return ValidateResult.Fatal(
+             "Unsupported PKG volume type: " + pkgType);
+diff --git a/LibOrbisPkg/PKG/PkgBuilder.cs b/LibOrbisPkg/PKG/PkgBuilder.cs
+index e6bd02c..c7ab979 100644
+--- a/LibOrbisPkg/PKG/PkgBuilder.cs
++++ b/LibOrbisPkg/PKG/PkgBuilder.cs
+@@ -272,7 +272,7 @@ namespace LibOrbisPkg.PKG
+         unk_0x8C = 0,
+         unk_0x90 = 0,
+         unk_0x94 = 0,
+-        iro_tag = IROTag.None,
++        iro_tag = (volType == GP4.VolumeType.pkg_ps4_theme) ? IROTag.SS_THEME : (volType == GP4.VolumeType.pkg_ps4_sf_theme ? IROTag.SF_THEME : IROTag.None),
+         ekc_version = 1,
+         sc_entries1_hash = new byte[32],
+         sc_entries2_hash = new byte[32],
+diff --git a/PkgTool.Core/PkgTool.Core.csproj b/PkgTool.Core/PkgTool.Core.csproj
+index 10e4e0b..e395509 100644
+--- a/PkgTool.Core/PkgTool.Core.csproj
++++ b/PkgTool.Core/PkgTool.Core.csproj
+@@ -2,7 +2,7 @@
+ 
+   <PropertyGroup>
+     <OutputType>Exe</OutputType>
+-    <TargetFramework>netcoreapp3.0</TargetFramework>
++    <TargetFramework>netcoreapp3.1</TargetFramework>
+     <StartupObject>PkgTool.Program</StartupObject>
+     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
