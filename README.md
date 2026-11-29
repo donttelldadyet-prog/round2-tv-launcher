@@ -106,6 +106,19 @@ Accessibility but neither bound by Android nor its `:guard` process alive → of
 1.5 s (was 0.5 s). Everything it does goes to the TV's log (`msgLog`, "helper: …" lines; engine `msglog` action) and the
 check-in carries `hg` = on / on-stopped / off (+np = no permission to restart). Never switches the helper on when it is off.
 
+**29 Nov 2026, afternoon – menu "crashed" + remote multi-pressing again (guests in; found while cleaning ~4pm).** First `diag`
+from the owner's new Mac (16:14, tv-tools/MAC.md). Helper ON and bound at 16:14, no crashed services (it had recovered or been
+switched off/on). What the TV recorded: **11:25–11:28** the menu stuttering non-stop (TCL "jankTimes:31" every 2 s, a 423 ms
+WebView frame); **11:41 and 12:02** Android *restarting* FoodAlerts + HomeGuard (`restart_service`) = Round2's process had been
+killed twice – no crash trace, no low-memory kill line, TCL's TGuard memory manager active → killed by the system, not an app
+bug; **14:23:07–14:23:18** volume presses arriving doubled/tripled (two `ADJUST_RAISE` 4 ms apart, volume stepping 14→18→12)
+and **14:26:20** five click sounds in 150 ms = remote keys delivered in bursts; **14:26:30** Round2 took 0.76 s to come back to
+the front; **14:27:33** Google Assistant (`katniss`) muted the TV and it stayed muted until **16:04:56** (likely a burst hit
+the mic button). TCL's process freezer tracks Round2's `:guard` process (`AppRecordListenerForFreeze … :guard using=false`).
+Likely (not proven): TCL freezes/kills the Home-button helper's process; Android waits for an Accessibility key filter, so held
+presses come out late and in bursts. Same family as 14 Nov / 20 Nov. Next proof: the TV's own check-in `exits` for 29 Nov
+(engine/control centre) and a `diag` taken WHILE it's misbehaving.
+
 **Ways forward, none chosen:**
 1. *Helper stops listening to the remote on TCL* – watch for the TV's own home screen appearing and jump back to Round2
    (like `HomeWatch` on Atlas, but event-driven from the Accessibility helper). Remote goes straight to the menu, volume moves
