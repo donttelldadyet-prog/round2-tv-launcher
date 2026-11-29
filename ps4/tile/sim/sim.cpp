@@ -44,12 +44,12 @@ int main() {
   for (int s = 0; s < 3; s++) { for (int i = 0; i < 3; i++) B.bst[i] = sts[s][i]; memset(B.lit, 0, sizeof B.lit); B.last_lit = -9; double tt = 10;
     for (int i = 0; i < 3; i++) if (B.bst[i] == 'd') { B.lit[i] = 1; B.lit_t[i] = 0; }
     S.pmode = 1; S.prog = pr[s]; snprintf(S.plab, sizeof S.plab, "%d of 3 profiles ready", s);
-    memcpy(BUF, BG0, W * H * 4); load_still(F, C, S, 3); load_v5(F, C, S, B, tt, 3.2);
+    S.rprog = 0.55f; for (int k = 0; k < 60; k++) { memcpy(BUF, BG0, W * H * 4); load_still(F, C, S, 3); load_v5(F, C, S, B, tt + k * 0.016, 3.2 + s * 2 + k * 0.016); }   /* 0.24: bars ease in over frames */
     snprintf(fn, sizeof fn, "load_%d.ppm", s); save(fn); }
   /* five rows */
   B.bn = 5; const char *c5[] = { "Kaeden profile", "Karen", "Ronnie", "Player 3", "Player 4" }; for (int i = 0; i < 5; i++) { strcpy(B.bcur[i], c5[i]); strcpy(B.btgt[i], c5[i]); B.lit[i] = 0; }
   strcpy(B.bst, "dlww"); B.bst[4] = 'w'; B.lit[0] = 1; B.lit_t[0] = 0; B.last_lit = 0; S.prog = 0.3f; S.rprog = 0.55f; strcpy(S.plab, "1 of 3 profiles ready");
-  memcpy(BUF, BG0, W * H * 4); load_still(F, C, S, 3); load_v5(F, C, S, B, 10, 3.2); save("load_5rows.ppm");
+  for (int k = 0; k < 60; k++) { memcpy(BUF, BG0, W * H * 4); load_still(F, C, S, 3); load_v5(F, C, S, B, 10 + k * 0.016, 20 + k * 0.016); } save("load_5rows.ppm");
   { TRows B0; memset(&B0, 0, sizeof B0); S.pmode = 1; S.prog = 0.4f; strcpy(S.plab, "1 of 2 games"); memcpy(BUF, BG0, W * H * 4); load_still(F, C, S, 3); load_v5(F, C, S, B0, 10, 3.2); save("load_norows.ppm"); }
   /* ready */
   S.done = 1; S.busy = 0; B.bn = 3; for (int i = 0; i < 3; i++) { strcpy(B.bcur[i], cur[i]); strcpy(B.btgt[i], tg[i]); B.bst[i] = 'd'; B.lit[i] = 1; B.lit_t[i] = -5; }

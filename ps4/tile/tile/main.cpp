@@ -81,7 +81,8 @@ unsigned char *stbi_load_from_memory(unsigned char const *buffer, int len, int *
 }
 
 #include "draw.h"
-#define TILE_V "0.23"   /* 0.23 (owner 29 Nov 6:06pm video): the old profile list (face, name, Next/Loading/Ready, one by one) drawn small on the memory card, the loading row has a thin bar from the helper's games; rows kept for the whole loading screen (no flicker) */
+#define TILE_V "0.24"   /* 0.24 (owner 29 Nov 6:27pm): Karen's bar look on the 0.23 rows (face, striped glowing bar, tick, faces fly onto the label UNDER the crew name), screens hand over with the R2 UI motion (fade + rise, 420 ms) */
+/* 0.23   /* 0.23 (owner 29 Nov 6:06pm video): the old profile list (face, name, Next/Loading/Ready, one by one) drawn small on the memory card, the loading row has a thin bar from the helper's games; rows kept for the whole loading screen (no flicker) */
 /* 0.22   /* 0.22 (Karen 28 Nov 3:59am): the loading screen keeps its profiles (helper board only when it has rows, an empty board mid-load keeps them, one crew bar when there are none) and gets the older loading bar back under the reader */
 /* 0.21   /* 0.21 (owner 27 Nov 11:37pm, Karen's member journey v5): real card shape; Scan waits with an empty deck + dashed outline (the card comes from the phone's Load); Loading = the card drops into a reader with a bar per profile (list dropped); Ready without wiggle; bigger LCD-style closing countdown */
 /* 0.20   /* 0.20 (owner 27 Nov 12:29pm, Karen's save screen v4): the orb on Scan + Ready is replaced by a memory card that wakes when a phone scans, slides into a save deck (on the phone's swipe-up or by itself) and lights the crew's room passport; scan-screen polls every 4 s */
@@ -254,7 +255,8 @@ int main() {
   TRows B; memset(&B, 0, sizeof B); int was_busy = 0;
   TScr S; memset(&S, 0, sizeof S); TCfg C; cfg_default(&C);
   /* 0.16: which screen is up (0 scan, 1 loading, 2 ready, 3 what happens next), when it opened (its intro), whether BASE holds its still picture */
-  int mode = -1, base_ok = 0; double mode_t0 = 0; Color bgAC = { 0, 0, 1 };
+  int mode = -1, base_ok = 0; double mode_t0 = 0, tr_t0 = -9; uint32_t *PREV = (uint32_t *)malloc((size_t)W * H * 4);   /* 0.24 */
+  Color bgAC = { 0, 0, 1 };
   for (;;) {
     if (frame % 15 == 0 && live_read()) g_dirty = 2;   /* 0.13 */
     if (g_dirty > 0 && !howto) {   /* 0.08: the instruction screen stays until the tile closes */
@@ -290,7 +292,7 @@ int main() {
     }
     /* which screen, and its background (once per room colour) */
     { int nm = howto ? 3 : (ready_t0 || (signedin && S.done)) ? 2 : signedin ? 1 : 0;
-      if (nm != mode) { mode = nm; mode_t0 = now_s(); base_ok = 0; }
+      if (nm != mode) { if (mode >= 0 && PREV) { memcpy(PREV, WORK ? WORK : scene->Buf(), W * H * 4); tr_t0 = now_s(); } mode = nm; mode_t0 = now_s(); base_ok = 0; }   /* 0.24: keep the last picture for the hand-over */
       if (memcmp(&AC, &bgAC, sizeof AC)) { bgAC = AC; if (BG0) bg_v2(BG0, AC); base_ok = 0; } }
     /* each frame: the screen (its intro, or the still picture from BASE), then the moving parts */
     double nowt = now_s(), it = nowt - mode_t0, intro = mode == 0 ? 1.6 : mode == 1 ? 1.2 : mode == 2 ? 1.0 : 0.05; FB = WORK ? WORK : scene->Buf();
@@ -327,6 +329,13 @@ int main() {
       if (mode == 3) next_live(F, C, S, it, tb + tn - e, tn);
       if (e >= tb + tn) { sceSystemServiceLoadExec("exit", NULL); exit(0); }
     }
+    /* 0.24 (owner 29 Nov 6:27pm: "the switch from loaded saves to the debrief screen … is too jarring" – use the R2 UI's motion):
+       every screen change hands over like an R2 UI page – the old picture fades out while the new one rises 24 px into place,
+       420 ms (--r2-dur-slow), ease cubic-bezier(.2,.8,.2,1) (≈ a calm ease-out, no bounce). */
+    if (PREV && nowt - tr_t0 < 0.42) { float q = (float)((nowt - tr_t0) / 0.42), e = ease(q); int off = (int)(24 * (1 - e)), a = (int)(256 * e), b2 = 256 - a; uint32_t *D = FB;
+      for (int y = 0; y < H; y++) { const uint32_t *nr = D + (y + off < H ? y + off : H - 1) * W, *pr = PREV + y * W; uint32_t *o = D + y * W;
+        for (int x = 0; x < W; x++) { uint32_t n2 = nr[x], p2 = pr[x];
+          uint32_t rb = (((n2 & 0xFF00FF) * a + (p2 & 0xFF00FF) * b2) >> 8) & 0xFF00FF, g = (((n2 & 0x00FF00) * a + (p2 & 0x00FF00) * b2) >> 8) & 0x00FF00; o[x] = 0xFF000000 | rb | g; } } }
     if (WORK) memcpy(scene->Buf(), WORK, W * H * 4);   /* 0.19: one straight copy to the screen */
     scene->SubmitFlip(frame); scene->FrameWait(frame); scene->FrameBufferSwap(); frame++;
   }
