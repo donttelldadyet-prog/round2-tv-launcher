@@ -50,7 +50,7 @@
 #if defined(R2_V116)
 #define R2_VERSION "1.1.116"   /* 20 Nov 7:10pm: round2_shell4 crashed Kaeden's menu on auto-load -> 1.1.116 test = release code, no auto-load */
 #elif R2_SHELL
-#define R2_VERSION "1.1.157"   /* 1.1.157 a profile whose picture was reset (clean slate) gets it again - the "same picture" note no longer skips it; 1.1.156 1.1.156 a waiting picture is checked every 2 s (was once a minute - missed a 22-s sign-out); the tile is closed as soon as the menu add-on has logged everyone out after a load; 1.1.155 the tile is closed for real ~40 s after a member load if it is still open (its own exit only goes to the home screen);  1.1.154 the tile is no longer closed by the tile-update check unless an update is really there (it closed the tile mid-countdown) + a kept player's picture is put on too; 1.1.153 a member's picture that couldn't go on a signed-in profile is put on as soon as it signs out (av-pending.txt); 1.1.152 "/_memadd" = a second crew joins the room on the free profiles (nobody else's profile is touched) + a profile taking a NEW player is released first when it holds someone else's games; 1.1.151 Round2 tile first on the home screen after each load / clean slate (/_fold.pin); 1.1.150 old full-size cloud saves re-sent slim after a load; 1.1.149 tile-live.txt for the tile + batch end no longer early; 1.1.148 load board for the tile's profile cards; 1.1.147 report straight after a PKG download ends (next job starts in 1-3 min, not up to 15); 1.1.146 folder INSERT no longer cut; 1.1.145 /_fold.set + /_fold.del on every profile; 1.1.144 /_fold.list + /_fold.ren (home-screen folders); 1.1.143 /_tail.<file>@<line> reads from the top; 1.1.142 appdb-short.txt; 1.1.141 /_appdb read-only home-folder probe; 1.1.140 crash log says where; 1.1.139 empty pieces not sent + replays left out of member saves + /_resend; 1.1.138 stale save-list row replaced + failed part-making taken back; 1.1.117 shell5 + one try; 1.1.118 shell6, /_shtest end; 1.1.119 shell7 + fg.txt + pop-up after the tile closes; 1.1.120 tile download straight to a file; 1.1.121 bundles via a file + light reports during member loads; 1.1.122 "part already exists" = use it; 1.1.123 pre-load backup to the cloud AFTER the load; 1.1.124 switch = release the other profiles first, fast fg, shell9; 1.1.137 save downloads straight to files + fingerprints + no member upload after a failed load */
+#define R2_VERSION "1.1.158"   /* 1.1.158 read-only theme probe "/_theme.<a>.<b>" (owner 29 Nov 6:58pm: member profiles get the room theme – find where the PS4 keeps it, Kaeden first); 1.1.157 1.1.157 a profile whose picture was reset (clean slate) gets it again - the "same picture" note no longer skips it; 1.1.156 1.1.156 a waiting picture is checked every 2 s (was once a minute - missed a 22-s sign-out); the tile is closed as soon as the menu add-on has logged everyone out after a load; 1.1.155 the tile is closed for real ~40 s after a member load if it is still open (its own exit only goes to the home screen);  1.1.154 the tile is no longer closed by the tile-update check unless an update is really there (it closed the tile mid-countdown) + a kept player's picture is put on too; 1.1.153 a member's picture that couldn't go on a signed-in profile is put on as soon as it signs out (av-pending.txt); 1.1.152 "/_memadd" = a second crew joins the room on the free profiles (nobody else's profile is touched) + a profile taking a NEW player is released first when it holds someone else's games; 1.1.151 Round2 tile first on the home screen after each load / clean slate (/_fold.pin); 1.1.150 old full-size cloud saves re-sent slim after a load; 1.1.149 tile-live.txt for the tile + batch end no longer early; 1.1.148 load board for the tile's profile cards; 1.1.147 report straight after a PKG download ends (next job starts in 1-3 min, not up to 15); 1.1.146 folder INSERT no longer cut; 1.1.145 /_fold.set + /_fold.del on every profile; 1.1.144 /_fold.list + /_fold.ren (home-screen folders); 1.1.143 /_tail.<file>@<line> reads from the top; 1.1.142 appdb-short.txt; 1.1.141 /_appdb read-only home-folder probe; 1.1.140 crash log says where; 1.1.139 empty pieces not sent + replays left out of member saves + /_resend; 1.1.138 stale save-list row replaced + failed part-making taken back; 1.1.117 shell5 + one try; 1.1.118 shell6, /_shtest end; 1.1.119 shell7 + fg.txt + pop-up after the tile closes; 1.1.120 tile download straight to a file; 1.1.121 bundles via a file + light reports during member loads; 1.1.122 "part already exists" = use it; 1.1.123 pre-load backup to the cloud AFTER the load; 1.1.124 switch = release the other profiles first, fast fg, shell9; 1.1.137 save downloads straight to files + fingerprints + no member upload after a failed load */
 #else
 #define R2_VERSION "1.1.114"
 #endif
@@ -3434,6 +3434,43 @@ static void look_regscan(const char *spec) {
   int n = 0; for (long off = 0; off < 0x10000 && n < 390; off++) { int x = 0; if (sceRegMgrGetInt(base + off, &x) == 0) { snprintf(k, sizeof k, "rs/%04lx", off); snprintf(v, sizeof v, "%d", x); look_kv(k, v); n++; } }
   snprintf(v, sizeof v, "%d", n); look_kv("regscan/count", v);
 }
+/* 1.1.158 (owner 29 Nov 6:46pm: "can members have their own PS4 themes … or minimally copy the main profile's xmb background
+   theme"; 6:58pm "start with kaeden first"). READ-ONLY: "/_theme.<user a>.<user b>" compares two profiles everywhere a per-profile
+   setting could live and lists only what differs – the profile's whole settings block (int + text, every number 0..ffff),
+   /user/home/<u>/topmenu/conf/public.json (both, as text) and /system_data/priv/home/<u>/config.dat (byte ranges that differ).
+   Run it main vs a member profile (main has the room colour theme); later before/after changing one profile's theme by hand.
+   A copy of everything read goes to /data/round2/theme/ (log everything – owner 20 Nov). Changes nothing on the PS4. */
+static void theme_file(const char *path, unsigned char *b, int cap, int *n) { *n = 0; FILE *f = fopen(path, "rb"); if (!f) { *n = -1; return; } *n = (int)fread(b, 1, cap, f); fclose(f); }
+static void look_theme(const char *spec) {
+  char ua[16] = "", ub[16] = "", k[64], v[200]; if (sscanf(spec, "/_theme.%8[0-9a-f].%8[0-9a-f]", ua, ub) != 2) { look_kv("theme/error", "use /_theme.<user a>.<user b>"); return; }
+  long A = prof_slot_base((uint32_t)strtoul(ua, 0, 16)), B = prof_slot_base((uint32_t)strtoul(ub, 0, 16)); if (!A || !B) { look_kv("theme/error", "no such profile"); return; }
+  mkdir("/data/round2/theme", 0777); char lp[96]; snprintf(lp, sizeof lp, "/data/round2/theme/probe-%s-%s.txt", ua, ub); FILE *lg = fopen(lp, "w");
+  int nd = 0;   /* 1) the settings block: numbers, then text */
+  for (long off = 0; off < 0x10000 && nd < 150; off++) { int xa = 0, xb = 0; int ra = sceRegMgrGetInt(A + off, &xa), rb = sceRegMgrGetInt(B + off, &xb);
+    if (!ra && !rb) { if (xa != xb) { snprintf(k, sizeof k, "reg/%04lx", off); snprintf(v, sizeof v, "i %d (%08x) | %d (%08x)", xa, (unsigned)xa, xb, (unsigned)xb); look_kv(k, v); if (lg) fprintf(lg, "%s %s\n", k, v); nd++; } continue; }
+    char sa[72] = "", sb[72] = ""; int qa = sceRegMgrGetStr(A + off, sa, 65), qb = sceRegMgrGetStr(B + off, sb, 65);
+    if ((!qa || !qb) && strcmp(sa, sb)) { snprintf(k, sizeof k, "reg/%04lx", off); snprintf(v, sizeof v, "s %.60s | %.60s", qa ? "(none)" : sa, qb ? "(none)" : sb); look_kv(k, v); if (lg) fprintf(lg, "%s %s\n", k, v); nd++; continue; }
+    if (qa && qb) { unsigned char ba[16] = { 0 }, bb[16] = { 0 }; int wa = sceRegMgrGetBin(A + off, ba, 16), wb = sceRegMgrGetBin(B + off, bb, 16);
+      if ((!wa || !wb) && memcmp(ba, bb, 16)) { char ha[40], hb[40]; hexs(ba, 16, ha); hexs(bb, 16, hb); snprintf(k, sizeof k, "reg/%04lx", off); snprintf(v, sizeof v, "b %s | %s", wa ? "(none)" : ha, wb ? "(none)" : hb); look_kv(k, v); if (lg) fprintf(lg, "%s %s\n", k, v); nd++; } } }
+  snprintf(v, sizeof v, "%d", nd); look_kv("reg/differ", v);
+  /* 2) topmenu/conf/public.json – as text */
+  static unsigned char fa[8192], fb[8192]; int na, nb; const char *U[2] = { ua, ub };
+  for (int w = 0; w < 2; w++) { char pth[96]; snprintf(pth, sizeof pth, "/user/home/%s/topmenu/conf/public.json", U[w]); theme_file(pth, fa, 4000, &na);
+    if (na < 0) { snprintf(k, sizeof k, "topmenu/%s", U[w]); look_kv(k, "(no file)"); continue; }
+    fa[na] = 0; for (int i = 0; i < na; i++) if (fa[i] < 32) fa[i] = ' ';
+    if (lg) fprintf(lg, "topmenu/%s %s\n", U[w], fa);
+    for (int c = 0; c * 180 < na && c < 10; c++) { snprintf(k, sizeof k, "topmenu/%s/%d", U[w], c); snprintf(v, sizeof v, "%.180s", fa + c * 180); look_kv(k, v); } }
+  /* 3) config.dat – the byte ranges that differ */
+  { char pa[96], pb[96]; snprintf(pa, sizeof pa, "/system_data/priv/home/%s/config.dat", ua); snprintf(pb, sizeof pb, "/system_data/priv/home/%s/config.dat", ub);
+    theme_file(pa, fa, sizeof fa, &na); theme_file(pb, fb, sizeof fb, &nb); snprintf(v, sizeof v, "%d | %d bytes", na, nb); look_kv("config/size", v);
+    if (lg && na > 0) { for (int i = 0; i < na; i += 32) { char h[72]; hexs(fa + i, na - i < 32 ? na - i : 32, h); fprintf(lg, "cfgA %04x %s\n", i, h); } }
+    if (lg && nb > 0) { for (int i = 0; i < nb; i += 32) { char h[72]; hexs(fb + i, nb - i < 32 ? nb - i : 32, h); fprintf(lg, "cfgB %04x %s\n", i, h); } }
+    int m = na < nb ? na : nb, nr = 0;
+    for (int i = 0; i < m && nr < 60; ) { if (fa[i] == fb[i]) { i++; continue; } int j = i; while (j < m && j - i < 24 && (fa[j] != fb[j] || (j + 1 < m && fa[j + 1] != fb[j + 1]))) j++; if (j == i) j = i + 1;
+      char ha[52], hb[52]; hexs(fa + i, j - i, ha); hexs(fb + i, j - i, hb); snprintf(k, sizeof k, "config/%04x", i); snprintf(v, sizeof v, "%s | %s", ha, hb); look_kv(k, v); nr++; i = j; }
+    snprintf(v, sizeof v, "%d", nr); look_kv("config/ranges", v); }
+  if (lg) fclose(lg); look_kv("theme/log", lp);
+}
 static void look_copy(const char *spec) {
   char st[16] = ""; cl_rd("state", st, sizeof st);
   if (strcmp(spec, "/_copy.all")) { look_kv("copy/error", "bad spec (use /_copy.all)"); return; }
@@ -5127,6 +5164,7 @@ static void do_look(const char *key, const char *cid, const char *body) {
       else look_kv("resend/error", "bad spec"); }
     else if (!strncmp(t, "/_memplay.", 10) || !strncmp(t, "/_memadd.", 9)) look_memplay(key, t); /* 1.1.90; 1.1.152 add */
     else if (!strncmp(t, "/_regscan.", 10)) look_regscan(t); /* 1.1.97 */
+    else if (!strncmp(t, "/_theme.", 8)) look_theme(t); /* 1.1.158: read-only theme probe */
     /* 1.1.92: "/_padoff" removed - scePadDisconnectDevice hung the helper on Kaeden (1.1.91) */
     else if (!strcmp(t, "/_padoff.on")) { put_file("/data/round2/padoff-on", "1"); look_kv("padoff/auto", "on"); }
     else if (!strcmp(t, "/_padoff.off")) { unlink("/data/round2/padoff-on"); look_kv("padoff/auto", "off"); }
