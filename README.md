@@ -122,6 +122,14 @@ presses come out late and in bursts. Same family as 14 Nov / 20 Nov. Next proof:
 list (`dumpsys deviceidle whitelist +sg.round2.tvhome`, kept across restarts; `keepalive off` undoes it). If Kai's remote bursts
 again with it on, TCL's freezer ignores that list → next step is option 1 below.
 
+**30 Nov 2026 – again, guests in (Home opened Settings and scrolled to the bottom).** Kai's log + check-in: 11:03 and 11:05 our
+self-repair restarted the helper ("running again" both times); 11:04:16 / 11:04:27 / 11:05:35 TCL killed it (+ the menu once,
+`killed (signal)`); no kills after that, so the helper was ON and running through the afternoon. 14:04 volume driven down to 1 and
+back; 14:07 one button repeating every 0.05 s = Android's key-repeat while it hasn't seen the "button released" – what happens
+when an Accessibility key filter holds a key back (the helper slow/frozen) – and also what a Bluetooth remote does if the release
+is lost (TV log full of Bluetooth audio/AVRCP traffic during Netflix). ~15:20 the owner switched the helper off himself (guest
+coming) and took a `diag` (accessibility list empty, sound muted). keepalive (battery list) didn't stop TCL killing it at 11:04.
+
 **Ways forward, none chosen:**
 1. *Helper stops listening to the remote on TCL* – watch for the TV's own home screen appearing and jump back to Round2
    (like `HomeWatch` on Atlas, but event-driven from the Accessibility helper). Remote goes straight to the menu, volume moves
