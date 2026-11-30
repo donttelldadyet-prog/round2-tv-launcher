@@ -153,7 +153,7 @@ static void cfg_default(TCfg *c) {
   strcpy(c->v_saved, "GAME SAVED"); strcpy(c->v_press, "PRESS");
   strcpy(c->f_kick, "CARD FOUND"); strcpy(c->f_title, "Hi, {crew}!"); strcpy(c->f_sub, "Your memory card just arrived from your phone.");
   strcpy(c->l_kick, "LOADING SAVES"); strcpy(c->l_title, "{crew}"); strcpy(c->l_sub, "Hang tight - about a minute.");
-  strcpy(c->v_insc, "INSERT CARD"); strcpy(c->v_loading, "LOADING"); strcpy(c->v_ready5, "READY TO PLAY"); strcpy(c->pp_title, "Room passport");
+  strcpy(c->v_insc, "INSERT SAVE"); strcpy(c->v_loading, "LOADING"); strcpy(c->v_ready5, "READY TO PLAY"); strcpy(c->pp_title, "Room passport");
 }
 static void put_crew(char *out, int n, const char *tpl, const char *crew) {   /* "{crew}" → the crew's name */
   const char *p = strstr(tpl, "{crew}"); if (!p) { snprintf(out, n, "%s", tpl); return; }
@@ -697,7 +697,7 @@ static void spr_build(Spr &P, const TScr &S, int kind) {
   if (!P.px) P.px = (uint32_t *)malloc(P.w * P.h * 4); if (!P.px) return;
   uint32_t *keep = (uint32_t *)malloc(P.w * P.h * 4); if (!keep) return;
   for (int j = 0; j < P.h; j++) memcpy(keep + j * P.w, FB + (P.y + j) * W + P.x, P.w * 4);
-  mc5_body(S, P.x, P.y, kind);
+  clip(P.x, P.y, P.x + P.w, P.y + P.h); mc5_body(S, P.x, P.y, kind); noclip();   /* 0.25: never draw outside the box (left a faint card outline on Scan) */
   for (int j = 0; j < P.h; j++) { memcpy(P.px + j * P.w, FB + (P.y + j) * W + P.x, P.w * 4); memcpy(FB + (P.y + j) * W + P.x, keep + j * P.w, P.w * 4); }
   free(keep); P.kind = kind; P.ac = S.AC;
 }
