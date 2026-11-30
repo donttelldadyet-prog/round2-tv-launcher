@@ -42,11 +42,17 @@ public class GuardKeep extends Service {
             b = new Notification.Builder(this).setPriority(Notification.PRIORITY_MIN);
         }
         b.setSmallIcon(R.drawable.icon).setContentTitle("Round2 Home button").setContentText("Keeps the Home button opening Round2").setOngoing(true);
-        try { startForeground(4405, b.build()); } catch (Exception e) { stopSelf(); }
+        fgNote = b.build();
+        try { startForeground(4405, fgNote); } catch (Exception e) { stopSelf(); }
     }
 
+    private Notification fgNote;
     @Override
-    public int onStartCommand(Intent intent, int flags, int startId) { return START_STICKY; }
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        /* every startForegroundService() needs a startForeground() answer within 10 s, also when already running (Kai 30 Nov) */
+        try { if (fgNote != null) startForeground(4405, fgNote); } catch (Exception ignored) { }
+        return START_STICKY;
+    }
 
     @Override
     public IBinder onBind(Intent intent) { return null; }

@@ -60,8 +60,13 @@ public class FoodAlerts extends Service {
 
     static boolean enabled() { return BuildConfig.FOOD_ALERT_KEY != null && BuildConfig.FOOD_ALERT_KEY.length() >= 12; }
 
+    /* Kai 30 Nov (crash report): every startForegroundService() – also for a service that is already running – must be
+       answered by startForeground() within 10 s, or Android kills the WHOLE app ("did not then call startForeground").
+       TCL's freezer had made the running service lose its foreground state; the next call from onResume crashed the menu.
+       So: don't ask again while it runs, and answer every start with startForeground. */
     static void start(Context c) {
         if (!enabled()) return;
+        if (inst != null) return;   // already running (see above)
         try {
             Intent i = new Intent(c, FoodAlerts.class);
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
@@ -207,7 +212,8 @@ public class FoodAlerts extends Service {
             b = new Notification.Builder(this).setPriority(Notification.PRIORITY_MIN);
         }
         b.setSmallIcon(R.drawable.icon).setContentTitle("Round2 food alerts").setContentText("Shows when your order is ready").setOngoing(true);
-        try { startForeground(4403, b.build()); } catch (Exception ignored) { }
+        fgNote = b.build();
+        try { startForeground(4403, fgNote); } catch (Exception ignored) { }
         if (!enabled()) { stopSelf(); return; }
         inst = this;
         running = true;
@@ -230,7 +236,11 @@ public class FoodAlerts extends Service {
         try { registerReceiver(screenOff, new android.content.IntentFilter(Intent.ACTION_SCREEN_OFF)); } catch (Exception ignored) { }
     }
 
-    @Override public int onStartCommand(Intent i, int flags, int id) { return START_STICKY; }
+    private Notification fgNote;
+    @Override public int onStartCommand(Intent i, int flags, int id) {
+        try { if (fgNote != null) startForeground(4403, fgNote); } catch (Exception ignored) { }   // answer every start (Kai 30 Nov)
+        return START_STICKY;
+    }
 
     static String lanIp() {
         try {

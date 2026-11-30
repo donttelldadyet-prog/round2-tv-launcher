@@ -163,15 +163,21 @@ public class HomeWatch extends Service {
             b = new Notification.Builder(this).setPriority(Notification.PRIORITY_MIN);
         }
         b.setSmallIcon(R.drawable.icon).setContentTitle("Round2 Home button").setContentText("Home opens the Round2 menu").setOngoing(true);
-        try { startForeground(4402, b.build()); } catch (Exception ignored) { }
+        fgNote = b.build();
+        try { startForeground(4402, fgNote); } catch (Exception ignored) { }
         usm = (UsageStatsManager) getSystemService(Context.USAGE_STATS_SERVICE);
         homes = homes(this);
         lastQuery = System.currentTimeMillis() - 15_000;   // start-up: catch the home screen that is already showing
         main.post(tick);
     }
 
+    private Notification fgNote;
     @Override
-    public int onStartCommand(Intent i, int flags, int id) { return START_STICKY; }
+    public int onStartCommand(Intent i, int flags, int id) {
+        /* every startForegroundService() needs a startForeground() answer within 10 s, also when already running (Kai 30 Nov) */
+        try { if (fgNote != null) startForeground(4402, fgNote); } catch (Exception ignored) { }
+        return START_STICKY;
+    }
 
     @Override
     public void onDestroy() { main.removeCallbacks(tick); super.onDestroy(); }
