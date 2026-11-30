@@ -187,6 +187,17 @@ started").** Mac double-click scripts in `tv-tools/mac/` (copied to `~/round2-tv
   restarted** (`Kai - update and restart`): back 18:25, `persist.sys.freeze` still false, helper bound, `:guard` + menu running,
   `com.tcl.guard` running but switched off, 15 apps switched off, recorder started again. **0 `doFreeze` in the first 6 min
   after start-up** (17:37 restart: ~11 in 5 min, and FreezeManager log lines stopped entirely) → TCL's freezer looks really off.
+- **30 Nov 23:33 – first guest session with Safety Guard + freezer off and 1.0.290 (owner: "check kai's tv any problems after a
+  guest session").** `Kai - after session check` (one-pass `grep -F` on the TV – a `grep -ciE` alternation over the 190 MB log
+  hung for 10+ min on this TV; pulling the whole log over Wi-Fi dropped "device offline"). Log covers 18:24–23:30: **0 freezes,
+  0 Safety Guard kills, 0 Round2 crashes/kills, 0 ANRs, 0 key-dispatch timeouts**; helper's last exit 17:47 (the update);
+  Accessibility bound, never crashed. Raw remote (TCL RC902V, BT): 97 presses, every DOWN has its UP, gaps 150–700 ms and holds
+  100–260 ms = a person tapping (the 22:56 run of 20 VOLUMEDOWN was taps ~180 ms apart, one 2.6 s hold); nothing from the
+  remote itself looks doubled. TV-side dispatched keys aren't logged on this TV, so "TV doubled a press" can't be ruled out
+  from logs alone – but with no freezes and no dispatch timeouts, its known cause was absent. Seen: TV off 18:45 → on 19:30:39
+  (KEY_POWER via `mtkinp`); in standby the Bluetooth process restarts every ~20 s (TCL "DeviceMode SwitchTurning"), and after
+  power-on the remote only reconnected at 19:35:01 (~4.5 min; after the 17:37 restart it took ~9 min). Worth watching:
+  "remote dead for the first minutes after switching on".
 
 **Ways forward, none chosen:**
 1. *Helper stops listening to the remote on TCL* – watch for the TV's own home screen appearing and jump back to Round2
