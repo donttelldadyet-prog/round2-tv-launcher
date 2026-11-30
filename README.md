@@ -181,6 +181,8 @@ started").** Mac double-click scripts in `tv-tools/mac/` (copied to `~/round2-tv
   get it (harmless where nothing freezes). Light check before: 22 passed, 3 to look at (7am watchdog, Kaeden offline 26 days,
   clean-slate history) – none from this. Design check before release: round2sg-home design/ since 29 Nov is member page, PS4
   tile and booking feedback only – nothing for the TV app.
+  Built as **1.0.290** (8b8ce0d, CI green); Light check after: same 22 passed / 3 to look at. Recorder log 18:18: last TCL
+  `doFreeze` 18:03:57, none after the 18:13 switch-off yet (not proof – nothing may have gone to the background since).
 
 **Ways forward, none chosen:**
 1. *Helper stops listening to the remote on TCL* – watch for the TV's own home screen appearing and jump back to Round2
