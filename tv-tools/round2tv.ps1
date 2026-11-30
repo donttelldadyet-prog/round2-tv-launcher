@@ -26,7 +26,7 @@ $TargetFile = Join-Path $Dir 'tv_target'
 $YT = 'com.google.android.youtube.tv'
 $TouchedKeys = @('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale', 'private_dns_mode', 'private_dns_specifier')
 
-$script:TV = if ($env:TV) { $env:TV } elseif (Test-Path $TargetFile) { (Get-Content $TargetFile -Raw).Trim() } else { '192.168.88.14:5555' }
+$script:TV = if ($env:TV) { $env:TV } elseif (Test-Path $TargetFile) { "$(Get-Content $TargetFile -TotalCount 1)".Trim() } else { '192.168.88.14:5555' }   # tv_target: first line only (30 Nov: two runs at once left it doubled)
 
 # One folder per TV, so each TV keeps its own backup and undo list. Until the TV answers, the folder is
 # named after its address; once connected it is named after the TV's serial number (Resolve-TvDir), so the
@@ -796,6 +796,26 @@ function Cmd-KeepAlive([string]$a) {
   if ($now) { Write-Host "   on the list: $($now -join ' ')" } else { Write-Host '   not on the list' }
 }
 
+function Cmd-TGuard([string]$a) {
+  # 30 Nov 2026 (owner, Kai: "can we just turn off the tguard killer"): switch TCL Safety Guard (com.tcl.guard, "tguard-kill")
+  # off so it stops closing Round2 Home's Home-button helper. Disable only (pm disable-user) - never uninstall; 'tguard on' undoes.
+  # Unknown: TCL's freezer inside the system may still act, and a TCL update may switch it back on (run 'tguard off' again).
+  Need-Tv
+  $pkg = 'com.tcl.guard'
+  if (-not ((Q "pm list packages $pkg") -match [regex]::Escape("package:$pkg"))) { Say 'This TV has no TCL Safety Guard - nothing to do.'; return }
+  if ($a -eq 'off') {
+    Sh "pm disable-user --user 0 $pkg"
+    if (Test-Path $script:Undo) { Add-Undo "pm enable $pkg" }
+    Say 'TCL Safety Guard is switched off. Undo: tguard on'
+  } elseif ($a -eq 'on') {
+    Sh "pm enable $pkg"; Say 'TCL Safety Guard is switched on again.'
+  }
+  $off = (Q 'pm list packages -d') -match [regex]::Escape("package:$pkg")
+  $run = Q "pidof $pkg"
+  if ($off) { Write-Host '   Safety Guard: OFF' } else { Write-Host '   Safety Guard: ON' }
+  if ($run) { Write-Host "   running: yes (pid $run)" } else { Write-Host '   running: no' }
+}
+
 function Show-Help {
   @"
 Round2 TV toolkit - this TV: $($script:TV)   files: $($script:TvDir)
@@ -821,6 +841,7 @@ Usage: Windows: powershell -ExecutionPolicy Bypass -File .\round2tv.ps1 <command
   room <name>            set which room this TV is in (vale, kaeden, scarlett, bella, kai, atlas, maximillion)
   homeguard              make the Home button open Round2 Home when the TV keeps its own home (undo turns it off)
   keepalive [off]        ask the TV not to freeze/close Round2 Home (Android's battery list; Kai test 29 Nov); off = take it off
+  tguard [off|on]        TCL TVs: switch TCL Safety Guard off (stops it closing the Home-button helper) or back on; no word = show it
   rescue                 menu stuck? close Round2 Home, switch its Home button off, show the Android home screen
   launcher-force         older Android TV only: disable the stock home app (never on Google TV)
   wallpaper file.png     copy a Round2 wallpaper to the TV for the launcher
@@ -849,6 +870,7 @@ switch ($Command.ToLower()) {
   'launcher-force' { Cmd-LauncherForce }
   'homeguard' { Cmd-HomeGuard }
   'keepalive' { Cmd-KeepAlive $a1 }
+  'tguard' { Cmd-TGuard $a1 }
   'rescue' { Cmd-Rescue }
   'wallpaper' { Cmd-Wallpaper $a1 }
   'room' { Cmd-Room $a1 }

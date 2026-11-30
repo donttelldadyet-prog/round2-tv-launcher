@@ -127,8 +127,17 @@ self-repair restarted the helper ("running again" both times); 11:04:16 / 11:04:
 `killed (signal)`); no kills after that, so the helper was ON and running through the afternoon. 14:04 volume driven down to 1 and
 back; 14:07 one button repeating every 0.05 s = Android's key-repeat while it hasn't seen the "button released" – what happens
 when an Accessibility key filter holds a key back (the helper slow/frozen) – and also what a Bluetooth remote does if the release
-is lost (TV log full of Bluetooth audio/AVRCP traffic during Netflix). ~15:20 the owner switched the helper off himself (guest
-coming) and took a `diag` (accessibility list empty, sound muted). keepalive (battery list) didn't stop TCL killing it at 11:04.
+is lost (TV log full of Bluetooth audio/AVRCP traffic during Netflix). ~2pm the owner switched the helper off himself (guest
+arriving 2:20pm); 15:22 `diag` (accessibility list empty, sound muted). keepalive (battery list) didn't stop TCL killing it at 11:04.
+
+**30 Nov 2026 17:29 – Safety Guard switched off on Kai (owner: "can you do it for me automatically").** New toolkit command
+`tguard off|on` (`pm disable-user --user 0 com.tcl.guard`, undo `pm enable`; recorded in Kai's undo list). Run from the owner's
+Mac (`~/round2-tv/Kai - Safety Guard off.command`; `… check.command` shows the state). Result: package state `disabled-user`,
+**but its process keeps running until the TV restarts** – `com.tcl.guard` is pid 1002, user `system`, and at 17:32 it was still
+logging `TGuardMemoryManagerKillHandler … tguard-kill` (killing gms, TCL's own services; "killing failed as all are depended on
+by others"). Same check: TV up 1 day 23 h, **load average ~26** (the TV is badly overloaded – a likely reason for late/repeated
+remote presses on its own), helper `sg.round2.tvhome:guard` running (pid 3836). Next: restart Kai when the room is empty, then
+`check` again: guard gone, no tguard-kill lines, load down? If the TV misbehaves without it: `tguard on` + restart.
 
 **Ways forward, none chosen:**
 1. *Helper stops listening to the remote on TCL* – watch for the TV's own home screen appearing and jump back to Round2
