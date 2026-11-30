@@ -183,6 +183,10 @@ started").** Mac double-click scripts in `tv-tools/mac/` (copied to `~/round2-tv
   tile and booking feedback only – nothing for the TV app.
   Built as **1.0.290** (8b8ce0d, CI green); Light check after: same 22 passed / 3 to look at. Recorder log 18:18: last TCL
   `doFreeze` 18:03:57, none after the 18:13 switch-off yet (not proof – nothing may have gone to the background since).
+- **18:24 (owner out: "do it for me as well as the restart") Kai updated 1.0.289 → 1.0.290 by adb (APK checksum checked) and
+  restarted** (`Kai - update and restart`): back 18:25, `persist.sys.freeze` still false, helper bound, `:guard` + menu running,
+  `com.tcl.guard` running but switched off, 15 apps switched off, recorder started again. **0 `doFreeze` in the first 6 min
+  after start-up** (17:37 restart: ~11 in 5 min, and FreezeManager log lines stopped entirely) → TCL's freezer looks really off.
 
 **Ways forward, none chosen:**
 1. *Helper stops listening to the remote on TCL* – watch for the TV's own home screen appearing and jump back to Round2
