@@ -15,3 +15,4 @@ echo "=== cpu freq / temp"; ./platform-tools/adb -s "$T" shell 'for c in /sys/de
 } > "$OUT" 2>&1
 echo "Saved: $OUT"
 echo "Done - you can close this window."
+./platform-tools/adb kill-server 2>/dev/null   # stop adb in the background so Terminal can quit

@@ -6,3 +6,4 @@ pwsh ./round2tv.ps1 connect kai || exit 1
 echo "Kai's TV is restarting - give it about a minute."
 echo
 echo "Done - you can close this window."
+./platform-tools/adb kill-server 2>/dev/null   # stop adb in the background so Terminal can quit

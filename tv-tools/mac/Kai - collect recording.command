@@ -11,3 +11,4 @@ mkdir -p "$D"
 ls -la "$D"
 echo "Saved in $D"
 echo "Done - you can close this window."
+./platform-tools/adb kill-server 2>/dev/null   # stop adb in the background so Terminal can quit

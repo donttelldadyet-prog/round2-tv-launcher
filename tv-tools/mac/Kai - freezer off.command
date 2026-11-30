@@ -9,3 +9,4 @@ $A shell 'setprop persist.sys.freeze false; echo "setprop exit code: $?"'
 echo "after:  persist.sys.freeze = $($A shell getprop persist.sys.freeze)"
 echo
 echo "Done - you can close this window."
+./platform-tools/adb kill-server 2>/dev/null   # stop adb in the background so Terminal can quit

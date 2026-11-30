@@ -16,3 +16,4 @@ echo "--- recorder:"
 $A shell "for f in $R/*.pid; do p=\$(cat \$f); echo \$f \$p \$(cat /proc/\$p/cmdline | tr '\\0' ' '); done; ls -la $R"
 echo
 echo "Done - you can close this window."
+./platform-tools/adb kill-server 2>/dev/null   # stop adb in the background so Terminal can quit

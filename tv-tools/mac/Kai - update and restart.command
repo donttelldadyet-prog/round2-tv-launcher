@@ -45,3 +45,4 @@ $A shell 'echo "uptime: $(uptime)"; echo "version: $(dumpsys package sg.round2.t
 echo "== freezes since restart:"; $A shell 'logcat -d | grep -c "doFreeze [0-9]* pro"'
 echo "== $(date) done"
 echo "Done - you can close this window."
+./platform-tools/adb kill-server 2>/dev/null   # stop adb in the background so Terminal can quit

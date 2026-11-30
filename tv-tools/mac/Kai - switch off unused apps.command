@@ -9,3 +9,4 @@ echo "--- switched off now:"; ./platform-tools/adb -s "$T" shell 'pm list packag
 echo "--- memory free:"; ./platform-tools/adb -s "$T" shell 'grep MemAvailable /proc/meminfo'
 echo
 echo "Done - you can close this window."
+./platform-tools/adb kill-server 2>/dev/null   # stop adb in the background so Terminal can quit

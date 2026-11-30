@@ -16,3 +16,4 @@ echo "=== enabled system apps"; $A -s "$T" shell 'pm list packages -e -s' | sort
 } > "$OUT" 2>&1
 echo "Saved: $OUT"
 echo "Done - you can close this window."
+./platform-tools/adb kill-server 2>/dev/null   # stop adb in the background so Terminal can quit

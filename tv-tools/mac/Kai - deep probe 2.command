@@ -15,3 +15,4 @@ echo "=== tmp folder test"; $A shell 'id; ls -ld /data/local /data/local/tmp; mk
 } > "$OUT" 2>&1
 echo "Saved: $OUT"
 echo "Done - you can close this window."
+./platform-tools/adb kill-server 2>/dev/null   # stop adb in the background so Terminal can quit

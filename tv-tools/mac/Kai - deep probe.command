@@ -40,3 +40,4 @@ sleep 3
 echo "--- recorder running:"; $A shell 'cd /data/local/tmp/r2rec; for f in *.pid; do p=$(cat $f); echo "$f $p $(cat /proc/$p/cmdline 2>/dev/null | tr "\\0" " ")"; done; ls -la'
 echo
 echo "Done - you can close this window."
+./platform-tools/adb kill-server 2>/dev/null   # stop adb in the background so Terminal can quit

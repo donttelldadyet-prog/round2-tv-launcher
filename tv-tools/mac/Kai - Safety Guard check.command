@@ -13,3 +13,4 @@ echo "--- Round2 helper / guard processes:"
 ./platform-tools/adb -s "$T" shell 'ps -A -o PID,USER,NAME | grep -E "guard"'
 echo
 echo "Done - you can close this window."
+./platform-tools/adb kill-server 2>/dev/null   # stop adb in the background so Terminal can quit
