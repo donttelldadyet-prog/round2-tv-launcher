@@ -81,7 +81,8 @@ unsigned char *stbi_load_from_memory(unsigned char const *buffer, int len, int *
 }
 
 #include "draw.h"
-#define TILE_V "0.24"   /* 0.24 (owner 29 Nov 6:27pm): Karen's bar look on the 0.23 rows (face, striped glowing bar, tick, faces fly onto the label UNDER the crew name), screens hand over with the R2 UI motion (fade + rise, 420 ms) */
+#define TILE_V "0.25"   /* 0.25 (Karen 30 Nov 2pm "make everything live"): save screen v5 – empty deck until the phone swipes, the card seats in the deck, 5 bars by player slot lighting with a flicker, rows on the right, room passport on Ready, text ~1.5x */
+#define TILE_V_OLD "0.24"   /* 0.24 (owner 29 Nov 6:27pm): Karen's bar look on the 0.23 rows (face, striped glowing bar, tick, faces fly onto the label UNDER the crew name), screens hand over with the R2 UI motion (fade + rise, 420 ms) */
 /* 0.23   /* 0.23 (owner 29 Nov 6:06pm video): the old profile list (face, name, Next/Loading/Ready, one by one) drawn small on the memory card, the loading row has a thin bar from the helper's games; rows kept for the whole loading screen (no flicker) */
 /* 0.22   /* 0.22 (Karen 28 Nov 3:59am): the loading screen keeps its profiles (helper board only when it has rows, an empty board mid-load keeps them, one crew bar when there are none) and gets the older loading bar back under the reader */
 /* 0.21   /* 0.21 (owner 27 Nov 11:37pm, Karen's member journey v5): real card shape; Scan waits with an empty deck + dashed outline (the card comes from the phone's Load); Loading = the card drops into a reader with a bar per profile (list dropped); Ready without wiggle; bigger LCD-style closing countdown */
@@ -303,6 +304,7 @@ int main() {
         base_ok = 1; FB = WORK ? WORK : scene->Buf(); }
       memcpy(FB, BASE, W * H * 4); }
     GA = 255;
+    { static double ins0 = -1; if (g_mc.ins_t != ins0) { ins0 = g_mc.ins_t; base_ok = 0; } }   /* 0.25: the card arrived – the left words change (CARD FOUND) */
     if (mode == 0) { scan_live(S, nowt, ease((float)((it - 0.4) / 0.8))); scan_v5(F, C, S, nowt, it); }   /* 0.21: the empty deck waits for the phone's card */
     else if (mode == 1) {
       int bnt = 0, bnd = 0, bli = 0; for (int i = 0; i < B.bn; i++) { char c = B.bst[i]; if (c == 'w' || c == 'l' || c == 'd' || c == 'f') bnt++; if (c == 'd' || c == 'f') bnd++; if (c == 'l') bli = 1; }
@@ -318,9 +320,9 @@ int main() {
         S.pmode = 1; S.prog = shown;
         if (pnn[0] && atoi(pnn) > 1) snprintf(S.plab, sizeof S.plab, "%s (player %s of %s)  -  %d of %d games", pnw, pkk, pnn, done, total); else snprintf(S.plab, sizeof S.plab, "%d of %d games", done, total); }
       else { S.pmode = 2; snprintf(S.plab, sizeof S.plab, "Getting ready"); }
-      load_v5(F, C, S, B, nowt, it);   /* 0.21 (v5): the card in its reader shows each profile – the list is dropped */
+      load_v6(F, C, S, B, nowt, it);   /* 0.25: Karen's v5 – card in the centre deck, bars by slot, rows on the right */
     }
-    else if (mode == 2) { ready_v5(F, C, S, it); draw_rows(F, C, S, B, nowt, 400, 0); }   /* 0.21: the v5 card in the deck, no wiggle */
+    else if (mode == 2) ready_v6(F, C, S, B, nowt, it);   /* 0.25: v5 – happy card, rows, room passport */
     if (!busy) shown = 0;   /* 0.13 */
     if (!ready_t0 && done_since && seen_loading && now_s() - done_since >= (lv_ok ? 3 : 10) && (!strcmp(st, "done") || !strcmp(st, "off"))) ready_t0 = now_s();   /* 0.11: nothing-to-load fallback; 0.17: 3 s with the helper's file */
     if (ready_t0) {   /* 0.08: ready, then "what happens next", then close – both times from design/tile.json */
