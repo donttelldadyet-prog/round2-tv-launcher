@@ -105,6 +105,13 @@
      "status": "live",
      "what": "Control centre › Website › Booking page: how long guests take to pay, latest attempts with the session date (Fri 6 Nov, 11am), sorted by Paid / why they left before paying (came back from paying, changed their mind, 10 minutes ran out, picked another time, checkout error) / booked by hand. Reasons are noted since 5 Nov.",
      "runs": "Booking engine (gm paytimes) + control centre"
+    },
+    {
+     "name": "Booking feedback (\"How easy was booking?\")",
+     "status": "test",
+     "what": "One question on the You're booked page right after paying (Hard / Okay / Easy + optional comment), once per booking. Answers in Website › Feedback: this week's count and the comments. Karen's design, 30 Nov.",
+     "runs": "move page (round2sg-home move/index.html) + booking engine /move/fb",
+     "code": "round2sg-home move/index.html, worker/round2-book.js; control centre Feedback"
     }
    ]
   },

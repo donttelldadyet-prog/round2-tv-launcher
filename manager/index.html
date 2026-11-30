@@ -1128,6 +1128,13 @@ body.r2on dialog::backdrop { background: color-mix(in srgb, #000 58%, transparen
     <div id="alDetail" hidden></div>
   </section>
 
+  <section id="tab-feedback" hidden>
+    <h1>Booking feedback</h1>
+    <p class="sub">The one question guests see right after paying: “How easy was booking?” – Hard, Okay or Easy, with an optional comment. Shows where booking is hard. Newest first.</p>
+    <div class="banner warn" id="fbErr" hidden></div>
+    <div class="bsnums" id="fbNums"></div>
+    <div class="card" style="margin-top:16px"><h2 style="margin-top:0">Answers</h2><div id="fbList"><p class="hint">Loading…</p></div></div>
+  </section>
   <section id="tab-bookstats" hidden>
     <h1>Booking page</h1>
     <p class="sub">How guests get on with the online booking page: how long they take to pay, and how many leave before paying. Real guests only (test bookings left out). Walk-aways are kept for 7 days.</p>
@@ -2767,6 +2774,24 @@ body.r2on dialog::backdrop { background: color-mix(in srgb, #000 58%, transparen
   }());
 
   /* ---------- Website › Booking page (owner, 5 Nov): how long guests take to pay, and how many walk away (engine gm paytimes) ---------- */
+  /* Booking feedback (Karen 30 Nov, owner chose the control centre): engine /move/fb answers, read with staff action fblist */
+  var Feedback = (function () {
+    var GM = 'https://round2-book.donttelldadyet.workers.dev/gm', NM = { 1: 'Hard', 2: 'Okay', 3: 'Easy' }, CL = { 1: '#ff9b9b', 2: '#F2C21B', 3: '#9be38f' };
+    function when(t) { return new Intl.DateTimeFormat('en-SG', { timeZone: 'Asia/Singapore', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(+t)).replace(',', ''); }
+    function open() {
+      var k = ls('r2.guestStaff') || ''; $('fbErr').hidden = true;
+      if (!k) { $('fbErr').hidden = false; $('fbErr').textContent = 'Add the staff code (Keys) to see the answers.'; return; }
+      fetch(GM, { method: 'POST', body: new URLSearchParams({ staff: k, action: 'fblist' }) }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j.ok) { $('fbErr').hidden = false; $('fbErr').textContent = j.error || 'Couldn’t load the answers.'; return; }
+        var w = j.week || {}, tot = (w[1] || 0) + (w[2] || 0) + (w[3] || 0);
+        $('fbNums').innerHTML = [3, 2, 1].map(function (v) { return '<div><b style="color:' + CL[v] + '">' + (w[v] || 0) + '</b><span>' + NM[v] + ' this week</span></div>'; }).join('') + '<div><b>' + tot + '</b><span>Answers this week</span></div>';
+        var L = j.list || [];
+        $('fbList').innerHTML = L.length ? L.map(function (x) { return '<div style="padding:8px 0;border-bottom:1px solid var(--line,rgba(255,255,255,.08))"><b style="color:' + CL[x.v] + '">' + NM[x.v] + '</b> · ' + esc(x.room || '—') + ' · ref ' + esc(x.ref) +
+          ' <span class="hint" style="margin:0">' + when(x.at) + '</span>' + (x.t ? '<div style="margin-top:4px">“' + esc(x.t) + '”</div>' : '') + '</div>'; }).join('') : '<p class="hint">No answers yet. The card shows to guests once, right after they pay.</p>';
+      }).catch(function () { $('fbErr').hidden = false; $('fbErr').textContent = 'Couldn’t reach the booking engine.'; });
+    }
+    return { open: open };
+  })();
   var BookStats = (function () {
     var days = 60, ready = false, filt = 'all', last = null, ENGINE = 'https://round2-book.donttelldadyet.workers.dev/gm';
     function dur(s) { return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min' + (s % 60 ? ' ' + (s % 60) + ' s' : ''); }
@@ -4168,7 +4193,7 @@ body.r2on dialog::backdrop { background: color-mix(in srgb, #000 58%, transparen
        them asks SimplyBook anything. A new step is NOT in the light check until its name is added here (safe by default). */
     var LIGHT = false, sb0 = null;
     function autoQ() { return LIGHT ? { action: 'auto', lite: '1' } : { action: 'auto' }; }   /* lite: counters only, no SimplyBook */
-    var LIGHT_OK = ['Member PS4 themes', 'PS4 games queue', 'Booking engine is up', 'One clock', 'Screens follow the 7am rule', 'Watchdog', 'Background jobs running', 'Background jobs: 3 timers', 'SimplyBook requests today',
+    var LIGHT_OK = ['Booking feedback', 'Member PS4 themes', 'PS4 games queue', 'Booking engine is up', 'One clock', 'Screens follow the 7am rule', 'Watchdog', 'Background jobs running', 'Background jobs: 3 timers', 'SimplyBook requests today',
       'Food menu', 'TVs reporting in', 'TVs say what', 'PS4 helpers', 'PS4 blocker settings', 'PS4 remote wake', 'PS4 clean slate after each session', 'Phone widgets', 'TV setup can save', 'Keys not about to expire', 'Public pages reachable', 'Design files', 'Member claim codes', 'PS4 tile words', 'Light check:'];
     function step(name, fn) {
       if (LIGHT && !LIGHT_OK.some(function (p) { return name.indexOf(p) === 0; })) return Promise.resolve();
@@ -4607,6 +4632,18 @@ body.r2on dialog::backdrop { background: color-mix(in srgb, #000 58%, transparen
           must(r[3] === 403, 'The PS4 theme answer must need the PS4 key (got ' + r[3] + ')');
           var kd = ((r[4] && (r[4].ps4s || r[4].list || r[4])) || []).filter(function (p) { return p.room === 'kaeden'; })[0];
           return T.length - 1 + ' theme(s) for Kaeden (default ' + T.filter(function (t) { return t.def; })[0].name + ') · ' + (r[1].themes.length ? r[1].themes.length - 1 + ' for Vale' : 'Vale: none yet') + ' · Kaeden helper ' + (kd ? kd.v : '?');
+        });
+      }); })
+      .then(function () { return step('Booking feedback: “How easy was booking?” card + Feedback list (nothing changes)', function () {
+        /* 30 Nov (Karen's design, owner chose the control centre): the You're booked page (move/index.html) must carry the card
+           (shown once per ref after paying, ?new=1); the engine must refuse a malformed answer (nothing saved) and the staff list
+           (Website › Feedback) must answer. Read-only – no answer is written. */
+        return Promise.all([fetch(ENG + '/move').then(function (r) { return r.text(); }).catch(function () { return ''; }),
+          fetch(ENG + '/move/fb', { method: 'POST', body: JSON.stringify({ ref: 'SYSCHECK', v: 9 }) }).then(function (r) { return r.status; }), gm({ action: 'fblist', n: 3 })]).then(function (r) {
+          must(r[0].indexOf('id="fb"') > -1 && r[0].indexOf('fbBoot') > -1, 'The You’re booked page lost the feedback card');
+          must(r[1] === 400, 'A malformed answer must be refused (got ' + r[1] + ')');
+          must(r[2] && r[2].ok, 'The Feedback list did not answer: ' + JSON.stringify(r[2]).slice(0, 120));
+          var w = r[2].week || {}; return 'Card on the page · this week: ' + (w[3] || 0) + ' easy, ' + (w[2] || 0) + ' okay, ' + (w[1] || 0) + ' hard · ' + r[2].total + ' kept';
         });
       }); })
       .then(function () { return step('Member claim codes + two crews in a room (nothing changes)', function () {
@@ -5226,7 +5263,7 @@ body.r2on dialog::backdrop { background: color-mix(in srgb, #000 58%, transparen
 
   /* Messages, TV tests, Food menu, Help and If stuck work without GitHub (Messages and tests need the TV messages key);
      Events, Rooms, Sounds and Settings change the GitHub project, so they ask to connect first. */
-  var TABS = ['autowrap', 'late', 'alerts', 'home', 'insession', 'move', 'resched', 'tonight', 'messages', 'calendar', 'guestlink', 'tvs', 'ps4s', 'pkgs', 'tests', 'website', 'bookstats', 'alertlog', 'foodmenu', 'simorder', 'schedule', 'rooms', 'sounds', 'settings', 'systems', 'planned', 'syscheck', 'testbench', 'keys', 'help', 'tvhelp', 'stuck'], GH_TABS = ['schedule', 'rooms', 'sounds', 'settings'];
+  var TABS = ['autowrap', 'late', 'alerts', 'home', 'insession', 'move', 'resched', 'tonight', 'messages', 'calendar', 'guestlink', 'tvs', 'ps4s', 'pkgs', 'tests', 'website', 'bookstats', 'feedback', 'alertlog', 'foodmenu', 'simorder', 'schedule', 'rooms', 'sounds', 'settings', 'systems', 'planned', 'syscheck', 'testbench', 'keys', 'help', 'tvhelp', 'stuck'], GH_TABS = ['schedule', 'rooms', 'sounds', 'settings'];
   /* the areas (main tabs) and their pages. Related jobs sit together: everything about messages on the TVs,
      everything about how the TVs look, everything for checking things work. */
   var GROUPS = {
@@ -5236,7 +5273,7 @@ body.r2on dialog::backdrop { background: color-mix(in srgb, #000 58%, transparen
     tvs: [['tvs', 'Status'], ['ps4s', 'PS4s'], ['pkgs', 'PS4 games'], ['tests', 'Test a TV']],
     themes: [['schedule', 'Events'], ['rooms', 'Rooms'], ['sounds', 'Sounds'], ['settings', 'TV settings']],
     menu: [['foodmenu', 'Edit the menu'], ['simorder', 'Test an order']],
-    web: [['website', 'Visitors'], ['bookstats', 'Booking page']],
+    web: [['website', 'Visitors'], ['bookstats', 'Booking page'], ['feedback', 'Feedback']],
     sys: [['alerts', 'Phone alerts & widgets'], ['syscheck', 'System check'], ['testbench', 'Test bench'], ['systems', 'All systems'], ['planned', 'Planned'], ['keys', 'Keys']],
     help: [['help', 'How it works'], ['tvhelp', 'On the TV'], ['stuck', 'If a TV is stuck']]
   };
@@ -5356,6 +5393,7 @@ body.r2on dialog::backdrop { background: color-mix(in srgb, #000 58%, transparen
     if (n === 'resched') Move.log();
     if (n === 'website') Web.open(); else Web.close();
     if (n === 'bookstats') BookStats.open();
+    if (n === 'feedback') Feedback.open();
     if (n === 'alertlog') AlertLog.open(); else if (typeof AlertLog !== 'undefined' && AlertLog) AlertLog.close();
     if (n === 'systems' || n === 'planned') Sys.open(); if (n === 'syscheck') SysCheck.open(); if (n === 'testbench') Sys.bench();
     if (n === 'keys') Keys.open(); else Keys.close();
