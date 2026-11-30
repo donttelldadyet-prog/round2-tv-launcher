@@ -142,6 +142,10 @@ remote presses on its own), helper `sg.round2.tvhome:guard` running (pid 3836). 
 2955, user system; its permission-shield service fails to start, "not found"); **0 "is killing package record" lines since the
 restart** (before: several a minute). Load average still ~25 → overload isn't Safety Guard. Our helper not running after the
 restart (Accessibility switch is the owner's to turn on). Watch: kills in the next days, remote bursts, any TV oddities.
+17:51 snapshot (`Kai - what is busy.command`, saved as `busy-…txt` in Kai's folder): **the high load number is a false alarm** –
+~25 Realtek driver tasks (hdmi/audio/scaler/film-mode detectors, `rtkd`, `rtdlog`) sit permanently in the "waiting" (D) state and
+count towards load without working. Real use: CPU 45–55 % busy of 4 cores at 1.3 GHz, 0 % disk wait. Memory is the tight part:
+2 GB total, ~420 MB available, 417 MB swap used (Prime Video, YouTube, Play Movies, Google screensaver, TCL apps all loaded).
 
 **Ways forward, none chosen:**
 1. *Helper stops listening to the remote on TCL* – watch for the TV's own home screen appearing and jump back to Round2
