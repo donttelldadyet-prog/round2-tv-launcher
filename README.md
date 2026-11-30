@@ -138,6 +138,10 @@ logging `TGuardMemoryManagerKillHandler … tguard-kill` (killing gms, TCL's own
 by others"). Same check: TV up 1 day 23 h, **load average ~26** (the TV is badly overloaded – a likely reason for late/repeated
 remote presses on its own), helper `sg.round2.tvhome:guard` running (pid 3836). Next: restart Kai when the room is empty, then
 `check` again: guard gone, no tguard-kill lines, load down? If the TV misbehaves without it: `tguard on` + restart.
+17:37 owner restarted Kai. 17:45 check (up 8 min): still `disabled-user`, but TCL's system **starts com.tcl.guard anyway** (pid
+2955, user system; its permission-shield service fails to start, "not found"); **0 "is killing package record" lines since the
+restart** (before: several a minute). Load average still ~25 → overload isn't Safety Guard. Our helper not running after the
+restart (Accessibility switch is the owner's to turn on). Watch: kills in the next days, remote bursts, any TV oddities.
 
 **Ways forward, none chosen:**
 1. *Helper stops listening to the remote on TCL* – watch for the TV's own home screen appearing and jump back to Round2
