@@ -50,7 +50,7 @@
 #if defined(R2_V116)
 #define R2_VERSION "1.1.116"   /* 20 Nov 7:10pm: round2_shell4 crashed Kaeden's menu on auto-load -> 1.1.116 test = release code, no auto-load */
 #elif R2_SHELL
-#define R2_VERSION "1.1.164"   /* 1.1.164 screenshots: /_vpad.probe (read-only: virtual pad + content delete), /_shot.take switched off (direct capture can freeze the console), probe passes int* to IsVsh; 1.1.163 member theme on member loads (/_thmember.<content id> switch, Kaeden), clean slate + released profiles back to the main profile's look, /_thplain.<user>, shot probe logged (owner 29 Nov 10:50pm/10:53pm); 1.1.162 member theme v1.0.1 look jobs /_thdl /_thinst /_thprog /_thset /_thundo /_themeread + read-only-first screenshot probe /_shot.probe, /_shot.take.<a-d> (owner 29 Nov 9:51pm + 10:09pm, Kaeden only); 1.1.160 the theme is settings dc02 + dc03 (found by changing it by hand on the profile named Player 2, 29 Nov 7:32pm): "/_themecopy2.<from>.<to>" / "/_themeundo2.<to>" copy just those; 1.1.159 1.1.159 theme copy test "/_themecopy.<from>.<to>" + "/_themeundo.<to>" (settings 6401-6403, Kaeden test bench); 1.1.158 1.1.158 read-only theme probe "/_theme.<a>.<b>" (owner 29 Nov 6:58pm: member profiles get the room theme – find where the PS4 keeps it, Kaeden first); 1.1.157 1.1.157 a profile whose picture was reset (clean slate) gets it again - the "same picture" note no longer skips it; 1.1.156 1.1.156 a waiting picture is checked every 2 s (was once a minute - missed a 22-s sign-out); the tile is closed as soon as the menu add-on has logged everyone out after a load; 1.1.155 the tile is closed for real ~40 s after a member load if it is still open (its own exit only goes to the home screen);  1.1.154 the tile is no longer closed by the tile-update check unless an update is really there (it closed the tile mid-countdown) + a kept player's picture is put on too; 1.1.153 a member's picture that couldn't go on a signed-in profile is put on as soon as it signs out (av-pending.txt); 1.1.152 "/_memadd" = a second crew joins the room on the free profiles (nobody else's profile is touched) + a profile taking a NEW player is released first when it holds someone else's games; 1.1.151 Round2 tile first on the home screen after each load / clean slate (/_fold.pin); 1.1.150 old full-size cloud saves re-sent slim after a load; 1.1.149 tile-live.txt for the tile + batch end no longer early; 1.1.148 load board for the tile's profile cards; 1.1.147 report straight after a PKG download ends (next job starts in 1-3 min, not up to 15); 1.1.146 folder INSERT no longer cut; 1.1.145 /_fold.set + /_fold.del on every profile; 1.1.144 /_fold.list + /_fold.ren (home-screen folders); 1.1.143 /_tail.<file>@<line> reads from the top; 1.1.142 appdb-short.txt; 1.1.141 /_appdb read-only home-folder probe; 1.1.140 crash log says where; 1.1.139 empty pieces not sent + replays left out of member saves + /_resend; 1.1.138 stale save-list row replaced + failed part-making taken back; 1.1.117 shell5 + one try; 1.1.118 shell6, /_shtest end; 1.1.119 shell7 + fg.txt + pop-up after the tile closes; 1.1.120 tile download straight to a file; 1.1.121 bundles via a file + light reports during member loads; 1.1.122 "part already exists" = use it; 1.1.123 pre-load backup to the cloud AFTER the load; 1.1.124 switch = release the other profiles first, fast fg, shell9; 1.1.137 save downloads straight to files + fingerprints + no member upload after a failed load */
+#define R2_VERSION "1.1.165"   /* 1.1.165 Kaeden menu crash 30 Nov: theme of a signed-in profile never changed (waits for the sign-out), short clean slates stay "running" 4 s so the menu add-on sees them; 1.1.164 screenshots: /_vpad.probe (read-only: virtual pad + content delete), /_shot.take switched off (direct capture can freeze the console), probe passes int* to IsVsh; 1.1.163 member theme on member loads (/_thmember.<content id> switch, Kaeden), clean slate + released profiles back to the main profile's look, /_thplain.<user>, shot probe logged (owner 29 Nov 10:50pm/10:53pm); 1.1.162 member theme v1.0.1 look jobs /_thdl /_thinst /_thprog /_thset /_thundo /_themeread + read-only-first screenshot probe /_shot.probe, /_shot.take.<a-d> (owner 29 Nov 9:51pm + 10:09pm, Kaeden only); 1.1.160 the theme is settings dc02 + dc03 (found by changing it by hand on the profile named Player 2, 29 Nov 7:32pm): "/_themecopy2.<from>.<to>" / "/_themeundo2.<to>" copy just those; 1.1.159 1.1.159 theme copy test "/_themecopy.<from>.<to>" + "/_themeundo.<to>" (settings 6401-6403, Kaeden test bench); 1.1.158 1.1.158 read-only theme probe "/_theme.<a>.<b>" (owner 29 Nov 6:58pm: member profiles get the room theme – find where the PS4 keeps it, Kaeden first); 1.1.157 1.1.157 a profile whose picture was reset (clean slate) gets it again - the "same picture" note no longer skips it; 1.1.156 1.1.156 a waiting picture is checked every 2 s (was once a minute - missed a 22-s sign-out); the tile is closed as soon as the menu add-on has logged everyone out after a load; 1.1.155 the tile is closed for real ~40 s after a member load if it is still open (its own exit only goes to the home screen);  1.1.154 the tile is no longer closed by the tile-update check unless an update is really there (it closed the tile mid-countdown) + a kept player's picture is put on too; 1.1.153 a member's picture that couldn't go on a signed-in profile is put on as soon as it signs out (av-pending.txt); 1.1.152 "/_memadd" = a second crew joins the room on the free profiles (nobody else's profile is touched) + a profile taking a NEW player is released first when it holds someone else's games; 1.1.151 Round2 tile first on the home screen after each load / clean slate (/_fold.pin); 1.1.150 old full-size cloud saves re-sent slim after a load; 1.1.149 tile-live.txt for the tile + batch end no longer early; 1.1.148 load board for the tile's profile cards; 1.1.147 report straight after a PKG download ends (next job starts in 1-3 min, not up to 15); 1.1.146 folder INSERT no longer cut; 1.1.145 /_fold.set + /_fold.del on every profile; 1.1.144 /_fold.list + /_fold.ren (home-screen folders); 1.1.143 /_tail.<file>@<line> reads from the top; 1.1.142 appdb-short.txt; 1.1.141 /_appdb read-only home-folder probe; 1.1.140 crash log says where; 1.1.139 empty pieces not sent + replays left out of member saves + /_resend; 1.1.138 stale save-list row replaced + failed part-making taken back; 1.1.117 shell5 + one try; 1.1.118 shell6, /_shtest end; 1.1.119 shell7 + fg.txt + pop-up after the tile closes; 1.1.120 tile download straight to a file; 1.1.121 bundles via a file + light reports during member loads; 1.1.122 "part already exists" = use it; 1.1.123 pre-load backup to the cloud AFTER the load; 1.1.124 switch = release the other profiles first, fast fg, shell9; 1.1.137 save downloads straight to files + fingerprints + no member upload after a failed load */
 #else
 #define R2_VERSION "1.1.114"
 #endif
@@ -2949,6 +2949,36 @@ static int ren_si(void) { struct stat st; return !stat("/data/round2/rename-sign
    ("/_thmember.<content id>" / "/_thmember.off"; Kaeden only so far). A member load puts that theme on every non-main profile it
    loads into (only if the theme is installed); the clean slate (session reset) and a released profile go back to the main profile's
    look (dc01 empty + dc02-dc07 copied from the main profile). Every change is logged ("member theme" / "theme:" lines in save.log). */
+/* 1.1.165 (owner 30 Nov 1:29pm "check why kaeden ps was crashed yesterday"): 1:27:53 the clean slate set Player 3 (the lab theme, on
+   screen) and Player 4 back to the room colour WHILE THEY WERE SIGNED IN (the add-on had missed the run, see clean_step); at the next
+   log-out (1:31:56, the PS menu's own LogoutAll) the PS4 menu crashed and kept crashing. Every earlier theme change was on a signed-out
+   profile and was fine. Rule now: a signed-in profile's theme is never touched – the change waits in /data/round2/theme/pend-<user>
+   and is made the first housekeeping minute after that profile is signed out. */
+#define TH_PEND "/data/round2/theme/pend-"
+static void theme_pend_clear(uint32_t u) { char p[64]; snprintf(p, sizeof p, TH_PEND "%08x", u); unlink(p); }
+static int theme_pend_if_in(uint32_t u, const char *what, const char *why) {
+  if (!user_signed_in(u)) { theme_pend_clear(u); return 0; }
+  char p[64], b[120]; snprintf(p, sizeof p, TH_PEND "%08x", u); snprintf(b, sizeof b, "%s %s\n", what, why); mkdir("/data/round2/theme", 0777); put_file(p, b);
+  sv_log("theme: %08x is signed in - left as it is, '%s' waits until it is signed out (%s)", u, what, why); return 1;
+}
+static void theme_set_cid(uint32_t u, const char *cid, const char *why);
+static void theme_pend_run(void) {   /* once a minute */
+  DIR *d = opendir("/data/round2/theme"); struct dirent *f; if (!d) return;
+  while ((f = readdir(d))) { if (strncmp(f->d_name, "pend-", 5) || strlen(f->d_name) != 13) continue;
+    uint32_t u = (uint32_t)strtoul(f->d_name + 5, 0, 16); if (!u || user_signed_in(u)) continue;
+    char p[64], b[120] = "", what[48] = ""; snprintf(p, sizeof p, TH_PEND "%08x", u); FILE *g = fopen(p, "r"); if (g) { if (!fgets(b, sizeof b, g)) b[0] = 0; fclose(g); }
+    sscanf(b, "%47s", what); unlink(p);
+    if (!strcmp(what, "plain")) theme_plain(u, "waited until signed out"); else if (strlen(what) == 36) theme_set_cid(u, what, "waited until signed out"); }
+  closedir(d);
+}
+static void theme_set_cid(uint32_t u, const char *cid, const char *why) {
+  if (u == r2_main_user() || theme_pend_if_in(u, cid, why)) return;
+  long B = prof_slot_base(u); if (!B) return;
+  char sb[40]; memset(sb, 0, sizeof sb); snprintf(sb, sizeof sb, "%s", cid);
+  int rc = sceRegMgrSetStr(B + 0xdc01, sb, 37); rc |= sceRegMgrSetInt(B + 0xdc02, 0); rc |= sceRegMgrSetInt(B + 0xdc03, -1); rc |= sceRegMgrSetInt(B + 0xdc06, 1); rc |= sceRegMgrSetInt(B + 0xdc07, 1);
+  char rb[48] = ""; sceRegMgrGetStr(B + 0xdc01, rb, 37);
+  sv_log("member theme: %08x -> %s (%s, rc %d, read back %s)", u, cid, why, rc, strcmp(rb, cid) ? "WRONG" : "ok");
+}
 static void theme_member(const char *key, uint32_t u, const char *mid, const char *sl, const char *why) {
   /* 29 Nov 11:15pm (owner: "aliff may have 1 theme and karen may have another theme selected"): the player's OWN pick first – the
      engine (/ps4/memtheme) answers what this member's player chose on the phone for this room: {cid} / {plain} / {none = no pick known}.
@@ -2972,6 +3002,7 @@ static void theme_member(const char *key, uint32_t u, const char *mid, const cha
   char p[160]; snprintf(p, sizeof p, "/user/addcont/I00000002/%s/ac.pkg", cid);
   if (!file_exists(p)) { sv_log("member theme: %s (%s) not installed here - default instead", cid, src); snprintf(cid, sizeof cid, "%s", def); snprintf(src, sizeof src, "default"); snprintf(p, sizeof p, "/user/addcont/I00000002/%s/ac.pkg", cid);
     if (!file_exists(p)) { sv_log("member theme: default %s not installed either - %08x keeps the room colour (%s)", cid, u, why); return; } }
+  if (theme_pend_if_in(u, cid, why)) return;   /* 1.1.165 */
   long B = prof_slot_base(u); if (!B) return;
   char sb[40]; memset(sb, 0, sizeof sb); snprintf(sb, sizeof sb, "%s", cid);
   int rc = sceRegMgrSetStr(B + 0xdc01, sb, 37); rc |= sceRegMgrSetInt(B + 0xdc02, 0); rc |= sceRegMgrSetInt(B + 0xdc03, -1); rc |= sceRegMgrSetInt(B + 0xdc06, 1); rc |= sceRegMgrSetInt(B + 0xdc07, 1);
@@ -2982,7 +3013,8 @@ static void theme_plain(uint32_t u, const char *why) {
   uint32_t m = r2_main_user(); if (u == m) return; long B = prof_slot_base(u), A = prof_slot_base(m); if (!B || !A) return;
   char cur[48] = ""; sceRegMgrGetStr(B + 0xdc01, cur, 37); int v[8] = { 0 }, o0[8] = { 0 }, diff = cur[0] != 0;
   for (int o = 2; o <= 7; o++) { sceRegMgrGetInt(A + 0xdc00 + o, &v[o]); sceRegMgrGetInt(B + 0xdc00 + o, &o0[o]); if (v[o] != o0[o]) diff = 1; }
-  if (!diff) return;
+  if (!diff) { theme_pend_clear(u); return; }
+  if (theme_pend_if_in(u, "plain", why)) return;   /* 1.1.165 */
   char z[40]; memset(z, 0, sizeof z); int rc = sceRegMgrSetStr(B + 0xdc01, z, 37); for (int o = 2; o <= 7; o++) rc |= sceRegMgrSetInt(B + 0xdc00 + o, v[o]);
   sv_log("theme: %08x back to the room colour (%s, had '%s' %d/%d, rc %d, signed in %d)", u, why, cur, o0[2], o0[3], rc, user_signed_in(u));
 }
@@ -4315,6 +4347,11 @@ static void clean_step(const char *key, int budget) {
       else bpop_key("clprog", "%s: saved to this PS4, then cleared from %s's profile (%d of %d)", gn, pn, done, total); } /* 1.1.102 plain words */
   }
   fclose(td);
+  /* 1.1.165 (Kaeden crash 30 Nov 1:27–1:31am): a session reset with no games went running -> done in ~1 s; the menu add-on only looks
+     once a second when idle, so at 1:27 and 1:34 it never saw the run – no PS-button lock, nobody logged out. Keep a reset "running"
+     at least 4 s so the add-on always catches it. */
+  if (pos >= total && R2_SHELL && shell_alive()) { char rm0[48] = ""; long long t0r = 0; cl_rd("mode", rm0, sizeof rm0);
+    if (!strncmp(rm0, "reset ", 6) && sscanf(rm0 + 6, "%lld", &t0r) == 1 && (long long)time(0) - t0r < 4) return; }
   if (pos >= total) { cl_wr("state", "done\n"); clean_on = 0; sv_log("clean slate DONE: %d games, %d failed, %d parts removed", done, fails, parts); clean_finish(done, fails, parts);
     { char rm[48] = "", tb[48] = ""; cl_rd("mode", rm, sizeof rm); if (!strncmp(rm, "restore ", 8) || !strncmp(rm, "memload ", 8)) { cl_rd("rtime", tb, sizeof tb);
       char rn[120] = "", kd[16] = "", lb[48] = ""; long long t0 = 0; cl_rd("run", rn, sizeof rn); sscanf(rn, "%15s %lld %47s", kd, &t0, lb);
@@ -6109,6 +6146,7 @@ int main(void) {
   for (unsigned long m = 0;; m++) {
     char run[32];
     double t_hk = tm_now(); /* 1.1.69: the once-a-minute housekeeping below */
+    theme_pend_run();   /* 1.1.165 theme changes that waited for a sign-out */
     set_dns_servers(); /* 1.1.26: our own name lookups ask the PS4's DNS servers first */
     r2_where("title", 0);
     running_title(run, sizeof run);
