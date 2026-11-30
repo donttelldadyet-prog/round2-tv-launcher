@@ -151,6 +151,28 @@ TCL account, TCL phone-to-TV sharing, TCL analytics, partner-app auto-installer 
 first `backup` of Kai, 30 Nov 17:58). Kept: menu apps, TCL miracast, screensaver (dreamx – its smart-home panel goes with it),
 `com.tcl.tv.tclhome_passive` (TCL Home handling – not risked). Memory right after: ~430 MB available (gain shows after a restart).
 
+**30 Nov 2026 18:04 – deep probe of Kai (owner: "maybe you can do a deep probe? this issue has not been resolved since we
+started").** Mac double-click scripts in `tv-tools/mac/` (copied to `~/round2-tv`), reports in Kai's folder (`probe-…`, `probe2-…`).
+- **PROVEN – the "homescreen crashed" is our bug, triggered by TCL's freezer.** 17:42:22 `FreezeManager: doFreeze 1664 pro
+  sg.round2.tvhome res true` (TCL froze the Round2 menu process while it was in the background – owner in Settings). 17:47:00
+  the helper brought Round2 back → `onResume` → `FoodAlerts.start()` → `startForegroundService()` on the already-running
+  service; `onStartCommand` never calls `startForeground()`, the service wasn't foreground any more → 10 s later
+  `RemoteServiceException: Context.startForegroundService() did not then call Service.startForeground()` (dropbox
+  data_app_crash 17:47:12, app 1.0.288) → Android killed the whole menu. Fix (needs a TV update): `FoodAlerts.start()` skips
+  `startForegroundService` when the service already runs, and `onStartCommand` calls `startForeground` again.
+- **TCL has a SECOND freezer, separate from Safety Guard:** `FreezeManager` inside system_server (prop `persist.sys.freeze=true`,
+  cgroup `/dev/freezer/{frozen,thaw}`). After the restart with Safety Guard off it froze ~20 apps (Prime, YouTube, Play Store,
+  gms, Round2's menu once). `com.tcl.guard` off does NOT switch it off. It watches our `:guard` process too
+  (`AppRecordListenerForFreeze … :guard using=…`). Not yet seen freezing `:guard` itself – that is the remaining suspect for the
+  remote bursts (a frozen Accessibility key filter holds every press). `dumpsys tguard` prints nothing.
+- Remote: **TCL RC902V Bluetooth voice remote** (`/dev/input/event3`, BT HID, `0c:e2:60:01:6c:e8`); also `rtk_keypad` (TV buttons/IR)
+  and `mtkinp` (TCL's own injected input). Key repeat isn't done by the remote driver (`HandlesKeyRepeat: false`) – Android does it.
+- Helper healthy at 18:04: `:guard` oom_adj 100, foreground cpuset, not in the frozen cgroup; Accessibility bound, not crashed.
+- **Recorder running on Kai since 18:10** (`/data/local/tmp/r2rec`: `getevent -lt` raw remote presses, the full TV log rotating
+  24×8 MB, a SYNC line every 30 s mapping uptime ↔ clock), until the TV restarts. Next time the remote jumps: double-click
+  `Kai - collect recording` on the Mac. Raw presses single but the TV acting on many = the TV/helper; raw presses repeated =
+  the remote/Bluetooth. And whether `FreezeManager` froze `:guard` at that moment.
+
 **Ways forward, none chosen:**
 1. *Helper stops listening to the remote on TCL* – watch for the TV's own home screen appearing and jump back to Round2
    (like `HomeWatch` on Atlas, but event-driven from the Accessibility helper). Remote goes straight to the menu, volume moves
