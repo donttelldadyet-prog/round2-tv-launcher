@@ -1,0 +1,13 @@
+# Kai (TCL Google TV) – second cleanup, 30 Nov 2026 (owner: "ok go"). Frees memory: these ran in the background, guests never use them.
+# Disabled, never uninstalled; "undo" turns them back on. Kept on purpose: everything on the Round2 menu, TCL miracast
+# (Android screen mirroring), the screensaver (dreamx), and com.tcl.tv.tclhome_passive (tied to TCL's Home handling – not risked).
+com.google.android.videos
+# Google TV's movie/TV shop and library
+com.tcl.usercenter
+# TCL account
+com.tcl.MultiScreenInteraction_TV
+# TCL phone-to-TV sharing (T-Cast)
+com.tcl.bi
+# TCL usage analytics
+android.autoinstalls.config.google.gtvpai
+# reinstalls partner apps after updates

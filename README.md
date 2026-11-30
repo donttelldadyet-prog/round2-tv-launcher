@@ -146,6 +146,10 @@ restart (Accessibility switch is the owner's to turn on). Watch: kills in the ne
 ~25 Realtek driver tasks (hdmi/audio/scaler/film-mode detectors, `rtkd`, `rtdlog`) sit permanently in the "waiting" (D) state and
 count towards load without working. Real use: CPU 45–55 % busy of 4 cores at 1.3 GHz, 0 % disk wait. Memory is the tight part:
 2 GB total, ~420 MB available, 417 MB swap used (Prime Video, YouTube, Play Movies, Google screensaver, TCL apps all loaded).
+17:59 (owner: "ok go") second cleanup on Kai, `tv-tools/cleanup-tcl-kai-2.txt`: Google TV shop (`com.google.android.videos`),
+TCL account, TCL phone-to-TV sharing, TCL analytics, partner-app auto-installer – all `disabled-user`, undo recorded (the Mac's
+first `backup` of Kai, 30 Nov 17:58). Kept: menu apps, TCL miracast, screensaver (dreamx – its smart-home panel goes with it),
+`com.tcl.tv.tclhome_passive` (TCL Home handling – not risked). Memory right after: ~430 MB available (gain shows after a restart).
 
 **Ways forward, none chosen:**
 1. *Helper stops listening to the remote on TCL* – watch for the TV's own home screen appearing and jump back to Round2
