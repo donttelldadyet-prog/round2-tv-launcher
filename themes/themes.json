@@ -523,6 +523,15 @@
         "text": "This session has come to an end. We hope you had a great time! Please gather your things, so we can get the room ready for the next guests. See you again soon!",
         "from": "The Round2 team",
         "ack": true
+      },
+      {
+        "id": "tmx495c1c",
+        "name": "Volume",
+        "kind": "volume",
+        "text": "Hi there! A friendly reminder to keep the volume cosy, so every guest can enjoy their session. Thank you, and have fun!",
+        "from": "The Round2 team",
+        "ack": true,
+        "title": "A quick volume check"
       }
     ]
   }
