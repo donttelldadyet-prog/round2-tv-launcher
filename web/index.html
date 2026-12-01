@@ -676,7 +676,7 @@ window.R2_TV = {
       out.push({ name: 'TV Settings', settings: true, mono: '⚙' });
       return out;
     }
-    return { call: call, launch: launch, start: start, pick: pick, has: has, inputs: inputs, apps: apps, adFreeYT: function () { return adFreeYT; } };
+    return { call: call, launch: launch, start: start, pick: pick, has: has, inputs: inputs, apps: apps, adFreeYT: function () { return adFreeYT; }, setAdFreeYT: function () { adFreeYT = true; } };
   }());
 
   /* ---- Rooted LG TVs (Homebrew Channel): a small helper opens Round2 Home when the TV is switched on
@@ -3297,7 +3297,15 @@ window.R2_TV = {
   /* LG: find out which apps and HDMI ports this TV has, then show only those */
   if (Device.kind() === 'webos') WebOS.start(function () {
     if (mode === 'menu') { var keep = sel; buildItems(); sel = Math.min(keep, items.length - 1); renderMenu(); }
-    LGRoot.check(function () { if (mode === 'menu') { var k2 = sel; buildItems(); sel = Math.min(k2, items.length - 1); renderMenu(); } });   /* rooted: helper set up and running; AirPlay item */
+    LGRoot.check(function () {
+      if (mode === 'menu') { var k2 = sel; buildItems(); sel = Math.min(k2, items.length - 1); renderMenu(); }
+      /* Bella (1 Dec 2026): LG's own YouTube with our ad-free engine inside (bella-yt-kit) keeps LG's name, so the title test above
+         can't see it – the kit leaves round2-adfree.txt + its engine in YouTube's writable layer. Any LG with the kit shows NO ADS. */
+      if (LGRoot.state.ok && !WebOS.adFreeYT()) LGRoot.exec('A=/media/cryptofs/apps/usr/palm/applications/youtube.leanback.v4; [ -f $A/round2-adfree.txt ] && [ -f $A/content/app/cobalt/lib/libcobalt.so ] && echo R2ADFREE', function (out) {
+        if (!/R2ADFREE/.test(String(out || ''))) return;
+        WebOS.setAdFreeYT(); if (mode === 'menu') { var k3 = sel; buildItems(); sel = Math.min(k3, items.length - 1); renderMenu(); }
+      });
+    });   /* rooted: helper set up and running; AirPlay item */
   });
 }());
 </script>
