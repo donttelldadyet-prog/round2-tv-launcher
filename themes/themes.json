@@ -513,6 +513,9 @@
       },
       "wrapup": {
         "text": "Your session will be ending in approximately 10 minutes. Please take this time to wrap up and gather your belongings.\n\nThank you for spending your time with us. We hope you had a wonderful experience! ✨"
+      },
+      "volume": {
+        "text": "Hi there! A friendly reminder to keep the volume cosy, so every guest can enjoy their session. Thank you!"
       }
     },
     "saved": [
