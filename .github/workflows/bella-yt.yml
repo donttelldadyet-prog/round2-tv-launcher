@@ -1,0 +1,55 @@
+# Bella ad-free YouTube – private test (owner 1 Dec 2026: "lets get no ads on bella tv").
+# Builds ONLY Google's open-source Cobalt 23.lts.6 Evergreen core (arm-softfp, Starboard API 12 = Bella's LG loader)
+# with RF1705's ad-block web app built in, using RF1705's own recipe at v1.2.5. Nothing from LG's app is used here.
+# The LG helper later lays this core over LG's libcobalt.so on Bella (bind mount); LG's loader + certificate stay untouched.
+name: Bella YouTube engine (test)
+on:
+  push:
+    branches: [bella-yt]
+    paths: ['.github/workflows/bella-yt.yml']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      RF_REF: v1.2.5
+      BUILD: 23.lts.6-12
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift || true
+          docker system prune -af || true
+          df -h /
+      - name: docker-compose (v1 name used by the recipe)
+        run: |
+          command -v docker-compose || { printf '#!/bin/sh\nexec docker compose "$@"\n' | sudo tee /usr/local/bin/docker-compose >/dev/null; sudo chmod +x /usr/local/bin/docker-compose; }
+          docker-compose version
+      - name: RF1705 recipe
+        run: |
+          git clone --depth 1 --branch "$RF_REF" https://github.com/RF1705/youtube-webos-cobalt-adfree rf
+          git -C rf log -1 --format='%H %ad %s'
+      - name: Build the core (hours)
+        run: |
+          cd rf
+          # same base-image fix RF1705's own CI uses (Google's registry image → public Debian 10)
+          make -n "cobalt-bin/$BUILD/libcobalt.so" >/dev/null
+          mkdir -p workdir
+          V=${BUILD%%-*}
+          [ -d workdir/cobalt-$V/.git ] || git clone --depth 1 --branch "$V" https://github.com/youtube/cobalt.git "workdir/cobalt-$V"
+          sed -i 's#FROM ${BASE_OS:-gcr.io/cloud-marketplace-containers/google/debian10}:${BASE_OS_TAG:-latest}#FROM ${BASE_OS:-debian}:${BASE_OS_TAG:-10-slim}#' "workdir/cobalt-$V/docker/linux/base/Dockerfile" || true
+          make "cobalt-bin/$BUILD/libcobalt.so" BUILD_COBALT_TYPE=gold 2>&1 | tail -n 300
+          test -f "cobalt-bin/$BUILD/libcobalt.so"
+      - name: Check it fits Bella (softfp, sb_api_version 12)
+        run: |
+          cd rf/cobalt-bin/$BUILD
+          S=$(strings -n 20 libcobalt.so | grep -m1 sb_api_version); echo "$S"
+          echo "$S" | grep -q '"sb_api_version":12' && echo "$S" | grep -q '"floating_point_abi":"softfp"'
+          ls -la . content | head -40; find content -path '*adblock*' | head
+          sha256sum libcobalt.so | tee SHA256.txt
+          tar -C .. -czf /tmp/bella-core.tgz "$BUILD"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bella-core-23.lts.6-12
+          path: /tmp/bella-core.tgz
+          retention-days: 30
