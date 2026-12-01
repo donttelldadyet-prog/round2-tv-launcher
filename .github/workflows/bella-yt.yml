@@ -37,6 +37,8 @@ jobs:
           mkdir -p workdir
           V=${BUILD%%-*}
           [ -d workdir/cobalt-$V/.git ] || git clone --depth 1 --branch "$V" https://github.com/youtube/cobalt.git "workdir/cobalt-$V"
+          # RF1705's Cobalt patch first (it also edits the Docker files), then the Docker fixes
+          ( cd "workdir/cobalt-$V" && [ -f .patched ] || { git apply --recount "$GITHUB_WORKSPACE/rf/cobalt-patches/cobalt-$V.patch" && touch .patched; } )
           sed -i 's#FROM ${BASE_OS:-gcr.io/cloud-marketplace-containers/google/debian10}:${BASE_OS_TAG:-latest}#FROM ${BASE_OS:-debian}:${BASE_OS_TAG:-10-slim}#' "workdir/cobalt-$V/docker/linux/base/Dockerfile" || true
           # build Google's images in order first (compose v2 otherwise tries to pull cobalt-base from Docker Hub) – as RF1705's CI does
           ( cd "workdir/cobalt-$V" && perl -0pi -e 's/^(\s*)<<: \*common-definitions\n\1<<: \*build-volumes/$1<<: [*common-definitions, *build-volumes]/mg' docker-compose.yml \
