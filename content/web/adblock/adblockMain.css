@@ -1,0 +1,375 @@
+/* Global */
+.ytaf-ui-container {
+  position: fixed;
+  top: 8vh;
+  left: 6vw;
+  width: 44vw;
+  max-width: 780px;
+  max-height: 78vh;
+  box-sizing: border-box;
+  background:
+    linear-gradient(145deg, rgba(27, 31, 36, 0.96), rgba(8, 10, 13, 0.94)),
+    rgba(8, 10, 12, 0.92);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  box-shadow:
+    0 28px 74px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  padding: 18px 20px 16px;
+  font-size: 0.9rem;
+  z-index: 10000;
+  display: none;
+  overflow: auto;
+  animation: ytaf-menu-in 0.18s ease-out;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.ytaf-ui-container :focus {
+  outline: 0;
+}
+
+.ytaf-ui-container div.center {
+  position: relative;
+  z-index: 2;
+  text-align: left;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  background: #05080c;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 0 #05080c;
+}
+
+.ytaf-ui-container div.small {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.62rem;
+  margin-top: 8px;
+}
+
+.ytaf-ui-container div.center h1 {
+  margin: 0;
+  text-align: left;
+  font-size: 1.04rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.ytaf-ui-container div.blockquote {
+  margin: 8px 0 0;
+  padding: 8px 0 0 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  border-left: 2px solid rgba(68, 204, 102, 0.58);
+}
+
+@keyframes ytaf-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Notification */
+
+.ytaf-notification-container {
+  position: fixed;
+  right: 34px;
+  bottom: 34px;
+  font-size: 0.82rem;
+  z-index: 12000;
+  text-align: right;
+}
+
+.ytaf-notification-container .message {
+  background: rgba(10, 12, 14, 0.82);
+  color: white;
+  padding: 9px 13px;
+  margin: 5px 0;
+  transition: opacity 0.24s ease-in-out, transform 0.24s ease-in-out;
+  opacity: 1;
+  line-height: 1.15;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-left: 3px solid rgba(255, 226, 69, 0.92);
+  border-radius: 7px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
+  display: inline-block;
+  max-width: 38vw;
+}
+
+.ytaf-notification-container .message-green {
+  border-left-color: rgba(58, 230, 118, 0.96);
+}
+
+.ytaf-notification-container .message-yellow {
+  border-left-color: rgba(255, 226, 69, 0.92);
+}
+
+.ytaf-notification-container .message-hidden {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+/* Checkbox */
+.toggler-wrapper {
+  cursor: pointer;
+  margin: 3px 0;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 34px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.035);
+  transition: background-color 160ms ease, border-color 160ms ease,
+    box-shadow 160ms ease, transform 160ms ease;
+}
+
+.toggler-wrapper div[type='checkbox'] {
+  display: block;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 22px;
+  position: relative;
+}
+
+.toggler-wrapper input[type='checkbox'] {
+  /* display: inline-block; */
+  display: none;
+  width: 2rem;
+  height: 1.5rem;
+}
+
+/*
+.toggler-wrapper div.checkbox.checked+.toggler-slider {
+  background-color: #44cc66;
+}
+*/
+
+.toggler-wrapper .toggler-slider {
+  background-color: rgba(255, 255, 255, 0.22);
+  position: absolute;
+  border-radius: 100px;
+  width: 100%;
+  height: 100%;
+  -webkit-transition: all 300ms ease;
+  transition: all 300ms ease;
+
+  display: inline-block;
+  width: 40px;
+  height: 22px;
+  left: 1px;
+  top: 0;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    inset 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+
+.toggler-wrapper.ytaf-focused {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(68, 204, 102, 0.82);
+  box-shadow: 0 0 0 2px rgba(68, 204, 102, 0.2);
+  transform: translateX(2px);
+}
+
+.toggler-wrapper [type='checkbox']:focus .toggler-slider {
+  outline: 0;
+}
+
+.toggler-wrapper [type='checkbox'][checked='checked'] .toggler-slider {
+  background: linear-gradient(180deg, #5dea82, #2bbd52);
+  box-shadow:
+    0 0 16px rgba(68, 204, 102, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+/* .ytaf-ui-container .toggler-slider:focus {
+  background-color: #5000a0;
+}
+
+.toggler-wrapper [type="checkbox"][checked="checked"]+.toggler-slider:focus {
+  background-color: #5000a0;
+} */
+
+.toggler-wrapper .toggler-knob {
+  position: absolute;
+  -webkit-transition: all 300ms ease;
+  transition: all 300ms ease;
+}
+
+.toggler-wrapper
+  [type='checkbox'][checked='checked']
+  .toggler-slider
+  .toggler-knob {
+  left: 20px;
+}
+
+/*
+.toggler-wrapper div.checkbox.checked+.toggler-slider .toggler-knob {
+  left: 23px;
+}
+*/
+
+.toggler-wrapper .toggler-knob {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  left: 2px;
+  top: 2px;
+  background-color: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.36);
+}
+
+.toggler-wrapper .desc {
+  display: block;
+  padding-left: 0;
+  font-size: 0.88rem;
+  line-height: 1.22;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.toggler-wrapper.ytaf-sponsorblock-category .desc {
+  flex: 1 1 auto;
+}
+
+.toggler-wrapper .ytaf-category-swatch {
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+.choice-wrapper {
+  cursor: pointer;
+  margin: 3px 0;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.choice-wrapper.ytaf-focused {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(68, 204, 102, 0.82);
+  box-shadow: 0 0 0 2px rgba(68, 204, 102, 0.2);
+  transform: translateX(2px);
+}
+
+.choice-wrapper .desc {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.88rem;
+}
+
+.choice-wrapper .choice-value {
+  flex: 0 0 auto;
+  min-width: 120px;
+  padding: 5px 10px;
+  text-align: center;
+  color: #fff;
+  background: rgba(68, 204, 102, 0.22);
+  border: 1px solid rgba(68, 204, 102, 0.68);
+  border-radius: 5px;
+  font-size: 0.78rem;
+}
+
+html.ytaf-adblock-enabled ytlr-ad-slot-renderer,
+html.ytaf-adblock-enabled ytd-ad-slot-renderer,
+html.ytaf-adblock-enabled .ytlr-ad-slot-renderer,
+html.ytaf-adblock-enabled .ytd-ad-slot-renderer,
+html.ytaf-adblock-enabled [class*='ad-slot-renderer'],
+html.ytaf-adblock-enabled ytlr-tv-masthead-renderer,
+html.ytaf-adblock-enabled ytd-masthead-ad-v3-renderer {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+html.ytaf-adblock-enabled .ytaf-hidden-ad-tile {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/*
+ * Newer engines can remove the surrounding feed tile as well. Older Cobalt
+ * versions ignore this rule but still use the direct renderer selectors above.
+ */
+html.ytaf-adblock-enabled ytlr-rich-item-renderer:has(ytlr-ad-slot-renderer),
+html.ytaf-adblock-enabled ytd-rich-item-renderer:has(ytd-ad-slot-renderer) {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Return YouTube Dislike button states
+   Initial state: no class yet, native text hidden until the API result is known.
+*/
+.ytaf-ryd-active [idomkey="dislike-button"] yt-formatted-string {
+    visibility: hidden !important;
+}
+
+/* API loaded but no count: show YouTube's native label again. */
+.ytaf-ryd-active [idomkey="dislike-button"].ytaf-ryd-show-native yt-formatted-string {
+    visibility: visible !important;
+}
+
+/* Count available: collapse native label text and show the injected count span. */
+.ytaf-ryd-active [idomkey="dislike-button"].ytaf-ryd-show-count yt-formatted-string {
+    visibility: visible !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+    white-space: nowrap !important;
+}
+
+.ytaf-ryd-active [idomkey="dislike-button"].ytaf-ryd-show-count yt-formatted-string>.ytaf-ryd-count-span {
+    visibility: visible !important;
+    font-size: 24px !important;
+    line-height: 28px !important;
+    white-space: nowrap !important;
+    pointer-events: none !important;
+}
+
+/* Dislike factoid in the opened video description. */
+.ytaf-ryd-active ytLr-structured-description-content-renderer .ytLrVideoDescriptionHeaderRendererFactoidContainer.ytaf-ryd-ready,
+.ytaf-ryd-active ytLr-structured-description-content-renderer .rznqCe.ytaf-ryd-ready,
+.ytaf-ryd-active ytlr-structured-description-content-renderer .ytLrVideoDescriptionHeaderRendererFactoidContainer.ytaf-ryd-ready,
+.ytaf-ryd-active ytlr-structured-description-content-renderer .rznqCe.ytaf-ryd-ready,
+.ytaf-ryd-active ytlr-video-description-header-renderer .rznqCe.ytaf-ryd-ready {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 1rem !important;
+    height: auto !important;
+    overflow: visible !important;
+}
+
+.ytaf-ryd-active #ytaf-ryd-description-dislikes {
+    flex: 0 0 auto !important;
+}
+
+.ytaf-ryd-active ytlr-video-description-header-renderer .rznqCe.ytaf-ryd-ready .nOJlw {
+    width: 4.833333rem !important;
+    min-width: 4.833333rem !important;
+    max-width: 4.833333rem !important;
+}
+body.ytaf-bypassing-login .WEB_PAGE_TYPE_ACCOUNT_SELECTOR,
+body.ytaf-bypassing-login ytlr-account-selector,
+body.ytaf-bypassing-login .ytlr-account-selector,
+body.ytaf-bypassing-login [class*='account-selector'] {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  display: none !important;
+}
+
