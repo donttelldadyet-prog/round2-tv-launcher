@@ -69,13 +69,13 @@ export const updateState = (ev, s) => {
   if (ev.type === 'ERR') return { ...s, err: ev.e };
   if (ev.type === 'TICK') return { ...s, tick: s.tick + 1 };
   if (ev.type === 'PLACE') return ev.done ? keep({ ...s, pos: ev.pos || s.pos, scale: ev.scale || s.scale }) : { ...s, pos: ev.pos || s.pos, scale: ev.scale || s.scale };
-  if (ev.type === 'RESET') return keep({ ...s, pos: null, scale: SCALE });
+  if (ev.type === 'RESET') return keep({ ...s, pos: null, scale: s.lay === 'column' ? Math.min(SCALE, 0.85) : SCALE });
   if (ev.type === 'MODE') return keep({ ...s, mode: { dark: 'light', light: 'auto', auto: 'dark' }[s.mode || MODE] || 'dark' });
   if (ev.type === 'PICK') return { ...s, pick: !s.pick };
   if (ev.type === 'STRIP') return keep({ ...s, strip: ev.list });
   /* board → column → row: each shape keeps its own place and size */
   if (ev.type === 'LAYOUT') { const from = s.lay || 'board', to = LAYS[(LAYS.indexOf(from) + 1) % LAYS.length], places = { ...(s.places || {}), [from]: { pos: s.pos, scale: s.scale } }, p = places[to] || {};
-    return keep({ ...s, lay: to, places, pos: p.pos || null, scale: p.scale || SCALE, open: '', pick: false }); }
+    return keep({ ...s, lay: to, places, pos: p.pos || null, scale: p.scale || (to === 'column' ? Math.min(SCALE, 0.85) : SCALE), open: '', pick: false }); }
   if (ev.type === 'OPEN') return { ...s, open: s.open === ev.r ? '' : ev.r, from: ev.from || null };
   return s;
 };
@@ -452,6 +452,10 @@ export const render = (s, d) => {
     {/* the resize mark: a thin corner like the logo's brackets – drag to resize, double-click to put the board back */}
     <div title="Drag to resize · double-click to put it back" onMouseDown={(e) => d && startDrag(e, s, d, 'size')} onDoubleClick={() => d && d({ type: 'RESET' })}
       style={{ position: 'absolute', right: 7, bottom: 7, width: 14, height: 14, borderRight: `1.5px solid ${K.line2}`, borderBottom: `1.5px solid ${K.line2}`, borderBottomRightRadius: 5, cursor: 'nwse-resize' }} />
+    {/* (1 Dec, owner: "the column view i cant see the bottom of the board to resize it it goes under the screen") – a second
+        resize mark at the top right, so a tall column can always be made smaller (drag left = smaller, right = bigger) */}
+    <div title="Drag left / right to resize · double-click to put it back" onMouseDown={(e) => d && startDrag(e, s, d, 'size')} onDoubleClick={() => d && d({ type: 'RESET' })}
+      style={{ position: 'absolute', right: 5, top: 5, width: 12, height: 12, borderRight: `1.5px solid ${K.line2}`, borderTop: `1.5px solid ${K.line2}`, borderTopRightRadius: 5, cursor: 'nesw-resize', zIndex: 2 }} />
   </div>;
   const logo = (h) => <img src={LOGO} style={{ height: h, display: 'block', filter: K.logo }} />;
   if (!j) return wrap(<div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>{logo(22)}<span style={{ color: K.sub }}>{s.err || 'Loading the board…'}</span></div>);
