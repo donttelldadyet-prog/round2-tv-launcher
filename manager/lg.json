@@ -8,15 +8,15 @@
       "manifest": {
         "id": "sg.round2.tvhome",
         "title": "Round2 Home",
-        "version": "1.0.290",
+        "version": "1.0.291",
         "type": "web",
         "appDescription": "The Round2 room menu: inputs, streaming apps and event backgrounds, driven by the remote.",
         "iconUri": "https://donttelldadyet-prog.github.io/round2-tv-launcher/tv-icon-192.png",
         "sourceUrl": "https://github.com/donttelldadyet-prog/round2-tv-launcher",
         "rootRequired": false,
-        "ipkUrl": "https://github.com/donttelldadyet-prog/round2-tv-launcher/releases/download/v1.0.290/round2-home.ipk",
+        "ipkUrl": "https://github.com/donttelldadyet-prog/round2-tv-launcher/releases/download/v1.0.291/round2-home.ipk",
         "ipkHash": {
-          "sha256": "c095b0e3ffc9ce8a52fd85231681f14e9d7d0bbaf136e3033d1353656218b989"
+          "sha256": "a7b2f1b62ea7eaff4ee64fed3dabd67d6ff7bfd08f1d57f725b0ecfa63282845"
         }
       }
     },
@@ -128,15 +128,15 @@
       "manifest": {
         "id": "sg.round2.alerts",
         "title": "Round2 Alerts",
-        "version": "1.0.290",
+        "version": "1.0.291",
         "type": "web",
         "appDescription": "Food alerts and messages as the Round2 card over Netflix, YouTube and HDMI (instead of LG's pop-ups). Needs Round2 Home.",
         "iconUri": "https://donttelldadyet-prog.github.io/round2-tv-launcher/tv-icon-192.png",
         "sourceUrl": "https://github.com/donttelldadyet-prog/round2-tv-launcher/tree/main/webos/alerts",
         "rootRequired": true,
-        "ipkUrl": "https://github.com/donttelldadyet-prog/round2-tv-launcher/releases/download/v1.0.290/sg.round2.alerts.ipk",
+        "ipkUrl": "https://github.com/donttelldadyet-prog/round2-tv-launcher/releases/download/v1.0.291/sg.round2.alerts.ipk",
         "ipkHash": {
-          "sha256": "9f8cce6fdc8df384f04eaada45e3023b8ac88be90ab82e331247d308565beb08"
+          "sha256": "23addd7ca628768d136f68f76de518e43522900eca7cf7487e1d7274dcfe3f34"
         }
       }
     }
