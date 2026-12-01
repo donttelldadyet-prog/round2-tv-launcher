@@ -2001,10 +2001,20 @@ window.R2_TV = {
     openSettings(setSel);
   }
   function lockedBg() { return !STAFF.guestBackground && !isStaff(); }
+  /* LG (1 Dec 2026, owner: Bella's older LG menus don't show the TV's address): the rooted helper reads it; kept for About this TV */
+  function lgIp(cb) {
+    if (!LGRoot.state.ok || lgIp.busy) { if (cb) cb(); return; }
+    lgIp.busy = true;
+    try {
+      LGRoot.exec("(ip -4 addr 2>/dev/null || ifconfig 2>/dev/null) | sed -n 's/.*inet \\(addr:\\)\\{0,1\\}\\([0-9.]*\\).*/\\2/p' | grep -v '^127\\.' | head -n 1", function (out) {
+        lgIp.busy = false; var m = /(\d+\.\d+\.\d+\.\d+)/.exec(String(out || '')); if (m) window.r2LgIp = m[1]; if (cb) cb();
+      });
+    } catch (e) { lgIp.busy = false; if (cb) cb(); }
+  }
   function tvInfo() {
     var ip = '', v = '';
     try { ip = window.R2Android && window.R2Android.ip ? window.R2Android.ip() : ''; v = window.R2Android && window.R2Android.version ? window.R2Android.version() : ''; } catch (e) {}
-    if (Device.kind() === 'webos') return 'LG \u00B7 V' + (window.R2_VERSION || '?') + ' \u00B7 ' + (LGRoot.state.ok ? 'ROOTED' : 'DEV MODE');
+    if (Device.kind() === 'webos') { lgIp(); return (window.r2LgIp ? 'IP ' + window.r2LgIp + ' \u00B7 ' : '') + 'LG \u00B7 V' + (window.R2_VERSION || '?') + ' \u00B7 ' + (LGRoot.state.ok ? 'ROOTED' : 'DEV MODE'); }
     return (ip ? 'IP ' + ip : 'NO NETWORK') + (v ? ' \u00B7 V' + v : '');
   }
   /* rows that need the staff PIN first */
@@ -2202,6 +2212,8 @@ window.R2_TV = {
       Sfx.play('ok');
       var ar = window.R2Android.androidHome();
       if (ar !== 'ok') toast(ar, 5000);
+    } else if (k === 'ok' && act === 'about' && Device.kind() === 'webos' && LGRoot.state.ok && !window.r2LgIp) {
+      lgIp(function () { toast(room.name + ' \u00B7 ' + tvInfo() + (window.r2FrontLog ? '\nLast apps: ' + window.r2FrontLog.join(' \u203A ') : ''), 9000); });
     } else if (k === 'ok' && act === 'about') {
       toast(room.name + ' \u00B7 ' + tvInfo() + (window.r2FrontLog ? '\nLast apps: ' + window.r2FrontLog.join(' \u203A ') : (Device.kind() === 'webos' ? '\nLast apps: none seen (app watch not allowed?)' : '')), 9000);
     } else if (k === 'left' || k === 'right') {

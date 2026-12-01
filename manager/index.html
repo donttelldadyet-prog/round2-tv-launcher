@@ -2222,7 +2222,7 @@ body.r2on dialog::backdrop { background: color-mix(in srgb, #000 58%, transparen
           var gx = (h.exits || []).filter(function (e) { return e.p === 'guard' && R2Day.now() - e.t < 86400e3; })[0];
           var gl = gx ? '<div title="' + esc(nice2(gx.t) + ' · ' + gx.why + (gx.d ? ' · ' + gx.d : '')) + '">' + ln('', 'Home helper stopped ' + esc(ago2(gx.t)) + ' ago', 'w') + '</div>' : '';   /* the exact time + Android's reason on hover (shorter on phones, 26 Nov) */   /* exact time + Android's own description (7 Nov) */
           /* its address on the shop network (TV app 1.0.286+), for the PC toolkit – "connect kai" finds it by itself (15 Nov) */
-          var il = h.ip && h.tv === 'android' ? ln('', 'ADB ' + esc(h.ip) + ':5555', 'adb') : '';
+          var il = h.ip && h.tv === 'android' ? ln('', 'ADB ' + esc(h.ip) + ':5555', 'adb') : h.ip && h.tv === 'lg' ? ln('', 'IP ' + esc(h.ip), 'adb') : '';   /* LG: 1.0.291+ (1 Dec) */
           return t('ok', 'ok', 'Online', (fn ? ln('tv', esc(fn) + (h.frontAt > 0 && h.frontAt <= R2Day.now() + 60000 ? ' · ' + ago2(h.frontAt) : ''), 'on') : '') + gl + il);
         }).join('') + '</div><p class="hint" style="margin-top:8px">Checked ' + esc(new Intl.DateTimeFormat('en-SG', { timeZone: 'Asia/Singapore', hour: 'numeric', minute: '2-digit', second: '2-digit' }).format(new Date()).toLowerCase()) + '</p>';
       });

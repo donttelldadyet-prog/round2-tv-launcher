@@ -369,8 +369,10 @@ heartbeat() {
   # what's on screen (owner, 2 Nov): the app or input in front and since when – the control centre names it (HDMI 1 = PS4…)
   fr=$(tr -cd 'A-Za-z0-9._-' < "$CFG/front" 2>/dev/null); fa=$(date -r "$CFG/front" +%s 2>/dev/null || echo 0)
   pw=$(tr -cd 'A-Za-z ' < "$CFG/power" 2>/dev/null)   # Active = screen on; Active Standby / Suspend = asleep (Quick Start+)
+  # its address on the shop network (owner, 1 Dec: older LG menus don't show it) – the control centre's TVs page shows it
+  ip=$( (ip -4 addr 2>/dev/null || ifconfig 2>/dev/null) | sed -n 's/.*inet \(addr:\)\{0,1\}\([0-9.]*\).*/\2/p' | grep -v '^127\.' | head -n 1 | tr -cd '0-9.')
   curl -s -m 15 $K -X PUT -H 'Content-Type: application/json' \
-    -d "{\"t\":{\".sv\":\"timestamp\"},\"tv\":\"lg\",\"v\":\"$v\",\"failsafe\":$fs,\"ru\":$( [ -f "$CFG/remote.off" ] && echo false || echo true ),\"front\":\"$fr\",\"pw\":\"$pw\",\"frontAt\":$(( fa + $(cat "$CFG/clock.off" 2>/dev/null || echo 0) ))000}" "$FB/r2/$2/$1/helper.json" >/dev/null 2>&1
+    -d "{\"t\":{\".sv\":\"timestamp\"},\"tv\":\"lg\",\"v\":\"$v\",\"failsafe\":$fs,\"ru\":$( [ -f "$CFG/remote.off" ] && echo false || echo true ),\"front\":\"$fr\",\"pw\":\"$pw\",\"ip\":\"$ip\",\"frontAt\":$(( fa + $(cat "$CFG/clock.off" 2>/dev/null || echo 0) ))000}" "$FB/r2/$2/$1/helper.json" >/dev/null 2>&1
 }
 # Homebrew Channel's failsafe mode (after a crash or power cut while the TV was starting): it skips every start-up
 # add-on, ours included, so the TV comes on as a plain LG (Bella, 1 Nov). When Round2 Home opens and starts us, clear it
