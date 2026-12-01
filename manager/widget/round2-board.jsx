@@ -19,10 +19,15 @@ const TOP = 46;               // points from the top (the MacBook's menu bar + n
 const EDGE = 24;              // points from the side
 const SCALE = 1;              // 1 = made for the 16" MacBook Pro's default size (1728 × 1117); 0.85 smaller, 1.15 bigger
 const NAMES = true;           // false = hide guest names
-// The strip under the rooms – up to 5, in this order (or tap "Choose" on the board): next · today · tomorrow · health ·
+// The strip under the rooms – none to 5, in this order (or tap "Choose" on the board; untick them all to keep the board small): next · today · tomorrow · health ·
 // free (rooms free now, for walk-ins) · msgs (all TV messages) · screens (TVs & PS4s) · turn (turnovers) · night (the night)
 const STRIP = ['next', 'today', 'tomorrow', 'health'];
 const MODE = 'auto';          // starting look: 'dark', 'light' or 'auto' (follows the Mac) – or tap the ◐ switch on the board
+// Shape (1 Dec, owner: "making the rectangle fit in a single file row vertically or horizontally … at the side or top of my
+// desktop"): 'board' (3 × 2 rooms), 'column' (one room under the other – for the side of the screen) or 'row' (all rooms side
+// by side – for the top). Or tap the shape switch next to ◐ on the board. Each shape remembers its own place and size.
+const LAYOUT = 'board';
+const WIDTH = { board: 1100, column: 340, row: 1620 };   // points wide at size 1 (the 16" MacBook Pro screen is 1728 × 1117)
 
 const KEY = '__KEY__', API = '__URL__';
 const FONTS = 'https://staff.round2.sg/widget/fonts/';
@@ -52,8 +57,13 @@ export const command = async (dispatch) => {
 /* where the board sits and how big – remembered on this Mac (Übersicht keeps the browser storage) */
 const SAVE = 'round2-board-place';
 const saved = (() => { try { return JSON.parse(localStorage.getItem(SAVE) || '{}') || {}; } catch (e) { return {}; } })();
-const keep = (s) => { try { localStorage.setItem(SAVE, JSON.stringify({ pos: s.pos, scale: s.scale, strip: s.strip, mode: s.mode })); } catch (e) {} return s; };
-export const initialState = { j: null, off: 0, err: '', at: 0, tick: 0, pos: saved.pos || null, scale: saved.scale || SCALE, open: '', strip: Array.isArray(saved.strip) && saved.strip.length ? saved.strip : STRIP, pick: false, mode: ['dark', 'light', 'auto'].includes(saved.mode) ? saved.mode : MODE };
+const LAYS = ['board', 'column', 'row'];
+const keep = (s) => { try { localStorage.setItem(SAVE, JSON.stringify({ pos: s.pos, scale: s.scale, strip: s.strip, mode: s.mode, lay: s.lay, places: s.places })); } catch (e) {} return s; };
+const lay0 = LAYS.includes(saved.lay) ? saved.lay : LAYS.includes(LAYOUT) ? LAYOUT : 'board';
+/* the strip may be empty (1 Dec, owner: "be able to untick everything to be minimised") – only a list that was never saved
+   falls back to STRIP */
+export const initialState = { j: null, off: 0, err: '', at: 0, tick: 0, pos: saved.pos || null, scale: saved.scale || SCALE, open: '', strip: Array.isArray(saved.strip) ? saved.strip : STRIP, pick: false, mode: ['dark', 'light', 'auto'].includes(saved.mode) ? saved.mode : MODE,
+  lay: lay0, places: saved.places && typeof saved.places === 'object' ? saved.places : {} };
 export const updateState = (ev, s) => {
   if (ev.type === 'DATA') return { ...s, j: ev.j, off: ev.off, err: '', at: Date.now() };
   if (ev.type === 'ERR') return { ...s, err: ev.e };
@@ -62,7 +72,10 @@ export const updateState = (ev, s) => {
   if (ev.type === 'RESET') return keep({ ...s, pos: null, scale: SCALE });
   if (ev.type === 'MODE') return keep({ ...s, mode: { dark: 'light', light: 'auto', auto: 'dark' }[s.mode || MODE] || 'dark' });
   if (ev.type === 'PICK') return { ...s, pick: !s.pick };
-  if (ev.type === 'STRIP') return keep({ ...s, strip: ev.list.length ? ev.list : STRIP });
+  if (ev.type === 'STRIP') return keep({ ...s, strip: ev.list });
+  /* board → column → row: each shape keeps its own place and size */
+  if (ev.type === 'LAYOUT') { const from = s.lay || 'board', to = LAYS[(LAYS.indexOf(from) + 1) % LAYS.length], places = { ...(s.places || {}), [from]: { pos: s.pos, scale: s.scale } }, p = places[to] || {};
+    return keep({ ...s, lay: to, places, pos: p.pos || null, scale: p.scale || SCALE, open: '', pick: false }); }
   if (ev.type === 'OPEN') return { ...s, open: s.open === ev.r ? '' : ev.r, from: ev.from || null };
   return s;
 };
@@ -84,6 +97,8 @@ const themeOf = (L) => L ? { bg: '#fafafa', fg: '#0a0a0a', sub: 'rgba(10,10,10,.
   room: (r) => ({ Atlas: '#7d7a8c', Scarlett: '#c79a00' })[r] || RC[r] }
   : { bg: '#050505', fg: '#f5f5f5', sub: 'rgba(245,245,245,.5)', line: 'rgba(245,245,245,.14)', line2: 'rgba(245,245,245,.3)', ok: '#4DB848', warn: '#ff9f43', acc: '#F2C21B', bad: '#ff4d5e', logo: 'none', room: (r) => RC[r] };
 let K = themeOf(false);
+let LAY = 'board';   /* the board's shape this render: 'board' | 'column' | 'row' */
+const narrow = () => LAY !== 'board';
 
 const Pix = ({ name, color, size = 14 }) => {
   const P = PIX[name]; if (!P) return null;
@@ -130,7 +145,9 @@ const startDrag = (e, s, d, mode) => {
 };
 let escD = null;
 if (typeof window !== 'undefined' && !window.__r2esc) { window.__r2esc = 1; window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && escD) escD({ type: 'OPEN', r: '' }); }); }
-const Col = ({ title, first, children }) => <div style={{ display: 'grid', gap: 9, alignContent: 'start', minWidth: 0, padding: first ? '0 20px 0 4px' : '0 20px', borderLeft: first ? 'none' : `1px solid ${K.line}` }}><Kick>{title}</Kick>{children}</div>;
+const Col = ({ title, first, children }) => LAY === 'column'
+  ? <div style={{ display: 'grid', gap: 9, alignContent: 'start', minWidth: 0, padding: first ? '0 4px 14px' : '14px 4px', borderTop: first ? 'none' : `1px solid ${K.line}` }}><Kick>{title}</Kick>{children}</div>
+  : <div style={{ display: 'grid', gap: 9, alignContent: 'start', minWidth: 0, padding: first ? '0 20px 0 4px' : '0 20px', borderLeft: first ? 'none' : `1px solid ${K.line}` }}><Kick>{title}</Kick>{children}</div>;
 const Group = ({ title, children }) => <Card style={{ padding: '14px 16px 15px', display: 'grid', gap: 10 }}><Kick>{title}</Kick>{children}</Card>;
 
 /* TV messages: automatic (10-min warning, That's a wrap) vs scheduled; dot: grey coming · orange on the TV waiting for OK ·
@@ -174,10 +191,10 @@ const Room = ({ r, s, d }) => {
   const ps = r.ps4 && r.ps4.on ? r.ps4.g || 'PS4 menu' : '';
   const A = (r.msgs || []).filter(isAuto), S = (r.msgs || []).filter((m) => !isAuto(m));
   /* right-hand side: the ring (session used / cleaning / time to the next guest) and, under it, who's after this guest */
-  const big = (t) => <span style={{ fontWeight: 300, fontSize: 19, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{t}</span>;
+  const big = (t) => <span style={{ fontWeight: 300, fontSize: LAY === 'column' ? 12.5 : narrow() ? 14.5 : 19, lineHeight: 1.05, fontVariantNumeric: 'tabular-nums' }}>{t}</span>;
   /* (25 Nov, owner: "the circles … dont have uniform design") – the ring has ONE meaning: it only appears while guests are in,
      fills as their booking is used, and says how long they booked. Every other countdown is the big number on the left. */
-  const ring = inn && r.since ? <Ring p={(n - r.since) / (r.till - r.since)} col={col}>{big(hrs(r.till - r.since))}<Kick size={6}>booked</Kick></Ring> : null;
+  const ring = inn && r.since ? <Ring size={LAY === 'column' ? 58 : narrow() ? 76 : 92} p={(n - r.since) / (r.till - r.since)} col={col}>{big(hrs(r.till - r.since))}{LAY !== 'column' && <Kick size={6}>booked</Kick>}</Ring> : null;
   /* the big number on the left: always the time to this room's next change, with words saying what that change is */
   const cd = inn && r.till ? [r.till - n, 'left'] : r.st === 'clean' && r.till ? [r.till - n, 'cleaning left'] : r.st === 'next' && r.next > n && r.next - n < 3 * 3600e3 ? [r.next - n, 'till arrival'] : null;
   const then = (inn || r.st === 'clean') && r.next ? <div style={{ textAlign: 'right', display: 'grid', gap: 4, justifyItems: 'end' }}>
@@ -186,6 +203,33 @@ const Room = ({ r, s, d }) => {
       {NAMES && r.nn && <span style={{ color: K.sub, maxWidth: 110, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.nn}</span>}
       {r.gap != null && !tmr && <span style={{ fontSize: 11.5, color: r.gap < 30 ? K.warn : K.sub }}>{r.gap + ' min gap'}</span>}</div>
     : r.st === 'free' ? <div style={{ textAlign: 'right', color: K.sub, fontSize: 12 }}>{r.next ? 'next ' + clk(r.next) + (tmr ? ' tmr' : '') : 'nothing more tonight'}</div> : null;
+  const dbl = (e) => { if (!d) return; const t = e.currentTarget.getBoundingClientRect(), c = e.currentTarget.closest('[data-rooms]').getBoundingClientRect(), p = (v) => Math.max(0, Math.round(v * 1000) / 10) + '%';
+    d({ type: 'OPEN', r: r.r, from: [p((t.top - c.top) / c.height), p((c.right - t.right) / c.width), p((c.bottom - t.bottom) / c.height), p((t.left - c.left) / c.width)] }); };
+  const msgChips = (A.length > 0 || S.length > 0) && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: LAY === 'column' ? 0 : 12 }}>
+    {A.slice(0, 2).map((m) => <Chip key={m.at + m.k} sm c={mC(m, n)}>{(m.k === 'wrapup' ? '10m ' : 'Wrap ') + clkFull(m.at).replace(/[ap]m$/, '') + (m.ok ? ' ✓' : mState(m, n) === 'wait' ? ' …' : '')}</Chip>)}
+    {S.slice(0, 2).map((m) => <Chip key={m.at + m.ti} sm c={mState(m, n) === 'next' ? K.fg : mC(m, n)}>{clk(m.at) + ' ' + (m.ti || 'TV message').slice(0, 26) + (m.ok ? ' ✓' : '')}</Chip>)}
+  </div>;
+  /* (1 Dec) the column shape is for the side of the screen: each room is a short card – name and state on one line, the
+     countdown with the small ring (or who's next) beside it, then guest / TV in one line each */
+  if (LAY === 'column') return (
+    <Card tap color={col} lit={inn} title={'Double-click for ' + r.r + "'s details"} onDoubleClick={dbl} style={{ padding: '12px 14px 13px', display: 'grid', gap: 9 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}><Pix name={RICON[r.r]} color={col} size={13} />
+        <span style={{ fontFamily: 'PS2P', fontSize: 10, letterSpacing: '.12em', color: col }}>{r.r.toUpperCase()}</span><span style={{ flex: 1 }} />
+        <span style={{ minWidth: 0, display: 'inline-flex' }}>{inn ? <Chip sm c={col} strong fill={soon ? tint(0.16) : null}>{(soon ? 'Ending ' : 'Till ') + clk(r.till)}</Chip>
+          : r.st === 'clean' ? <Chip sm c={col}>{'Cleaning · ' + clk(r.till)}</Chip> : r.st === 'next' ? <Chip sm c={col} dim>{'Next ' + clk(r.next) + (tmr ? ' tmr' : '')}</Chip> : <Chip sm>Free</Chip>}</span></div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ flex: 1, minWidth: 0, display: 'grid', gap: 5 }}>
+          {cd && <div style={{ display: 'flex', alignItems: 'baseline', gap: 7 }}><Dur ms={cd[0]} size={26} color={soon ? col : inn ? K.fg : K.sub} /><Kick>{cd[1]}</Kick></div>}
+          {NAMES && who && <Line icon="user" bold>{who + (inn && r.x ? ' · extended' : '')}</Line>}
+          {(tv && (inn || (r.tv && !r.tv.off && !r.tv.quiet)) || ps) && <Line icon="tv" color={tvBad ? K.warn : undefined}>{[tv && (inn || (r.tv && !r.tv.off && !r.tv.quiet)) ? tv : '', ps].filter(Boolean).join(' · ')}</Line>}
+          {!inn && r.st !== 'clean' && r.st !== 'next' && <span style={{ color: K.sub, fontSize: 12 }}>{r.next ? 'next ' + clk(r.next) + (tmr ? ' tmr' : '') : 'nothing more tonight'}</span>}
+        </div>
+        {ring || ((inn || r.st === 'clean') && r.next ? <div style={{ textAlign: 'right', display: 'grid', gap: 3, justifyItems: 'end', fontSize: 12 }}>
+          <Kick size={6}>then</Kick><span style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{clk(r.next) + (tmr ? ' tmr' : '')}</span>
+          {r.gap != null && !tmr && <span style={{ fontSize: 11, color: r.gap < 30 ? K.warn : K.sub }}>{r.gap + ' min gap'}</span>}</div> : null)}
+      </div>
+      {msgChips}
+    </Card>);
   return (
     <Card tap color={col} lit={inn} title={'Double-click for ' + r.r + "'s details"} onDoubleClick={(e) => { if (!d) return; const t = e.currentTarget.getBoundingClientRect(), c = e.currentTarget.closest('[data-rooms]').getBoundingClientRect(), p = (v) => Math.max(0, Math.round(v * 1000) / 10) + '%';
       d({ type: 'OPEN', r: r.r, from: [p((t.top - c.top) / c.height), p((c.right - t.right) / c.width), p((c.bottom - t.bottom) / c.height), p((t.left - c.left) / c.width)] }); }} style={{ display: 'flex', flexDirection: 'column' }}>
@@ -195,7 +239,7 @@ const Room = ({ r, s, d }) => {
         <div style={{ flex: 1, minWidth: 0 }}>
           {chip}
           {cd && <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 10 }}>
-            <Dur ms={cd[0]} color={soon ? col : inn ? K.fg : K.sub} />
+            <Dur ms={cd[0]} size={narrow() ? 30 : 36} color={soon ? col : inn ? K.fg : K.sub} />
             <Kick>{cd[1]}</Kick></div>}
           <div style={{ display: 'grid', gap: 5, marginTop: 12, fontSize: 13 }}>
             {NAMES && who && <Line icon="user" bold>{who}</Line>}
@@ -280,8 +324,8 @@ const STRIP_ALL = ['next', 'today', 'tomorrow', 'health', 'free', 'msgs', 'scree
 /* choosing: tap tiles in the order you want them (up to 5); tap again to take one off */
 const Picker = ({ s, d }) => { const cur = s.strip || STRIP;
   return <div style={{ display: 'grid', gap: 12 }}>
-    <div style={{ color: K.sub }}>{'Hold your Übersicht key and tap the tiles you want, in order – up to ' + STRIP_MAX + '. Tap again to remove. Then Done.'}</div>
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>{STRIP_ALL.map((k) => { const i = cur.indexOf(k), on = i >= 0;
+    <div style={{ color: K.sub }}>{'Hold your Übersicht key and tap the tiles you want, in order – up to ' + STRIP_MAX + ', or none to keep the board small. Tap again to remove. Then Done.'}</div>
+    <div style={{ display: 'grid', gridTemplateColumns: LAY === 'column' ? '1fr' : LAY === 'row' ? 'repeat(5, 1fr)' : 'repeat(3, 1fr)', gap: 10 }}>{STRIP_ALL.map((k) => { const i = cur.indexOf(k), on = i >= 0;
       return <div key={k} role="button" className="mo-opt" onClick={() => d({ type: 'STRIP', list: on ? cur.filter((x) => x !== k) : cur.length < STRIP_MAX ? [...cur, k] : cur })}
         style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '10px 12px', borderRadius: 8, border: `1px solid ${on ? K.fg : K.line}`, cursor: 'pointer', opacity: on || cur.length < STRIP_MAX ? 1 : 0.45 }}>
         <span style={{ flex: 'none', width: 18, height: 18, borderRadius: 5, border: `1px solid ${on ? K.fg : K.line2}`, display: 'grid', placeItems: 'center', fontFamily: 'PS2P', fontSize: 7, background: on ? K.fg : 'transparent', color: K.bg }}>{on ? i + 1 : ''}</span>
@@ -301,14 +345,14 @@ const Detail = ({ r, j, s, d }) => {
     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>{b}</span>{c && <span style={{ color: K.sub, whiteSpace: 'nowrap' }}>{c}</span>}</div>;
   const f = s.from || ['0%', '0%', '0%', '0%'];
   return <div className={s.from ? 'mo-grow' : 'mo-in'} onDoubleClick={() => d({ type: 'OPEN', r: '' })} style={{ '--ft': f[0], '--fr': f[1], '--fb': f[2], '--fl': f[3], position: 'absolute', inset: 0, background: K.bg, border: `1px solid ${col}`, borderRadius: 12, padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 16, overflow: 'hidden' }}>
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: LAY === 'column' ? 'wrap' : undefined }}>
       <Pix name={RICON[r.r]} color={col} size={18} /><span style={{ fontFamily: 'PS2P', fontSize: 15, letterSpacing: '.12em', color: col }}>{r.r.toUpperCase()}</span>
-      <Chip c={col} strong={inn}>{head}</Chip><span style={{ flex: 1 }} />
+      <Chip c={col} strong={inn}>{head}</Chip><span style={{ flex: 1, flexBasis: LAY === 'column' ? '100%' : undefined, height: LAY === 'column' ? 0 : undefined }} />
       <Btn onClick={() => { try { run('open "https://staff.round2.sg/"'); } catch (e) {} }}>Open control centre</Btn>
       <Btn onClick={() => d({ type: 'OPEN', r: '' })}>✕ Close</Btn>
     </div>
-    <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr 1fr', gap: 0, flex: 1, minHeight: 0 }}>
-      <div style={{ display: 'grid', gap: 10, alignContent: 'start', paddingRight: 20 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: LAY === 'column' ? '1fr' : '1.1fr 1fr 1fr', gap: LAY === 'column' ? 16 : 0, flex: 1, minHeight: 0, alignContent: 'start', overflow: LAY === 'column' ? 'auto' : undefined }}>
+      <div style={{ display: 'grid', gap: 10, alignContent: 'start', paddingRight: LAY === 'column' ? 0 : 20 }}>
         <Kick>Now</Kick>
         <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
           {cd ? <div style={{ display: 'grid', gap: 6 }}><Dur ms={cd[0]} size={40} color={inn ? K.fg : K.sub} /><Kick>{cd[1]}</Kick></div>
@@ -325,7 +369,7 @@ const Detail = ({ r, j, s, d }) => {
           {r.next && (inn || r.st === 'clean') && <Line icon="bell">{'Then ' + clk(r.next) + (NAMES && r.nn ? ' · ' + r.nn : '') + (r.gap != null ? ' · ' + r.gap + ' min gap' : '')}</Line>}
         </div>
       </div>
-      <div style={{ display: 'grid', gap: 10, alignContent: 'start', padding: '0 20px', borderLeft: `1px solid ${K.line}`, minWidth: 0 }}>
+      <div style={LAY === 'column' ? { display: 'grid', gap: 10, alignContent: 'start', paddingTop: 14, borderTop: `1px solid ${K.line}`, minWidth: 0 } : { display: 'grid', gap: 10, alignContent: 'start', padding: '0 20px', borderLeft: `1px solid ${K.line}`, minWidth: 0 }}>
         <Kick>TV messages</Kick>
         {/* (25 Nov, owner) the automatic ones (10-min warning, That's a wrap) are routine: just their times and whether the guest
             OK'd them. Guest / scheduled messages are the unusual ones: shown in full, with a clear "did the guest OK it" mark. */}
@@ -346,7 +390,7 @@ const Detail = ({ r, j, s, d }) => {
               <div>{okMark(m)}</div></div>)}
           </>; })()}
       </div>
-      <div style={{ display: 'grid', gap: 9, alignContent: 'start', paddingLeft: 20, borderLeft: `1px solid ${K.line}`, minWidth: 0 }}>
+      <div style={LAY === 'column' ? { display: 'grid', gap: 9, alignContent: 'start', paddingTop: 14, borderTop: `1px solid ${K.line}`, minWidth: 0 } : { display: 'grid', gap: 9, alignContent: 'start', paddingLeft: 20, borderLeft: `1px solid ${K.line}`, minWidth: 0 }}>
         <Kick>{'Tonight · ' + r.r}</Kick>
         {ev.length ? ev.slice(0, 6).map((e, i) => <Row key={i} a={clk(e.at)} b={e.t === 'in' ? 'in' : 'out'} c={NAMES && e.n ? e.n : ''} />) : <span style={{ color: K.sub }}>Nothing more tonight</span>}
         <div style={{ height: 4 }} />
@@ -360,6 +404,7 @@ const Detail = ({ r, j, s, d }) => {
 export const render = (s, d) => {
   escD = d;
   K = themeOf(lightNow(s.mode));
+  LAY = LAYS.includes(s.lay) ? s.lay : 'board';
   const j = s.j, n = now(s);
   const fonts = <style>{`
     @font-face { font-family: PS2P; src: url(${FONTS}PressStart2P-Regular.ttf); }
@@ -402,8 +447,8 @@ export const render = (s, d) => {
     @keyframes mo-grow { from { clip-path: inset(var(--ft) var(--fr) var(--fb) var(--fl) round 12px); } to { clip-path: inset(0 round 12px); } }
     @media (prefers-reduced-motion: reduce) { [data-board] * { animation: none !important; transition: none !important; } }`}</style>;
   const at = s.pos ? { top: s.pos.y, left: s.pos.x, transformOrigin: 'top left' } : { top: TOP, [SIDE]: EDGE, transformOrigin: `top ${SIDE}` };
-  const wrap = (body) => <div data-board="1" style={{ position: 'fixed', ...at, width: 1100, transform: `scale(${s.scale || SCALE})`, fontFamily: 'QS, -apple-system, sans-serif', fontSize: 13, color: K.fg,
-    background: K.bg, borderRadius: 18, padding: '22px 24px 24px', border: `1px solid ${K.line}`, userSelect: 'none', WebkitUserSelect: 'none' }}>{fonts}{body}
+  const wrap = (body) => <div data-board="1" style={{ position: 'fixed', ...at, width: WIDTH[LAY] || 1100, transform: `scale(${s.scale || SCALE})`, fontFamily: 'QS, -apple-system, sans-serif', fontSize: 13, color: K.fg,
+    background: K.bg, borderRadius: 18, padding: LAY === 'board' ? '22px 24px 24px' : '18px 18px 20px', border: `1px solid ${K.line}`, userSelect: 'none', WebkitUserSelect: 'none' }}>{fonts}{body}
     {/* the resize mark: a thin corner like the logo's brackets – drag to resize, double-click to put the board back */}
     <div title="Drag to resize · double-click to put it back" onMouseDown={(e) => d && startDrag(e, s, d, 'size')} onDoubleClick={() => d && d({ type: 'RESET' })}
       style={{ position: 'absolute', right: 7, bottom: 7, width: 14, height: 14, borderRight: `1.5px solid ${K.line2}`, borderBottom: `1.5px solid ${K.line2}`, borderBottomRightRadius: 5, cursor: 'nwse-resize' }} />
@@ -415,37 +460,53 @@ export const render = (s, d) => {
   const G = []; for (const e of (j.events || []).filter((e) => e.at > n)) { const g = G[G.length - 1]; if (g && g.t === e.t && Math.abs(g.at - e.at) < 60e3) g.rs.push(e.r); else G.push({ at: e.at, t: e.t, rs: [e.r] }); }
   const stale = Date.now() - s.at > 2 * 60e3;
   const X = { j, n, s, c, H, M, T, rooms, G, stale };
+  /* the two switches at the top: look (◐ dark → light → auto) and shape (board → column → row) – both remembered */
+  const stop = (e) => e.stopPropagation();
+  const modeBtn = d && <span role="button" className="mo-btn" title="Dark / light / auto" onClick={(e) => { stop(e); d({ type: 'MODE' }); }} onMouseDown={stop}
+    style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '6px 10px', borderRadius: 6, border: `1px solid ${K.line2}`, cursor: 'pointer' }}>
+    <svg width="12" height="12" viewBox="0 0 12 12" style={{ display: 'block' }}><circle cx="6" cy="6" r="5.25" fill="none" stroke={K.fg} strokeWidth="1.2" /><path d="M6 .75a5.25 5.25 0 0 1 0 10.5z" fill={K.fg} /></svg>
+    <Kick color={K.fg}>{s.mode || MODE}</Kick></span>;
+  const shape = { board: [[0, 0, 3, 2], [4, 0, 3, 2], [8, 0, 3, 2], [0, 4, 3, 2], [4, 4, 3, 2], [8, 4, 3, 2]], column: [[3, 0, 5, 2], [3, 4, 5, 2], [3, 8, 5, 2]], row: [[0, 4, 3, 3], [4, 4, 3, 3], [8, 4, 3, 3]] }[LAY];
+  const layBtn = d && <span role="button" className="mo-btn" title="Shape: board / column (side of the screen) / row (top of the screen)" onClick={(e) => { stop(e); d({ type: 'LAYOUT' }); }} onMouseDown={stop}
+    style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '6px 10px', borderRadius: 6, border: `1px solid ${K.line2}`, cursor: 'pointer' }}>
+    <svg width="12" height="12" viewBox="-0.5 -0.5 12 12" style={{ display: 'block' }}>{shape.map(([x, y, w, h], i) => <rect key={i} x={x} y={y} width={w} height={h} rx="0.6" fill="none" stroke={K.fg} strokeWidth="1" />)}</svg>
+    <Kick color={K.fg}>{LAY}</Kick></span>;
+  const health = <Chip c={hc} strong={H.lv >= 1}>{H.lv >= 2 ? 'Needs someone' : H.lv ? 'Keep an eye' : 'All systems OK'}</Chip>;
+  const tonight = <div><Kick>Tonight</Kick><div style={{ marginTop: 7, color: K.sub, fontWeight: 500, fontSize: 14 }}>{T && T.over ? 'All done – tomorrow is on the right' : <><b style={{ color: K.fg, fontWeight: 700 }}>{c.in}</b> in · <b style={{ color: K.fg, fontWeight: 700 }}>{c.left}</b> to come · {c.done} done</>}</div></div>;
+  const time = (size) => <div style={{ textAlign: 'right' }}><Kick>{dayName(n)}</Kick><div style={{ fontWeight: 300, fontSize: size, lineHeight: 1, marginTop: 6, fontVariantNumeric: 'tabular-nums' }}>{clkFull(n)}</div></div>;
+  const head = LAY === 'column'
+    /* (1 Dec) the column is narrow: logo and time, then tonight, then the switches and health */
+    ? <div title="Drag to move" onMouseDown={(e) => d && startDrag(e, s, d, 'move')} style={{ display: 'grid', gap: 14, cursor: drag ? 'grabbing' : 'grab' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>{logo(22)}<div style={{ flex: 1 }} />{time(22)}</div>
+        {tonight}
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>{modeBtn}{layBtn}{health}</div></div>
+    : <div title="Drag to move" onMouseDown={(e) => d && startDrag(e, s, d, 'move')} style={{ display: 'flex', alignItems: 'center', gap: 22, cursor: drag ? 'grabbing' : 'grab' }}>
+        {logo(26)}{tonight}<div style={{ flex: 1 }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>{modeBtn}{layBtn}</div>
+        {health}{time(26)}</div>;
+  const open = rooms.filter((r) => r.st !== 'closed'), strip = (s.strip || STRIP).filter((k) => TILES[k]);
+  const grid = LAY === 'column' ? '1fr' : LAY === 'row' ? `repeat(${Math.max(1, open.length)}, minmax(0, 1fr))` : 'repeat(3, 1fr)';
   return wrap(<div>
-    <div title="Drag to move" onMouseDown={(e) => d && startDrag(e, s, d, 'move')} style={{ display: 'flex', alignItems: 'center', gap: 22, cursor: drag ? 'grabbing' : 'grab' }}>
-      {logo(26)}
-      <div><Kick>Tonight</Kick><div style={{ marginTop: 7, color: K.sub, fontWeight: 500, fontSize: 14 }}>{T && T.over ? 'All done – tomorrow is on the right' : <><b style={{ color: K.fg, fontWeight: 700 }}>{c.in}</b> in · <b style={{ color: K.fg, fontWeight: 700 }}>{c.left}</b> to come · {c.done} done</>}</div></div>
-      <div style={{ flex: 1 }} />
-      {/* light / dark switch (25 Nov): tap to go dark → light → auto (follows the Mac) – remembered */}
-      {d && <span role="button" className="mo-btn" title="Dark / light / auto" onClick={(e) => { e.stopPropagation(); d({ type: 'MODE' }); }} onMouseDown={(e) => e.stopPropagation()}
-        style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '6px 10px', borderRadius: 6, border: `1px solid ${K.line2}`, cursor: 'pointer' }}>
-        <svg width="12" height="12" viewBox="0 0 12 12" style={{ display: 'block' }}><circle cx="6" cy="6" r="5.25" fill="none" stroke={K.fg} strokeWidth="1.2" /><path d="M6 .75a5.25 5.25 0 0 1 0 10.5z" fill={K.fg} /></svg>
-        <Kick color={K.fg}>{s.mode || MODE}</Kick></span>}
-      <Chip c={hc} strong={H.lv >= 1}>{H.lv >= 2 ? 'Needs someone' : H.lv ? 'Keep an eye' : 'All systems OK'}</Chip>
-      <div style={{ textAlign: 'right' }}><Kick>{dayName(n)}</Kick><div style={{ fontWeight: 300, fontSize: 26, lineHeight: 1, marginTop: 6, fontVariantNumeric: 'tabular-nums' }}>{clkFull(n)}</div></div>
-    </div>
-    <div style={{ height: 1, margin: '18px 0 20px', background: K.line }} />
-    {/* the six rooms are the board: full width, two even rows */}
-    <div data-rooms="1" style={{ position: 'relative' }}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gridAutoRows: 'minmax(196px, auto)', gap: 14 }}>{rooms.filter((r) => r.st !== 'closed').map((r) => <Room key={r.r} r={r} s={s} d={d} />)}</div>
+    {head}
+    <div style={{ height: 1, margin: LAY === 'board' ? '18px 0 20px' : '14px 0 16px', background: K.line }} />
+    {/* the rooms are the board: 3 × 2 (board), one under the other (column) or side by side (row) */}
+    <div data-rooms="1" style={{ position: 'relative', minHeight: s.open && LAY === 'row' ? 420 : undefined }}>
+      <div style={{ display: 'grid', gridTemplateColumns: grid, gridAutoRows: LAY === 'board' ? 'minmax(196px, auto)' : LAY === 'row' ? 'minmax(150px, auto)' : 'auto', gap: LAY === 'board' ? 14 : LAY === 'row' ? 10 : 8 }}>{open.map((r) => <Room key={r.r} r={r} s={s} d={d} />)}</div>
       {s.open && rooms.find((r) => r.r === s.open) && <Detail key={s.open} r={rooms.find((r) => r.r === s.open)} j={j} s={s} d={d} />}
     </div>
     {rooms.filter((r) => r.st === 'closed').map((r) => <div key={r.r} style={{ display: 'flex', alignItems: 'center', gap: 9, opacity: 0.6, padding: '12px 0 0 4px' }}>
       <Pix name={RICON[r.r]} color={K.room(r.r)} size={11} /><span style={{ fontFamily: 'PS2P', fontSize: 9, letterSpacing: '.12em', color: K.room(r.r) }}>{r.r.toUpperCase()}</span><span style={{ color: K.sub }}>closed – renovation</span></div>)}
     {/* everything else sits quietly underneath: the strip – columns split by thin lines, no boxes. Which columns, and in
-        which order, is the owner's choice (25 Nov): "Choose" at the right of the line, or STRIP at the top of this file */}
-    <div style={{ position: 'relative', margin: '18px 0 16px' }}>
+        which order, is the owner's choice (25 Nov): "Choose" at the right of the line, or STRIP at the top of this file.
+        None at all is allowed (1 Dec) – then only the line and "Choose" stay, to bring tiles back. */}
+    <div style={{ position: 'relative', margin: strip.length || s.pick ? (LAY === 'board' ? '18px 0 16px' : '16px 0 14px') : '16px 0 4px' }}>
       <div style={{ height: 1, background: K.line }} />
       {d && <span role="button" className="mo-btn" onClick={() => d({ type: 'PICK' })} style={{ position: 'absolute', right: 0, top: -12, padding: '6px 10px', borderRadius: 6, border: `1px solid ${s.pick ? K.fg : K.line2}`, background: K.bg, color: s.pick ? K.fg : K.sub, cursor: 'pointer' }}><Kick color={s.pick ? K.fg : K.sub}>{s.pick ? 'Done' : 'Choose'}</Kick></span>}
     </div>
     {s.pick ? <div className="mo-in"><Picker s={s} d={d} /></div> :
-    <div className="mo-in" style={{ display: 'grid', gridTemplateColumns: (s.strip || STRIP).map((k) => (TILES[k] || {}).w || '1fr').join(' '), alignItems: 'start' }}>
-      {(s.strip || STRIP).filter((k) => TILES[k]).map((k, i) => <Col key={k} first={i === 0} title={TILES[k].title(X)}>{TILES[k].body(X)}</Col>)}
-    </div>}
+    strip.length ? <div className="mo-in" style={{ display: 'grid', gridTemplateColumns: LAY === 'column' ? '1fr' : strip.map((k) => (TILES[k] || {}).w || '1fr').join(' '), alignItems: 'start' }}>
+      {strip.map((k, i) => <Col key={k} first={i === 0} title={TILES[k].title(X)}>{TILES[k].body(X)}</Col>)}
+    </div> : null}
   </div>);
 };
 
