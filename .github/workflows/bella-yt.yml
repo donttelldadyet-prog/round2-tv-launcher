@@ -38,6 +38,12 @@ jobs:
           V=${BUILD%%-*}
           [ -d workdir/cobalt-$V/.git ] || git clone --depth 1 --branch "$V" https://github.com/youtube/cobalt.git "workdir/cobalt-$V"
           sed -i 's#FROM ${BASE_OS:-gcr.io/cloud-marketplace-containers/google/debian10}:${BASE_OS_TAG:-latest}#FROM ${BASE_OS:-debian}:${BASE_OS_TAG:-10-slim}#' "workdir/cobalt-$V/docker/linux/base/Dockerfile" || true
+          # build Google's images in order first (compose v2 otherwise tries to pull cobalt-base from Docker Hub) – as RF1705's CI does
+          ( cd "workdir/cobalt-$V" && perl -0pi -e 's/^(\s*)<<: \*common-definitions\n\1<<: \*build-volumes/$1<<: [*common-definitions, *build-volumes]/mg' docker-compose.yml \
+            && grep -q 'archive.debian.org/debian-security' docker/linux/base/Dockerfile || perl -0pi -e 's{ENV PYTHONUNBUFFERED 1\n}{ENV PYTHONUNBUFFERED 1\n\nRUN sed -i -e "s|http://security.debian.org/debian-security|http://archive.debian.org/debian-security|" -e "s|http://deb.debian.org/debian|http://archive.debian.org/debian|" /etc/apt/sources.list /etc/apt/sources.list.d/*.list 2>/dev/null \|\| true\n}' docker/linux/base/Dockerfile )
+          ( cd "workdir/cobalt-$V" && perl -0pi -e 's/&& \. \/tmp\/install\.sh/&& bash \/tmp\/install.sh/g; s/nvm install --lts/nvm install 16/g; s/nvm alias default lts\/\*/nvm alias default 16\/*/g' docker/linux/base/build/Dockerfile \
+            && docker compose build base && docker compose build build-base && docker compose build build-evergreen && docker image ls | grep cobalt )
+          set -o pipefail
           make "cobalt-bin/$BUILD/libcobalt.so" BUILD_COBALT_TYPE=gold 2>&1 | tail -n 300
           test -f "cobalt-bin/$BUILD/libcobalt.so"
       - name: Check it fits Bella (softfp, sb_api_version 12)
