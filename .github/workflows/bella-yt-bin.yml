@@ -1,0 +1,27 @@
+# Copies the finished Bella engine (artifact of a bella-yt run) onto branch bella-yt-bin, so tools that can't reach
+# GitHub's artifact storage can fetch it with git. Open-source parts only (Google Cobalt BSD + RF1705 ad-block GPL-3).
+name: Bella YouTube engine – copy to branch
+on:
+  push:
+    branches: [bella-yt]
+    paths: ['.github/workflows/bella-yt-bin.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: bella-core-23.lts.6-12
+          run-id: 46599452026
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/a
+      - run: |
+          mkdir -p /tmp/b && cd /tmp/b && tar xzf /tmp/a/bella-core.tgz && cd 23.lts.6-12
+          sha256sum libcobalt.so
+          xz -9 -T0 -k libcobalt.so && rm libcobalt.so && ls -la
+          echo "built by run 46599452026 (bella-yt); Google Cobalt 23.lts.6 evergreen-arm-softfp sb_api 12 + RF1705 v1.2.5 ad-block" > SOURCE.txt
+          git init -q -b bella-yt-bin && git add -A && git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Bella engine (run 46599452026)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" bella-yt-bin
