@@ -628,7 +628,7 @@ window.R2_TV = {
       var want = WEBOS_MORE.map(function (a) { return a.webos; }), n = 4;
       /* YouTube AdFree (webosbrew, Homebrew Channel) replaces LG's YouTube under the same app id: tell them apart by title */
       call('luna://com.webos.applicationManager/getAppInfo', { id: 'youtube.leanback.v4' }, function (r) {
-        var a = (r && r.appInfo) || {}; adFreeYT = /adfree|ad-free|webosbrew|rf1705|sponsorblock/i.test((a.title || '') + ' ' + (a.vendor || '') + ' ' + (a.appDescription || ''));
+        var a = (r && r.appInfo) || {}; adFreeYT = /adfree|ad-free|webosbrew|rf1705|sponsorblock|nicholasbly/i.test((a.title || '') + ' ' + (a.vendor || '') + ' ' + (a.appDescription || ''));
         one();
       });
       function one() { if (--n === 0 && then) then(); }
@@ -3301,7 +3301,12 @@ window.R2_TV = {
       if (mode === 'menu') { var k2 = sel; buildItems(); sel = Math.min(k2, items.length - 1); renderMenu(); }
       /* Bella (1 Dec 2026): LG's own YouTube with our ad-free engine inside (bella-yt-kit) keeps LG's name, so the title test above
          can't see it – the kit leaves round2-adfree.txt + its engine in YouTube's writable layer. Any LG with the kit shows NO ADS. */
-      if (LGRoot.state.ok && !WebOS.adFreeYT()) LGRoot.exec('A=/media/cryptofs/apps/usr/palm/applications/youtube.leanback.v4; [ -f $A/round2-adfree.txt ] && [ -f $A/content/app/cobalt/lib/libcobalt.so ] && echo R2ADFREE', function (out) {
+      /* (15 Dec, owner: Scarlett's YouTube has no ads but the card said "Ads: Shown") – the app's own title test runs as the
+         menu, and webOS may not let it read another app's details. As root: a Homebrew YouTube with an ad-free name, or
+         LG's app info read by root, also count. */
+      if (LGRoot.state.ok && !WebOS.adFreeYT()) LGRoot.exec('A=/media/cryptofs/apps/usr/palm/applications/youtube.leanback.v4; [ -f $A/round2-adfree.txt ] && [ -f $A/content/app/cobalt/lib/libcobalt.so ] && echo R2ADFREE; ' +
+        'R="adfree|ad-free|webosbrew|rf1705|sponsorblock|nicholasbly"; D=/media/developer/apps/usr/palm/applications/youtube.leanback.v4/appinfo.json; [ -f $D ] && grep -i -q -E "$R" $D && echo R2ADFREE; ' +
+        'luna-send -n 1 luna://com.webos.applicationManager/getAppInfo \'{"id":"youtube.leanback.v4"}\' 2>/dev/null | grep -i -q -E "$R" && echo R2ADFREE', function (out) {
         if (!/R2ADFREE/.test(String(out || ''))) return;
         WebOS.setAdFreeYT(); if (mode === 'menu') { var k3 = sel; buildItems(); sel = Math.min(k3, items.length - 1); renderMenu(); }
       });

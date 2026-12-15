@@ -463,6 +463,21 @@ upd_resume() {   # an update was asked for: say how it ended, or put Round2 Home
   if [ -z "$cur" ]; then log "Round2 Home missing after an update: installing it again"; do_update repair; return; fi
   upd_put failed "still $cur"; log "update to $1 didn't finish (still $cur)"; rm -f "$CFG/upd.want"
 }
+status_report() {   # the Diagnostics screen's checks, as text (sent with the "log" request from the control centre)
+  echo "===== STATUS $(date '+%d/%m %H:%M') · Round2 Home $(app_ver) · $(grep -h -m1 -i 'version' /etc/starfish-release /etc/os-release 2>/dev/null | head -n 1)"
+  echo "up: $(cut -d' ' -f1 /proc/uptime)s · failsafe flag now: $([ -e "$FAILSAFE" ] && echo YES || echo no) · home switch: $([ -f "$CFG/home.off" ] && echo 'LG home' || echo Round2)"
+  echo "== start-up add-ons (/var/lib/webosbrew/init.d)"; ls -la /var/lib/webosbrew/init.d 2>&1 | tail -n +2 | sed 's/^.* \([^ ]* -> .*\|[^ ]*\)$/  \1/'
+  echo "== LG Input Hook"
+  for d in /media/developer/apps/usr/palm/applications/*inputhook* /media/developer/apps/usr/palm/services/*inputhook*; do [ -e "$d" ] && echo "  installed: $d ($(sed -n 's/.*"version" *: *"\([^"]*\)".*/\1/p' "$d/appinfo.json" "$d/services.json" "$d/package.json" 2>/dev/null | head -n 1))"; done
+  echo "  running: $(for d in /proc/[0-9]*; do c=$(tr '\000' ' ' < "$d/cmdline" 2>/dev/null); case "$c" in *nputhook*|*nputHook*) echo "${d#/proc/}:$(echo "$c" | cut -c1-90)";; esac; done | tr '\n' ' ')"
+  echo "  keybinds.json: $(cat /home/root/.config/lginputhook/keybinds.json 2>/dev/null | tr -d '\n' | tr -s ' ' | cut -c1-500)"
+  ls -la /home/root/.config/lginputhook/ 2>&1 | tail -n +2 | sed 's/^/  /' | head -n 8
+  echo "== YouTube"
+  for d in /media/developer/apps/usr/palm/applications/youtube.leanback.v4 /media/cryptofs/apps/usr/palm/applications/youtube.leanback.v4 /usr/palm/applications/youtube.leanback.v4; do
+    [ -e "$d" ] && echo "  $d: $(grep -o '"\(title\|vendor\|version\|appDescription\)" *: *"[^"]*"' "$d/appinfo.json" 2>/dev/null | tr '\n' ' ' | cut -c1-220) $( [ -f "$d/round2-adfree.txt" ] && echo '[Round2 kit]')"; done
+  echo "  launch info: $(luna-send -n 1 luna://com.webos.applicationManager/getAppInfo '{"id":"youtube.leanback.v4"}' 2>/dev/null | grep -o '"\(title\|vendor\|version\|folderPath\|returnValue\|errorText\)":[^,]*' | tr '\n' ' ' | cut -c1-300)"
+  echo "== other apps from Homebrew: $(ls /media/developer/apps/usr/palm/applications 2>/dev/null | tr '\n' ' ' | cut -c1-400)"
+}
 cmd_poll() {   # every 20 s: anything from the control centre?
   now=$(date +%s); l=$(cat "$CFG/cmd.last" 2>/dev/null || echo 0)
   [ $(( now - l )) -ge 20 ] || return 0
@@ -481,7 +496,9 @@ cmd_poll() {   # every 20 s: anything from the control centre?
       if [ -f "$CFG/remote.off" ]; then upd_put locked "$(app_ver)"; log "remote update refused (Staff tools: not allowed)"
       else ( do_update remote ) </dev/null >/dev/null 2>&1 & fi ;;
     log)   # owner, 4 Nov: the control centre / Claude reads this TV's log without a photo of Diagnostics
-      tail -n 300 "$CFG/log.txt" 2>/dev/null | awk '{gsub(/\\/,"\\\\"); gsub(/"/,"\\\""); gsub(/[\001-\037]/," "); printf "%s\\n", $0}' > "$CFG/diag.tmp"
+      # (owner, 15 Dec: "why cant u just pull the diagnostics log") – the Diagnostics screen's checks come first: Home button
+      # (LG Input Hook running? what button 773 is set to), start-up add-ons, and which YouTube this TV has
+      { status_report; echo "===== HELPER LOG"; tail -n 220 "$CFG/log.txt" 2>/dev/null; } | awk '{gsub(/\\/,"\\\\"); gsub(/"/,"\\\""); gsub(/[\001-\037]/," "); printf "%s\\n", $0}' > "$CFG/diag.tmp"
       { printf '{"t":{".sv":"timestamp"},"v":"%s","log":"' "$(app_ver)"; cat "$CFG/diag.tmp"; printf '"}'; } > "$CFG/diag.json"
       curl -s -m 20 $K -X PUT -H 'Content-Type: application/json' --data-binary @"$CFG/diag.json" "$FB/r2/$2/$1/diag.json" >/dev/null 2>&1 && log "log sent to the control centre"
       rm -f "$CFG/diag.tmp" "$CFG/diag.json" ;;
