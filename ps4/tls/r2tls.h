@@ -24,3 +24,5 @@ void r2_where(const char *name, int save);                    /* "I'm in this st
 void r2_where_start(const char *version);
 const char *r2_where_now(void);                               /* 1.1.113: the current step label (tls puts it back after a request) */
 void r2_netnote(const char *path, int status, const char *err);   /* 1.1.27: failed engine requests -> /data/round2/net-fail.log */
+extern unsigned r2tls_clock_skips;   /* 1.1.166: certificates let through on dates alone (PS4 clock wrong) */
+int r2tls_clock_wrong(void);         /* 1.1.166: the PS4 clock is before 26 Oct 2026 */

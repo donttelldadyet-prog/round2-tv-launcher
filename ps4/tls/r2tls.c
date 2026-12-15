@@ -25,6 +25,20 @@
 
 #include "r2tls.h"
 
+/* 1.1.166 (owner 15 Dec 2026, Kai: after the new router went in the PS4's clock read 1 Jan, and every check-in failed with
+   "certificate: The certificate validity starts in the future" for two days although internet and the engine answered).
+   mbedTLS checks a certificate's dates against the PS4's own clock. When that clock is clearly wrong (before R2_SANE_TIME)
+   only the DATE checks are skipped – the chain (signed by a known root) and the name (round2-book…) are still checked. */
+#define R2_SANE_TIME 1793000000LL   /* 26 Oct 2026: a PS4 clock before this is wrong (power cut, battery) */
+unsigned r2tls_clock_skips;         /* how many certificates were let through on dates alone (for the log) */
+int r2tls_clock_wrong(void) { return (long long)time(NULL) < R2_SANE_TIME; }
+static int r2_verify_cb(void *p, mbedtls_x509_crt *crt, int depth, uint32_t *flags) {
+  (void)p; (void)crt; (void)depth;
+  const uint32_t dates = MBEDTLS_X509_BADCERT_FUTURE | MBEDTLS_X509_BADCERT_EXPIRED;
+  if ((*flags & dates) && r2tls_clock_wrong()) { *flags &= ~dates; r2tls_clock_skips++; }
+  return 0;
+}
+
 extern const char r2_ca_pem[];
 int sceRandomGetRandomNumber(uint8_t *buf, size_t size);
 
@@ -151,6 +165,7 @@ static int tls_go(const char *host, const char *method, const char *path, const 
                                          MBEDTLS_SSL_PRESET_DEFAULT))) goto fail;
   mbedtls_ssl_conf_authmode(&conf, MBEDTLS_SSL_VERIFY_REQUIRED);
   mbedtls_ssl_conf_ca_chain(&conf, &cacert, NULL);
+  mbedtls_ssl_conf_verify(&conf, r2_verify_cb, NULL);   /* 1.1.166: a clock that is clearly wrong skips only the date checks */
   mbedtls_ssl_conf_rng(&conf, mbedtls_ctr_drbg_random, &drbg);
   mbedtls_ssl_conf_read_timeout(&conf, 15000);
   if ((ret = mbedtls_ssl_setup(&ssl, &conf))) goto fail;
