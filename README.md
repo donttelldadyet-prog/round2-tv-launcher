@@ -329,3 +329,15 @@ state (SQLite) and wakes itself with alarms. Deploy = upload that file through t
 
 Docs: round2-tv-launcher `docs/guest-messages.md` (front door, timer), `docs/booking-times.md`, `docs/site-stats.md`;
 round2sg-home `HANDOFF.md`, `docs/own-booking-plan.md`.
+
+**15 Dec 2026 – Scarlett (LG, webOS 10.3.2 / "webOS 25"): Home flashes LG's home, YouTube card said "Ads: Shown".**
+1.0.293: the control centre's TV log request (gm `tvlog`, ask=1) now also sends the Diagnostics checks (`status_report` in
+round2d.sh). Scarlett's: LG Input Hook 1.5.1 installed (app + service), keybinds.json 773 = our `round2d.sh key` command
+(correct), but no inputhook process and no init.d entry for it (init.d holds only `round2`); every Home press in the helper
+log is `front com.webos.app.home` → `open Round2 Home (home)` = the fallback path (LG's home opens first → the flash). The
+webosbrew page for Input Hook says the app must be launched once before it works, then it persists across reboots – so the
+hook isn't active on Scarlett now. YouTube: Homebrew "YouTube AdFree" 0.5.3 (vendor webosbrew.org) in /media/developer;
+the menu's own getAppInfo check didn't see it on this webOS – 1.0.293 also checks as root (luna-send + the appinfo.json).
+Also seen: our helper deletes Homebrew's `webosbrew_failsafe` flag while the boot scripts run (it logs "Homebrew was in
+failsafe mode" on normal boots) – to look at.
+
