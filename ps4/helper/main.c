@@ -52,7 +52,14 @@
 #elif R2_SHELL
 #define R2_VERSION "1.1.166"   /* 1.1.166 (owner 15 Dec, Kai silent 2 days after a power cut: PS4 clock at 1 Jan -> "certificate validity starts in the future") a clock before 26 Oct 2026 skips only the certificate DATE checks (chain + name still checked), logged in slow.log; 1.1.165 Kaeden menu crash 30 Nov: theme of a signed-in profile never changed (waits for the sign-out), short clean slates stay "running" 4 s so the menu add-on sees them; 1.1.164 screenshots: /_vpad.probe (read-only: virtual pad + content delete), /_shot.take switched off (direct capture can freeze the console), probe passes int* to IsVsh; 1.1.163 member theme on member loads (/_thmember.<content id> switch, Kaeden), clean slate + released profiles back to the main profile's look, /_thplain.<user>, shot probe logged (owner 29 Nov 10:50pm/10:53pm); 1.1.162 member theme v1.0.1 look jobs /_thdl /_thinst /_thprog /_thset /_thundo /_themeread + read-only-first screenshot probe /_shot.probe, /_shot.take.<a-d> (owner 29 Nov 9:51pm + 10:09pm, Kaeden only); 1.1.160 the theme is settings dc02 + dc03 (found by changing it by hand on the profile named Player 2, 29 Nov 7:32pm): "/_themecopy2.<from>.<to>" / "/_themeundo2.<to>" copy just those; 1.1.159 1.1.159 theme copy test "/_themecopy.<from>.<to>" + "/_themeundo.<to>" (settings 6401-6403, Kaeden test bench); 1.1.158 1.1.158 read-only theme probe "/_theme.<a>.<b>" (owner 29 Nov 6:58pm: member profiles get the room theme – find where the PS4 keeps it, Kaeden first); 1.1.157 1.1.157 a profile whose picture was reset (clean slate) gets it again - the "same picture" note no longer skips it; 1.1.156 1.1.156 a waiting picture is checked every 2 s (was once a minute - missed a 22-s sign-out); the tile is closed as soon as the menu add-on has logged everyone out after a load; 1.1.155 the tile is closed for real ~40 s after a member load if it is still open (its own exit only goes to the home screen);  1.1.154 the tile is no longer closed by the tile-update check unless an update is really there (it closed the tile mid-countdown) + a kept player's picture is put on too; 1.1.153 a member's picture that couldn't go on a signed-in profile is put on as soon as it signs out (av-pending.txt); 1.1.152 "/_memadd" = a second crew joins the room on the free profiles (nobody else's profile is touched) + a profile taking a NEW player is released first when it holds someone else's games; 1.1.151 Round2 tile first on the home screen after each load / clean slate (/_fold.pin); 1.1.150 old full-size cloud saves re-sent slim after a load; 1.1.149 tile-live.txt for the tile + batch end no longer early; 1.1.148 load board for the tile's profile cards; 1.1.147 report straight after a PKG download ends (next job starts in 1-3 min, not up to 15); 1.1.146 folder INSERT no longer cut; 1.1.145 /_fold.set + /_fold.del on every profile; 1.1.144 /_fold.list + /_fold.ren (home-screen folders); 1.1.143 /_tail.<file>@<line> reads from the top; 1.1.142 appdb-short.txt; 1.1.141 /_appdb read-only home-folder probe; 1.1.140 crash log says where; 1.1.139 empty pieces not sent + replays left out of member saves + /_resend; 1.1.138 stale save-list row replaced + failed part-making taken back; 1.1.117 shell5 + one try; 1.1.118 shell6, /_shtest end; 1.1.119 shell7 + fg.txt + pop-up after the tile closes; 1.1.120 tile download straight to a file; 1.1.121 bundles via a file + light reports during member loads; 1.1.122 "part already exists" = use it; 1.1.123 pre-load backup to the cloud AFTER the load; 1.1.124 switch = release the other profiles first, fast fg, shell9; 1.1.137 save downloads straight to files + fingerprints + no member upload after a failed load */
 #else
-#define R2_VERSION "1.1.114"
+#define R2_VERSION "1.1.167"   /* 1.1.167 QUIET RELEASE (owner 29 Dec 2:42am: "keep it not like the test bench – no verbose mode or any other notifs yet … but has all the functions of the test bench"; 2:43am "dont install the ps4 tile … keep that out of guest facing ps4s"): today's code without the menu add-on (R2_SHELL 0), the tile compiled out (R2_NOTILE), verbose pop-ups off and the pop-ups 1.1.114 never had written to slow.log instead (R2_QUIET); a clean slate only touches profile themes where member themes are switched on */
+#endif
+/* 1.1.167: release = quiet + no tile; the test bench (R2_SHELL 1) keeps everything */
+#ifndef R2_QUIET
+#define R2_QUIET (!R2_SHELL)
+#endif
+#ifndef R2_NOTILE
+#define R2_NOTILE (!R2_SHELL)
 #endif
 #define ENGINE_HOST "round2-book.donttelldadyet.workers.dev"
 #define VUE_ID "CUSA00960" /* PS Vue + its half-downloaded update keep the Vue jailbreak working – never touch, never count */
@@ -176,6 +183,11 @@ static void notify(const char *msg) {
   strncpy(req.message, msg, sizeof req.message - 1);
   sceKernelSendNotificationRequest(0, &req, sizeof req, 0);
 }
+/* 1.1.167: pop-ups the rooms never had (1.1.114) – in the quiet release they go to slow.log only */
+static void notify_new(const char *msg) {
+  if (!R2_QUIET) { notify(msg); return; }
+  FILE *f = fopen("/data/round2/slow.log", "a"); if (f) { time_t x = time(0) + 8 * 3600; struct tm tm; char ts[24]; gmtime_r(&x, &tm); strftime(ts, sizeof ts, "%d/%m %H:%M:%S", &tm); fprintf(f, "%s pop-up not shown (quiet release): %s\n", ts, msg); fclose(f); }
+}
 
 /* 1.1.75 (owner 19 Nov 4:48pm, Kaeden test bench: "give feedback through popups so I don't stare at a blank home screen"):
    VERBOSE pop-ups, only while /data/round2/popups-verbose exists ("/_bpop.on" / "/_bpop.off"). Messages go into a small queue;
@@ -186,6 +198,7 @@ static void notify(const char *msg) {
 static pthread_mutex_t bp_mx = PTHREAD_MUTEX_INITIALIZER;
 static char bp_msg[BPOP_Q][200], bp_key[BPOP_Q][16]; static int bp_n, bp_on = -1; static long long bp_chk;
 static int bpop_enabled(void) {
+  if (R2_QUIET) return 0;   /* 1.1.167: no verbose pop-ups in the quiet release */
   long long now = (long long)time(0);
   if (bp_on < 0 || now - bp_chk >= 10) { struct stat st; bp_on = !stat(BPOP_FLAG, &st); bp_chk = now; }
   return bp_on;
@@ -3720,7 +3733,7 @@ static void reset_profiles(char *out, size_t on) {
     if (strcmp(have, want)) { bpop_key("ren", "Room reset: renaming '%s' back to '%s'", have, want); int r = sceUserServiceSetUserName((int32_t)sp[i], want); if (r == 0) ren++; else { bad++; cl_err("spare %08x '%s' not renamed to %s (0x%08x)", sp[i], have, want, (unsigned)r); } }
     snprintf(s1, sizeof s1, "/_avreset.%08x", sp[i]); look_mute = 1; look_last[0] = 0; look_avcopy(s1, 1); look_mute = 0;
     if (!strncmp(look_last, "avatar/result", 13)) pic++; else { bad++; cl_err("spare %08x picture not reset: %s", sp[i], look_last); }
-    theme_plain(sp[i], "clean slate");   /* 1.1.163 */
+    if (file_exists("/data/round2/theme/member-cid.txt")) theme_plain(sp[i], "clean slate");   /* 1.1.163; 1.1.167: only where member themes are on – Kai's own themed profiles stay as they are */
   }
   char ord[200] = "-";
   if (keep) {
@@ -3765,7 +3778,7 @@ static void clean_finish(int done, int fails, int parts) {
   char rn[120] = "", kind[16] = "clean", lab[48] = "-", pr[200] = "", cb[48], t0s[24], t1s[24]; long long t0 = 0, cp = 0, cby = 0;
   cl_rd("run", rn, sizeof rn); sscanf(rn, "%15s %lld %47s", kind, &t0, lab);
   if (!strcmp(kind, "reset")) { reset_profiles(pr, sizeof pr); cl_wr("profiles", "%s\n", pr); }
-  if (!strcmp(kind, "reset") || !strcmp(kind, "clean") || !strcmp(kind, "purge")) { { char pv[260]; app_pin(-1, pv, sizeof pv); }   /* 1.1.151: tile first before the sign-in */
+  if (!strcmp(kind, "reset") || !strcmp(kind, "clean") || !strcmp(kind, "purge")) { if (!R2_NOTILE) { char pv[260]; app_pin(-1, pv, sizeof pv); }   /* 1.1.151: tile first before the sign-in (1.1.167: not in the release) */
     refresh_profiles(); /* 1.1.78 */
     DIR *pd = opendir("/data/round2/prep"); struct dirent *pe; int nt = 0; /* 1.1.84: profiles no longer belong to a member (their queued copies keep the tag) */
     while (pd && (pe = readdir(pd))) if (!strncmp(pe->d_name, "owner_", 6) || !strncmp(pe->d_name, "noup_", 5) || !strncmp(pe->d_name, "av_", 3)) { char op[200]; snprintf(op, sizeof op, "/data/round2/prep/%s", pe->d_name); if (!unlink(op)) nt++; }
@@ -3791,7 +3804,7 @@ static void reset_go(const char *lab) {
      out at the start any more – the add-on locks the PS button + pauses the profile picker while the reset runs and logs everyone
      out the menu's way at the END. Pop-up first ("a forced clean slate should show popup that clean slate will run"; automatic:
      close the game, pop-up, lock, log-out). Without the add-on (release rooms): the old way, spares signed out here. */
-  notify("Round2: clean slate starting - this PS4 is being reset for the next guests. Please don't press anything.");
+  notify_new("Round2: clean slate starting - this PS4 is being reset for the next guests. Please don't press anything.");
   if (!(R2_SHELL && shell_alive())) { for (int i = 0; i < 16; i++) { if (L.userId[i] == -1 || !L.userId[i] || (uint32_t)L.userId[i] == mainu) continue; if (user_signed_in((uint32_t)L.userId[i])) { sceUserServiceLogout(L.userId[i]); so++; } }
     if (so) sleep(3); }
   else sv_log("session reset: nobody signed out at the start - the menu add-on locks the PS button now and logs everyone out at the end");
@@ -4362,7 +4375,7 @@ static void clean_step(const char *key, int budget) {
                                            (it said "Saves loaded!" and dropped the board while Aliff was still loading, 22 Nov 00:36) */
       if (!strcmp(kd, "prep") && !more_q) g_mb_end = (long long)time(0) + 180;
       if (!strcmp(kd, "prep") && more_q) memplay_next(key); /* 1.1.94: next ticked player */
-      if (!strcmp(kd, "prep") && !more_q) { char pv[260]; app_pin(-1, pv, sizeof pv); }   /* 1.1.151: the tile first again before everyone signs in */
+      if (!strcmp(kd, "prep") && !more_q && !R2_NOTILE) { char pv[260]; app_pin(-1, pv, sizeof pv); }   /* 1.1.151: the tile first again before everyone signs in */
       if (!strcmp(kd, "prep") && !more_q) { unlink("/data/round2/memqn"); keep_order(1); g_after_load = time(0); g_tile_bye = time(0); } /* 1.1.101: batch finished – profiles back in order; 1.1.119: pop-up once the tile is gone */
       if (!strcmp(kd, "prep")) { char s4[400]; report(key, s4, sizeof s4); } /* tell the tile at once (next player started, or all ready) */
       sv_log("restore test DONE: %d games, %d failed, %.0f s in all (%.1f s a game on average)", done, fails, atof(tb), done ? atof(tb) / done : 0.0);
@@ -5276,6 +5289,7 @@ static void do_look(const char *key, const char *cid, const char *body) {
     else if (!strcmp(t, "/_copycheck")) look_copycheck();
     else if (!strcmp(t, "/_restoreall")) look_restoreall();
     else if (!strcmp(t, "/_tile.now")) tile_check(key, 1); /* 1.1.87 */
+    else if (!strcmp(t, "/_tile.on") && R2_NOTILE) look_kv("tile/result", "this helper has no Round2 tile (guest-room release) - not switched on"); /* 1.1.167 */
     else if (!strcmp(t, "/_tile.on")) { unlink("/data/round2/tile-off"); put_file("/data/round2/tile-on", "1"); look_kv("tile/result", "tile switched ON for this PS4"); } /* 1.1.99 */
     else if (!strcmp(t, "/_tile.off")) { unlink("/data/round2/tile-on"); put_file("/data/round2/tile-off", "1"); look_kv("tile/result", "tile switched off for this PS4"); }
     else if (!strncmp(t, "/_prepmember.", 13)) look_prepmember(t);
@@ -5530,7 +5544,7 @@ static void *fg_thread(void *arg) {
     if (hot || g_mb_end) live_write(0);   /* 1.1.149: keeps the tile's file fresh (every 3 s) during a load and says "idle" after */
     if (g_after_load && (strcmp(rt, "RTWO00001") || time(0) - g_after_load > 20)) {
       int game = rt[0] && strcmp(rt, "RTWO00001") && strcmp(rt, VUE_ID);
-      notify("Saves loaded! Press the PS button and pick your profile.");
+      notify_new("Saves loaded! Press the PS button and pick your profile.");
       sv_log("after the member load: %s%s - pop-up shown", game ? "a game was opened, it closes with the log-out: " : strcmp(rt, "RTWO00001") ? "tile closed / not open" : "tile still open after 20 s", game ? rt : "");
       g_after_load = 0; }
     usleep(hot ? 250000 : 2000000);
@@ -5824,7 +5838,7 @@ static void look_pkgjob(const char *spec) {
   char jl[200]; snprintf(jl, sizeof jl, "%s %d %s %s %lld %d\n", jid, task, cat, cid, (long long)time(0), mb); put_file(PKGJOB, jl);
   snprintf(v, sizeof v, "download started: task %d, %s %s, %d MB from %s:%d (user %08x)", task, cat, cid, mb, ip, port, (unsigned)uid);
   snprintf(pkg_last, sizeof pkg_last, "%s started", jid); pkg_tick_at = 0;
-  sv_log("pkg job %s: %s", jid, v); notify("Round2: installing a game update in the background - please leave the PS4 on."); look_kv("pkgjob/started", v);
+  sv_log("pkg job %s: %s", jid, v); notify_new("Round2: installing a game update in the background - please leave the PS4 on."); look_kv("pkgjob/started", v);
 }
 static void pkg_tick(const char *key) {   /* every ~10 s while a download runs: progress, finish */
   (void)key; char b[200] = ""; FILE *f = fopen(PKGJOB, "r"); if (!f) return; if (!fgets(b, sizeof b, f)) b[0] = 0; fclose(f);
@@ -5844,7 +5858,7 @@ static void pkg_tick(const char *key) {   /* every ~10 s while a download runs: 
   { FILE *h = fopen("/data/round2/pkg-history.txt", "a"); if (h) { char ts[24]; cl_stamp(ts, sizeof ts, (long long)time(0)); fprintf(h, "%s %s %s\n", ts, done ? "OK" : "FAILED", pkg_last); fclose(h); } }
   snprintf(pkg_last, sizeof pkg_last, "%s %s %s %s in %lld min", jid, done ? "finished" : "FAILED", cat, cid, el / 60); g_pkg_rep = 1;
   if (!done && bg_unreg) { int ru = bg_unreg(task); sv_log("pkg job %s: failed task %d removed from the download list (0x%08x)", jid, task, (unsigned)ru); }   /* 1.1.135: else a retry is refused 0x80990086 */
-  unlink(PKGJOB); if (done) notify("Round2: game update installed.");
+  unlink(PKGJOB); if (done) notify_new("Round2: game update installed.");
 }
 static void look_pkgstop(void) {
   char b[200] = ""; FILE *f = fopen(PKGJOB, "r"); if (!f) { look_kv("pkgstop/result", "no download running"); return; } if (!fgets(b, sizeof b, f)) b[0] = 0; fclose(f);
@@ -6045,6 +6059,7 @@ static void look_pkgrm(const char *spec) {
 }
 static void tile_ver(char *v, size_t n) { v[0] = 0; FILE *f = fopen("/data/round2/tile.ver", "r"); if (f) { if (fgets(v, (int)n, f)) v[strcspn(v, "\r\n")] = 0; fclose(f); } }
 static int tile_check(const char *key, int force) {
+  if (R2_NOTILE) { if (force) look_kv("tile/result", "this helper has no Round2 tile (guest-room release)"); (void)key; return 0; }   /* 1.1.167 */
   char run[32], have[24], v[24], sha[80], sz[24], hdr[200], err[160], why[200] = ""; running_title(run, sizeof run);
   if (snap_on || clean_on) return 0;
   /* 1.1.99 (owner 20 Nov 1:59am, moving Max: "doesn't install ps4 tile, just the major fixes"): the tile is only installed/updated
