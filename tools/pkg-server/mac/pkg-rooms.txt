@@ -1,3 +1,7 @@
-# PS4 address  room  (so the log says the room's name instead of the address; fill in the others as they show up)
-192.168.0.106 Scarlett
-192.168.0.201 Vale
+# PS4 address  room  (so the log says the room's name instead of the address) - from the PS4s' own reports, 29 Dec 2026
+192.168.0.242 Vale
+192.168.0.170 Max
+192.168.0.210 Scarlett
+192.168.0.240 Atlas
+192.168.0.148 Bella
+192.168.0.205 Kai
