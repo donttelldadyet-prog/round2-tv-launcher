@@ -17,7 +17,7 @@
 import hashlib, json, os, re, socket, struct, subprocess, sys, tempfile, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.6.2-mac'
+VERSION = '1.6.3-mac'
 PORT = 8890
 ENGINE = 'https://round2-book.donttelldadyet.workers.dev/gm'
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -33,6 +33,7 @@ active, last_dl, served = 0, 0.0, 0
 uploading = 0
 xf = {}            # (ip, id) -> transfer
 recent, logs = [], []
+trace = []   # 1.6.3: every file request (who, range, how it ended) - /api/trace + pkg-trace.log, for Kai's stalled downloads
 push_note = 'not sent yet'
 rooms = {}
 
@@ -458,6 +459,9 @@ class H(BaseHTTPRequestHandler):
                 os.chmod(STAFF, 0o600); push_now()
             return self.sj(list_json())
         if route == '/api/live': return self.sj(live_json())
+        if route == '/api/trace':
+            with L: t = list(trace)
+            return self.sj({'ok': True, 'trace': t[-200:]})
         if route == '/api/tidy' and self.command == 'POST': return self.sj(dict(list_json(), renamed=tidy()))
         if route == '/api/list': return self.sj(list_json())
         if route == '/api/scan': scan(); return self.sj(list_json())
@@ -549,7 +553,7 @@ class H(BaseHTTPRequestHandler):
             if not x or x.fin: x = xf[key] = Xfer(who, room_label(who), p['name'], size); fresh = True
             x.conns += 1
         if fresh: log('%s started %s (%s)%s' % (x.room, p['name'], mb(size), ' - from %s' % mb(a) if a else ''))
-        pos = a
+        pos = a; t0r = time.time(); how = 'complete'
         try:
             with open(p['path'], 'rb', buffering=0) as f:
                 f.seek(a); left = n
@@ -565,10 +569,15 @@ class H(BaseHTTPRequestHandler):
                     if done:
                         finished(x, True); secs = max(1, x.last_byte - x.start)
                         log('%s finished %s: %s in %s (%.1f MB/s average)' % (x.room, p['name'], mb(size), dur(secs), size / secs / 1048576))
-        except (BrokenPipeError, ConnectionResetError, socket.timeout, OSError):
-            pass
+        except (BrokenPipeError, ConnectionResetError, socket.timeout, OSError) as e:
+            how = 'PS4 closed it (%s)' % type(e).__name__
         finally:
             with L: active -= 1; last_dl = time.time(); x.conns -= 1
+            line = '%s %s %s %s range=%s -> bytes %d-%d sent %d of %d in %.1f s, %s, UA=%s' % (time.strftime('%H:%M:%S'), room_label(who), self.command, p['name'][:40], rg or '-', a, b, pos - a, n, time.time() - t0r, how, (self.headers.get('User-Agent') or '-')[:40])
+            with L: trace.append(line); del trace[:-400]
+            try:
+                with open(os.path.join(HERE, 'pkg-trace.log'), 'a', encoding='utf-8') as tf: tf.write(line + '\n')
+            except OSError: pass
 
 
 def push_now():
