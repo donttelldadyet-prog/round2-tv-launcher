@@ -17,7 +17,7 @@
 import hashlib, json, os, re, socket, struct, subprocess, sys, tempfile, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.6-mac'
+VERSION = '1.6.1-mac'
 PORT = 8890
 ENGINE = 'https://round2-book.donttelldadyet.workers.dev/gm'
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -262,6 +262,12 @@ def ticker():
                     with L: xf.pop(key, None)
                 continue
             idle = now - x.last_byte
+            # 1.6.1 (owner 3:58am: "the 99% is stuck"): the PS4 never asks for every last byte of a PKG (it stopped at ~99.9% on A Way
+            # Out and Wolf Among Us while the PS4 said finished) – 99%+ sent and quiet for a minute with no connection open = finished
+            if x.conns <= 0 and idle > 60 and x.done >= x.size * 0.99:
+                pct = 100.0 * x.done / max(1, x.size); x.fin = True; x.done = max(x.done, x.size); finished(x, True)
+                lines.append('%s finished %s (%s - the PS4 stopped asking at %.2f%%)' % (x.room, x.name[:60], mb(x.size), pct))
+                continue
             if idle > 600:
                 finished(x, False); lines.append('%s stopped %s at %d%% (%s of %s) - nothing asked for 10 min' % (x.room, x.name[:60], 100 * x.done // max(1, x.size), mb(x.done), mb(x.size)))
                 with L: xf.pop(key, None)
