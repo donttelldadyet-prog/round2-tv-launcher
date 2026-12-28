@@ -12,3 +12,8 @@ engine report (`pkglap`), so the control centre and the PS4 helper need no chang
 - Files next to the script: `pkg-folders.txt` (folders shared, default the router drive), `pkg-token.txt` (secret link code),
   `pkg-staff.txt` (staff code, only on this Mac), `pkg-rooms.txt` (PS4 address → room for the log).
 - New PKGs on the drive show up by themselves within 2 minutes.
+- **1.6-mac – drag and drop:** drop PKG files on the page (or "choose files"). They are copied to the router drive – no Finder
+  "not enough free space" refusal – and named from what's inside: `<Title> - Base|Patch vN - CUSAxxxxx.pkg`,
+  `<Title> - Backport vN (FW x+) - CUSAxxxxx.pkg` (backport + firmware taken from the original name), `<DLC title> - DLC - CUSAxxxxx.pkg`.
+  A file that's already there (same name and size) isn't copied twice; a non-PKG is refused. **Tidy names** renames messy names
+  already on the drive the same way. Keep the page open until the copies finish.

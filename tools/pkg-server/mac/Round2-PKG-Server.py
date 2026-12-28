@@ -8,12 +8,16 @@
 #     package" the PS4's download manager wants for games) - the secret code in pkg-token.txt keeps guests out;
 #   - tells the booking engine its address and list every 30 s on change / every 10 min (action pkglap, needs the staff code);
 #   - keeps the Mac awake (caffeinate) while a PS4 is downloading and 30 min after.
+# 1.6-mac (owner 29 Dec 3:12am: "an easier way to transfer the file from computer or mac to the hd in the router … drag and drop …
+#   make it auto rename as well"): drop PKGs on the page – they are copied to the router drive (no Finder free-space refusal) and
+#   named "<Title> - Base|Patch|Backport (FW x+)|DLC vN - CUSAxxxxx.pkg" from what is inside the file (backport + firmware from the
+#   original name); "Tidy names" renames messy names already on the drive the same way.
 # Page (this Mac only): http://localhost:8890/   Start: double-click "Start Round2 PKG server.command".
 # Python 3 standard library only.
-import hashlib, json, os, socket, struct, subprocess, sys, tempfile, threading, time, urllib.parse
+import hashlib, json, os, re, socket, struct, subprocess, sys, tempfile, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.5-mac'
+VERSION = '1.6-mac'
 PORT = 8890
 ENGINE = 'https://round2-book.donttelldadyet.workers.dev/gm'
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,6 +30,7 @@ DEFAULT_FOLDER = '/Volumes/share/sda1'
 L = threading.Lock()
 folders, pkgs, scanned_at = [], [], ''
 active, last_dl, served = 0, 0.0, 0
+uploading = 0
 xf = {}            # (ip, id) -> transfer
 recent, logs = [], []
 push_note = 'not sent yet'
@@ -157,6 +162,60 @@ def rescanner():
         except Exception as e: log('scan failed: %s' % e)
 
 
+# ---------- names (1.6-mac) ----------
+_BAD = re.compile(r'[\\/:*?"<>|\x00-\x1f]')
+NICE = re.compile(r' - (Base|Patch|Backport|DLC)\b.* - [A-Z]{4}\d{5}( \(\d+\))?\.pkg$')
+
+
+def _ver(v):
+    if not v: return ''
+    a = v.split('.')
+    try: return 'v%d.%s' % (int(a[0]), a[1] if len(a) > 1 else '00')
+    except ValueError: return 'v' + v
+
+
+def nice_name(k, orig=''):
+    """<Title> - Base v1.00 - CUSA12345.pkg / - Patch v1.02 - / - Backport v1.02 (FW 5.05+) - / - DLC - (DLC: its own title)"""
+    base = os.path.splitext(os.path.basename(orig))[0]
+    if k.get('err') or not k.get('tid'):
+        return (_BAD.sub(' ', base).strip() or 'file') + '.pkg'
+    t = (k.get('title') or base).replace('\u00ae', '').replace('\u2122', '').replace('\u00a9', '')
+    t = re.sub(r'\s+', ' ', _BAD.sub(' ', t)).strip().rstrip('.')[:80] or k['tid']
+    cat, low = k.get('cat'), orig.lower()
+    if cat == 'ac': return '%s - DLC - %s.pkg' % (t, k['tid'])
+    v = _ver(k.get('appver') or k.get('ver'))
+    if cat == 'gp' and 'backport' in low:
+        m = re.search(r'backport[^0-9]*\[?(\d{1,2}\.\d{2})', low) or re.search(r'\[(\d{1,2}\.\d{2})', low) or re.search(r'fw ?(\d{1,2}\.\d{2})', low)
+        return '%s - Backport %s%s - %s.pkg' % (t, v, ' (FW %s+)' % m.group(1) if m else '', k['tid'])
+    kind = 'Base' if cat == 'gd' else 'Patch' if cat == 'gp' else (cat or 'PKG')
+    return '%s - %s %s - %s.pkg' % (t, kind, v, k['tid'])
+
+
+def free_name(d, name, size=None, skip=None):
+    """name in folder d that isn't taken; (name, same) – same = an identical-size file already has that name"""
+    stem, ext = os.path.splitext(name); cand, i = name, 2
+    while True:
+        p = os.path.join(d, cand)
+        if not os.path.exists(p) or (skip and os.path.samefile(p, skip)): return cand, False
+        if size is not None and os.path.getsize(p) == size: return cand, True
+        cand = '%s (%d)%s' % (stem, i, ext); i += 1
+
+
+def tidy():
+    out = []
+    with L: ps = list(pkgs)
+    for p in ps:
+        if NICE.search(p['name']) or p['err'] or not p['tid']: continue
+        d = os.path.dirname(p['path']); want = nice_name(p, p['name'])
+        if want == p['name']: continue
+        nm, same = free_name(d, want, p['size'], skip=p['path'])
+        if same: out.append([p['name'], 'left as it is - same file as ' + nm]); continue
+        try: os.rename(p['path'], os.path.join(d, nm)); out.append([p['name'], nm]); log('renamed %s -> %s' % (p['name'], nm))
+        except OSError as e: out.append([p['name'], 'NOT renamed: %s' % e])
+    if out: scan(quiet=True)
+    return out
+
+
 # ---------- addresses ----------
 def best_ip():
     try:
@@ -218,7 +277,7 @@ def ticker():
 def keep_awake():   # caffeinate while PS4s download and 30 min after
     proc = None
     while True:
-        busy = active > 0 or time.time() - last_dl < 1800
+        busy = active > 0 or uploading > 0 or time.time() - last_dl < 1800
         if busy and (proc is None or proc.poll() is not None):
             try: proc = subprocess.Popen(['caffeinate', '-i', '-s'])
             except OSError: proc = None
@@ -287,17 +346,34 @@ def live_json():
 
 
 PAGE = """<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><title>Round2 PKG server (Mac)</title>
-<style>body{font:15px system-ui;margin:20px;background:#111;color:#eee}button,input{font:inherit;padding:6px 12px;margin:2px}td{padding:3px 8px;border-bottom:1px solid #333}.g{color:#8f8}.p{color:#8cf}.a{color:#fc8}.e{color:#f88}pre{color:#aaa;font-size:12px;white-space:pre-wrap}</style>
+<style>body{font:15px system-ui;margin:20px;background:#111;color:#eee}button,input,select{font:inherit;padding:6px 12px;margin:2px}td{padding:3px 8px;border-bottom:1px solid #333}.g{color:#8f8}.p{color:#8cf}.a{color:#fc8}.e{color:#f88}pre{color:#aaa;font-size:12px;white-space:pre-wrap}
+#drop{border:2px dashed #555;border-radius:12px;padding:22px;text-align:center;margin:14px 0;color:#bbb}#drop.on{border-color:#8f8;background:#132313;color:#fff}
+.bar{height:8px;background:#333;border-radius:4px;overflow:hidden;width:260px;display:inline-block;vertical-align:middle}.bar i{display:block;height:100%;background:#8f8;width:0}</style>
 <h2>Round2 PKG server (Mac)</h2><p>Keep this running (and the Terminal window open). Send games from the control centre (staff.round2.sg &rsaquo; PS4 games).</p>
-<div id=k></div><div id=f></div><button onclick="go('/api/pick')">+ Add folder or drive</button> <button onclick="go('/api/scan')">Scan again</button><div id=l></div><h3>Log</h3><pre id=g></pre>
+<div id=k></div>
+<div id=drop><b>Drop PKG files here</b> (or <label style="text-decoration:underline;cursor:pointer">choose files<input id=pf type=file accept=.pkg multiple hidden></label>)<br>
+They are copied to <select id=to></select> and named like <i>A Way Out - Base v1.00 - CUSA08004.pkg</i>. Keep this page open until they're done.<div id=up></div></div>
+<div id=f></div><button onclick="go('/api/pick')">+ Add folder or drive</button> <button onclick="go('/api/scan')">Scan again</button> <button onclick="tidy()">Tidy names</button><div id=l></div><h3>Log</h3><pre id=g></pre>
 <script>function mb(b){return b>=1073741824?(b/1073741824).toFixed(2)+' GB':Math.round(b/1048576)+' MB'}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function dl(a){if(!a||!a.length)return '<h3>Sending now</h3><p>Nothing right now.</p>';return '<h3>Sending now</h3><table>'+a.map(x=>'<tr><td>'+esc(x.room)+'</td><td>'+esc(x.name)+'</td><td>'+mb(x.done)+' of '+mb(x.size)+'</td><td><b>'+Math.floor(100*x.done/Math.max(1,x.size))+'%</b></td><td>'+(x.fin?'<span class=g>finished</span>':x.idle>60?'<span class=a>waiting '+x.idle+' s</span>':x.mbs+' MB/s')+'</td></tr>').join('')+'</table>'}
 function go(u){fetch(u).then(r=>r.json()).then(show)}function rm(p){fetch('/api/remove',{method:'POST',body:p}).then(r=>r.json()).then(show)}
 function stf(){fetch('/api/staff',{method:'POST',body:document.getElementById('sc').value}).then(r=>r.json()).then(show)}
-function show(j){document.getElementById('k').innerHTML='<p>Control centre: '+esc(j.push)+'</p>'+(j.staff?'':'<p>Staff code: <input id=sc type=password> <button onclick=stf()>Save</button></p>');
+function tidy(){if(!confirm('Rename the messy PKG names in the shared folders to "Title - Base/Patch/Backport/DLC vN - CUSA…"?'))return;fetch('/api/tidy',{method:'POST'}).then(r=>r.json()).then(j=>{show(j);alert(j.renamed.length?j.renamed.map(x=>x[0]+'  →  '+x[1]).join('\\n'):'Nothing to rename - all names are tidy.')})}
+var tov=null;function show(j){document.getElementById('k').innerHTML='<p>Control centre: '+esc(j.push)+'</p>'+(j.staff?'':'<p>Staff code: <input id=sc type=password> <button onclick=stf()>Save</button></p>');
+var to=document.getElementById('to'),here=j.folders.filter(f=>f.there),cur=to.value;to.innerHTML=here.length?here.map(f=>'<option>'+esc(f.path)+'</option>').join(''):'<option value="">(router drive not connected)</option>';if(cur)to.value=cur;
 document.getElementById('f').innerHTML='<h3>Folders</h3>'+j.folders.map(f=>'<div>'+esc(f.path)+(f.there?'':' <span class=e>(not connected - open smb://192.168.0.1 in Finder)</span>')+' <button onclick=\\'rm('+esc(JSON.stringify(f.path))+')\\'>remove</button></div>').join('')+'<p>Shared at '+j.ips.map(i=>esc(i.ip)).join(', ')+' port '+j.port+' &middot; sent '+j.servedMB+' MB &middot; checked '+esc(j.scanned)+'</p>'+dl(j.dl);
 var c={gd:'g',gp:'p',ac:'a'},n={gd:'Game',gp:'Patch',ac:'DLC'};document.getElementById('l').innerHTML='<h3>'+j.pkgs.length+' PKG files</h3><table>'+j.pkgs.map(p=>'<tr><td class='+(p.err?'e':c[p.cat]||'')+'>'+(p.err?'unreadable':n[p.cat]||esc(p.cat))+'</td><td>'+esc(p.title||p.name)+'</td><td>'+esc(p.tid)+'</td><td>'+esc(p.appver||p.ver)+'</td><td>FW '+esc(p.fw||'?')+'</td><td>'+(p.size/1073741824).toFixed(2)+' GB</td><td>'+esc(p.name)+'</td></tr>').join('')+'</table>'}
+var q=[],busy=false,rows=0;function add(files){for(const f of files){if(!/\\.pkg$/i.test(f.name)){note(f.name,'skipped - not a .pkg','e');continue}q.push(f)}next()}
+function note(n,t,c){var d=document.createElement('div');d.innerHTML=esc(n)+' - <span class='+(c||'')+'>'+esc(t)+'</span>';document.getElementById('up').appendChild(d);return d}
+function next(){if(busy||!q.length)return;busy=true;var f=q.shift(),id='u'+(rows++),d=note(f.name,'starting');d.innerHTML=esc(f.name)+' <span class=bar><i id='+id+'></i></span> <span id='+id+'t>0%</span>';
+var x=new XMLHttpRequest(),t0=Date.now();x.open('POST','/api/upload?name='+encodeURIComponent(f.name)+'&to='+encodeURIComponent(document.getElementById('to').value));
+x.upload.onprogress=e=>{if(!e.lengthComputable)return;var p=e.loaded/e.total,s=(Date.now()-t0)/1000;document.getElementById(id).style.width=(100*p)+'%';document.getElementById(id+'t').textContent=Math.floor(100*p)+'% · '+mb(e.loaded)+' of '+mb(e.total)+' · '+(e.loaded/1048576/Math.max(1,s)).toFixed(1)+' MB/s'+(p>=1?' · checking…':'')};
+x.onload=()=>{var j={};try{j=JSON.parse(x.responseText)}catch(e){}d.innerHTML=esc(f.name)+' → '+(j.ok?'<span class=g>'+esc(j.name)+(j.dup?' (already there - not copied again)':'')+'</span>':'<span class=e>'+esc(j.error||('failed '+x.status))+'</span>');busy=false;go('/api/list');next()};
+x.onerror=()=>{d.innerHTML=esc(f.name)+' → <span class=e>copy failed (is the server still running?)</span>';busy=false;next()};x.send(f)}
+var dz=document.getElementById('drop');['dragenter','dragover'].forEach(e=>document.addEventListener(e,v=>{v.preventDefault();dz.classList.add('on')}));['dragleave','drop'].forEach(e=>document.addEventListener(e,v=>{v.preventDefault();if(e=='drop'||!v.relatedTarget)dz.classList.remove('on')}));
+document.addEventListener('drop',v=>add(v.dataTransfer.files));document.getElementById('pf').onchange=v=>{add(v.target.files);v.target.value=''};
+window.onbeforeunload=()=>busy||q.length?'Copies are still running':undefined;
 function lv(){fetch('/api/live').then(r=>r.json()).then(j=>{document.getElementById('g').textContent=j.log.join('\\n')})}
 go('/api/list');setInterval(()=>go('/api/list'),5000);lv();setInterval(lv,5000)</script>"""
 
@@ -338,6 +414,7 @@ class H(BaseHTTPRequestHandler):
         if path.startswith('/f/'): return self.file(seg)
         if path.startswith('/j/'): return self.manifest(seg)
         if self.client_address[0] not in ('127.0.0.1', '::1'): return self.send(403, 'text/plain', b'this Mac only')
+        if path.startswith('/api/upload') and self.command == 'POST': return self.upload()
         body = ''
         if self.command == 'POST':
             n = int(self.headers.get('Content-Length') or 0)
@@ -352,6 +429,7 @@ class H(BaseHTTPRequestHandler):
                 os.chmod(STAFF, 0o600); push_now()
             return self.sj(list_json())
         if route == '/api/live': return self.sj(live_json())
+        if route == '/api/tidy' and self.command == 'POST': return self.sj(dict(list_json(), renamed=tidy()))
         if route == '/api/list': return self.sj(list_json())
         if route == '/api/scan': scan(); return self.sj(list_json())
         if route in ('/api/pick', '/api/add', '/api/remove'):
@@ -363,6 +441,46 @@ class H(BaseHTTPRequestHandler):
             return self.sj(list_json())
         if route in ('/', '/index.html'): return self.send(200, 'text/html; charset=utf-8', PAGE.encode())
         self.send(404, 'text/plain', b'not found')
+
+    def upload(self):   # 1.6-mac: a PKG dropped on the page -> the router drive, named from what's inside
+        global uploading
+        qs = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+        orig = os.path.basename(qs.get('name', [''])[0]) or 'upload.pkg'; dest = qs.get('to', [''])[0]
+        if dest not in folders: dest = next((f for f in folders if os.path.isdir(f)), '')
+        if not dest or not os.path.isdir(dest): return self.sj({'ok': False, 'error': 'the router drive is not connected - open smb://192.168.0.1 in Finder'})
+        try: n = int(self.headers.get('Content-Length') or 0)
+        except ValueError: n = 0
+        if n <= 0: return self.sj({'ok': False, 'error': 'empty file'})
+        tmp = os.path.join(dest, '.r2up-%s.part' % os.urandom(4).hex()); got = 0; t0 = time.time()
+        with L: uploading += 1
+        log('copying %s (%s) to %s' % (orig, mb(n), dest))
+        try:
+            with open(tmp, 'wb') as f:
+                while got < n:
+                    b = self.rfile.read(min(1 << 20, n - got))
+                    if not b: break
+                    f.write(b); got += len(b)
+        except OSError as e:
+            got = -1; err = str(e)
+        finally:
+            with L: uploading -= 1
+        if got != n:
+            try: os.remove(tmp)
+            except OSError: pass
+            log('copy of %s stopped (%s)' % (orig, err if got < 0 else '%s of %s' % (mb(got), mb(n))))
+            return self.sj({'ok': False, 'error': 'copy stopped' + (': ' + err if got < 0 else ' at %s of %s' % (mb(got), mb(n)))})
+        k = read_pkg(tmp)
+        if k['err']:
+            try: os.remove(tmp)
+            except OSError: pass
+            return self.sj({'ok': False, 'error': '%s is not a PS4 package (%s) - not kept' % (orig, k['err'])})
+        name, same = free_name(dest, nice_name(k, orig), n)
+        if same:
+            os.remove(tmp); log('%s is already on the drive as %s - copy dropped' % (orig, name))
+            return self.sj({'ok': True, 'name': name, 'dup': True})
+        os.rename(tmp, os.path.join(dest, name)); secs = max(1, time.time() - t0)
+        log('copied %s as %s (%s in %s, %.1f MB/s)' % (orig, name, mb(n), dur(secs), n / secs / 1048576)); scan(quiet=True)
+        return self.sj({'ok': True, 'name': name})
 
     def manifest(self, seg):   # "", "j", token, "<id>.json"
         p = self.find(seg[3].replace('.json', '')) if len(seg) >= 4 and seg[2] == TOKEN else None
