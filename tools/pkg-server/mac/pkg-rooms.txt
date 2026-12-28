@@ -1,0 +1,3 @@
+# PS4 address  room  (so the log says the room's name instead of the address; fill in the others as they show up)
+192.168.0.106 Scarlett
+192.168.0.201 Vale

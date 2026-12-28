@@ -1,0 +1,14 @@
+# Round2 PKG server – Mac version
+
+Same job as the Windows `Round2-PKG-Server.ps1` 1.5, for the owner's MacBook (29 Dec 2026). The D-Link router's own HTTP File
+Service is broken (port 8021 refuses connections, firmware 1.07R), so the Mac reads the PKGs from the router drive over Samba
+(`/Volumes/share/sda1`) and shares them with the PS4s. Same links (`/f/<code>/<id>/<name>`, `/j/<code>/<id>.json`), same
+engine report (`pkglap`), so the control centre and the PS4 helper need no change.
+
+- Start: double-click **Start Round2 PKG server.command** (it connects the router drive if it isn't yet). First start: allow
+  incoming connections for python3 if macOS asks, and paste the staff code on the page that opens (http://localhost:8890/).
+- Keep the Terminal window open, the Mac on power and the lid open while PS4s install. It runs `caffeinate` while downloads run
+  and 30 min after.
+- Files next to the script: `pkg-folders.txt` (folders shared, default the router drive), `pkg-token.txt` (secret link code),
+  `pkg-staff.txt` (staff code, only on this Mac), `pkg-rooms.txt` (PS4 address → room for the log).
+- New PKGs on the drive show up by themselves within 2 minutes.
