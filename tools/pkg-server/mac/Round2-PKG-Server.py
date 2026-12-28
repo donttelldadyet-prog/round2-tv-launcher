@@ -17,7 +17,7 @@
 import hashlib, json, os, re, socket, struct, subprocess, sys, tempfile, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.6.1-mac'
+VERSION = '1.6.2-mac'
 PORT = 8890
 ENGINE = 'https://round2-book.donttelldadyet.workers.dev/gm'
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -61,6 +61,27 @@ def load_rooms():
     for l in read_text(ROOMSF).splitlines():
         a = l.replace('=', ' ').split()
         if len(a) >= 2 and not l.lstrip().startswith('#'): rooms[a[0]] = a[1]
+
+
+def room_label(ip):   # 1.6.2 (owner 4:01am: room name before the address) "Vale (192.168.0.242)"
+    r = rooms.get(ip)
+    return '%s (%s)' % (r, ip) if r else ip
+
+
+def learn_rooms():   # 1.6.2: each PS4's address from the engine (its own reports), every 10 min - no list to keep by hand
+    st = read_text(STAFF)
+    if not st: return
+    with tempfile.NamedTemporaryFile('w', delete=False, suffix='.txt', encoding='utf-8') as t: t.write(st); sp = t.name
+    try:
+        out = subprocess.run(['curl', '-s', '-m', '30', '--data-urlencode', 'staff@' + sp, '--data-urlencode', 'action=ps4list', ENGINE], capture_output=True, text=True, timeout=45).stdout
+        j = json.loads(out or '{}')
+        for p in j.get('list') or []:
+            ip, rm = ((p.get('wifi') or {}).get('ip') or ''), p.get('room') or ''
+            if ip and rm: rooms[ip] = rm[:1].upper() + rm[1:]
+    except Exception: pass
+    finally:
+        try: os.unlink(sp)
+        except OSError: pass
 
 
 def load_folders():
@@ -306,7 +327,9 @@ _last_pushed, _last_push_at = '', 0.0
 
 def pusher():
     global push_note, _last_pushed, _last_push_at
+    learned = 0.0
     while True:
+        if time.time() - learned > 600: learned = time.time(); learn_rooms()
         try:
             st, js = read_text(STAFF), push_json()
             if not st: push_note = 'add the staff code on this page so the control centre sees your files'
@@ -523,7 +546,7 @@ class H(BaseHTTPRequestHandler):
         with L:
             active += 1; last_dl = time.time()
             x = xf.get(key)
-            if not x or x.fin: x = xf[key] = Xfer(who, rooms.get(who, who), p['name'], size); fresh = True
+            if not x or x.fin: x = xf[key] = Xfer(who, room_label(who), p['name'], size); fresh = True
             x.conns += 1
         if fresh: log('%s started %s (%s)%s' % (x.room, p['name'], mb(size), ' - from %s' % mb(a) if a else ''))
         pos = a
