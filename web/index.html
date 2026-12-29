@@ -1842,7 +1842,7 @@ window.R2_TV = {
   }
 
   /* Options: what guests change on top, staff things in one "Staff tools" page (it scrolls if long) */
-  var inTools = false, inAdv = false;   /* Staff tools › Advanced (owner, 2 Nov): AirPlay receiver + Diagnostics, kept one step away */
+  var inTools = false, inAdv = false, rcPairing = false;   /* Staff tools › Advanced (owner, 2 Nov): AirPlay receiver + Diagnostics, kept one step away */
   function aHomeSwitchable() { try { return window.R2Android.homeGuardSwitchable && window.R2Android.homeGuardSwitchable() === '1'; } catch (e) { return false; } }
   function aHomeState() { try { return window.R2Android.homeHelper(); } catch (e) { return 'off'; } }
   /* Staff tools › Updates from the control centre (owner, 2 Nov): ALLOWED (default) lets the owner press Update now
@@ -1868,6 +1868,7 @@ window.R2_TV = {
       { act: 'lgPower', label: 'Open when TV turns on', hint: '\u2039 ' + (LGRoot.state.poweron ? 'ON' : 'OFF') + ' \u203A' },
       { act: 'lgHome', label: 'Home button', hint: '\u2039 ' + (LGRoot.state.home ? 'OPENS ROUND2' : 'LG HOME') + ' \u203A' },
       { act: 'lgSaver', label: 'TV screensaver on the menu', hint: '\u2039 ' + (LGRoot.state.saverblock ? 'OFF (KEPT AWAY)' : 'ON (TV DECIDES)') + ' \u203A' },
+      { act: 'lgRepair', label: 'Re-pair Magic Remote', hint: (rcPairing ? 'WORKING\u2026' : 'NO IR NEEDED') + ' \u203A' },
       { act: 'adv', label: 'Advanced (owner only)', hint: 'AIRPLAY \u00B7 LOGS \u203A' }
     ] : []).concat(window.R2Android && window.R2Android.openHomeHelper ? [
       { act: 'aHome', label: 'Home button', hint: aHomeSwitchable() ? '\u2039 ' + (aHomeState() === 'on' ? 'OPENS ROUND2' : 'TV HOME') + ' \u203A' : ({ on: 'OPENS ROUND2', watch: 'OPENS ROUND2', paused: 'PAUSED 5 MIN' }[aHomeState()] || 'OFF \u00B7 SWITCH ON') + ' \u203A' }
@@ -2038,6 +2039,25 @@ window.R2_TV = {
       else try { window.R2Android.setRemoteUpd(ro); } catch (e) {}
       Sfx.play('move');
       toast(ro ? 'The owner can update this TV from the control centre (never during a session).' : 'This TV only updates from here (Update app).');
+    }
+    else if (act === 'lgRepair') {
+      /* owner, 30 Dec 2am: Vale's IR receiver is broken, so LG's normal pairing (point + press the wheel) can't work.
+         The helper pairs the remote over Bluetooth instead (round2d.sh rcpair). Staff hold Home + Settings 5 s until the
+         remote blinks, then press the wheel every 2 s; the progress shows here. Works from the LG ThinQ phone app too. */
+      if (rcPairing) { toast('Already re-pairing \u2013 keep pressing the remote\u2019s wheel every 2 seconds.', 6000); return; }
+      rcPairing = true; Sfx.play('ok');
+      toast('Hold HOME + SETTINGS on the Magic Remote for 5 seconds until it blinks, then press the WHEEL every 2 seconds.', 15000);
+      LGRoot.exec('sh /var/lib/webosbrew/round2/round2d.sh rcpair', function () {});
+      var rcLast = '', rcT0 = Date.now();
+      (function rcPoll() {
+        LGRoot.exec('tail -n 1 /var/lib/webosbrew/round2/rcpair.txt 2>/dev/null', function (out) {
+          var line = String(out || '').trim();
+          if (line && line !== rcLast) { rcLast = line; toast(line, /^(DONE|FAILED)/.test(line) ? 12000 : 15000); }
+          if (/^(DONE|FAILED)/.test(line) || Date.now() - rcT0 > 200000) { rcPairing = false; if (mode === 'settings') openSettings(setSel); return; }
+          setTimeout(rcPoll, 2000);
+        });
+      })();
+      if (mode === 'settings') openSettings(setSel);
     }
     else if (act === 'lgSaver' || act === 'aSaver') {
       var sv = act === 'lgSaver' ? !LGRoot.state.saverblock : !aSaverOn();
@@ -2216,6 +2236,8 @@ window.R2_TV = {
       lgIp(function () { toast(room.name + ' \u00B7 ' + tvInfo() + (window.r2FrontLog ? '\nLast apps: ' + window.r2FrontLog.join(' \u203A ') : ''), 9000); });
     } else if (k === 'ok' && act === 'about') {
       toast(room.name + ' \u00B7 ' + tvInfo() + (window.r2FrontLog ? '\nLast apps: ' + window.r2FrontLog.join(' \u203A ') : (Device.kind() === 'webos' ? '\nLast apps: none seen (app watch not allowed?)' : '')), 9000);
+    } else if (act === 'lgRepair' && (k === 'left' || k === 'right')) {   /* only OK starts a re-pair */
+      if (k === 'left') { Sfx.play('back'); closeSettings(); }
     } else if (k === 'left' || k === 'right') {
       if (!changeSetting(act, k === 'left' ? -1 : 1) && k === 'left') { Sfx.play('back'); closeSettings(); }
       else if (k === 'right' && act === 'walls') { Sfx.play('ok'); openWalls(); }

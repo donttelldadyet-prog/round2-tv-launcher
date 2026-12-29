@@ -669,6 +669,35 @@ case "$1" in
   ack) K=""; curl -s -m 10 -o /dev/null https://hook.eu1.make.com/ 2>/dev/null || K="-k"; food_ack; exit 0 ;;
   msgack) msg_ack "$2"; exit 0 ;;
   msgpage) msg_alert "$2"; exit 0 ;;   # NEXT pressed on a message pop-up
+  rcpair)   # owner, 30 Dec 2am: Staff tools › "Re-pair Magic Remote" – the recipe that fixed Vale with NO IR (its IR receiver is broken):
+            # Bluetooth scan → find "LGE MR…" → pair → connect as input → check. Staff hold Home + Settings 5 s, then press the wheel.
+            # Progress lines in $CFG/rcpair.txt (the menu shows the last one); one run at a time, ~2 min at most.
+    P_="$CFG/rcpair.txt"
+    if [ -f "$CFG/rcpair.pid" ] && kill -0 "$(cat "$CFG/rcpair.pid")" 2>/dev/null; then echo "Already running" >> "$P_"; exit 0; fi
+    ( echo $$ > "$CFG/rcpair.pid"; : > "$P_"; BT=luna://com.webos.service.bluetooth2
+      say() { echo "$1" >> "$P_"; log "re-pair remote: $1"; }
+      say "Looking for the remote – hold Home + Settings 5 s, then press the wheel every 2 s"
+      luna-send -n 1 -w 8000 "$BT/adapter/startDiscovery" '{}' >/dev/null 2>&1
+      a_=""; t0_=$(date +%s)
+      while [ -z "$a_" ] && [ $(( $(date +%s) - t0_ )) -lt 75 ]; do
+        sleep 4
+        a_=$(luna-send -n 1 -w 8000 "$BT/device/getStatus" '{}' 2>/dev/null | tr '{' '\n' | grep -E '"name":"(LGE MR|LG MR|LG Magic|MR[0-9])' | sed -n 's/.*"address":"\([0-9a-fA-F:]\{17\}\)".*/\1/p' | head -n 1)
+      done
+      if [ -z "$a_" ]; then say "FAILED: no Magic Remote found. Hold Home + Settings until it blinks, press the wheel, try again"; rm -f "$CFG/rcpair.pid"; exit 0; fi
+      say "Found the remote ($a_) – pairing, keep pressing the wheel"
+      ok_=""
+      for try_ in 1 2; do
+        luna-send -n 2 -w 40000 "$BT/adapter/pair" "{\"address\":\"$a_\",\"subscribe\":true}" >/dev/null 2>&1
+        luna-send -n 1 -w 15000 "$BT/hid/connect" "{\"address\":\"$a_\"}" >/dev/null 2>&1
+        sleep 2
+        case "$(luna-send -n 1 -w 8000 luna://com.webos.service.mrcu/getConnectionStatus '{}' 2>/dev/null | tr -d ' \n')" in
+          *'"connected":true'*) ok_=1; break ;;
+        esac
+        say "Not connected yet – trying again ($try_ of 2), keep pressing the wheel"
+      done
+      if [ -n "$ok_" ]; then say "DONE: the Magic Remote is connected"; else say "FAILED: paired but not connected. Hold Home + Settings again and retry"; fi
+      rm -f "$CFG/rcpair.pid" ) </dev/null >/dev/null 2>&1 &
+    ;;
   resend)   # the menu just started (fresh start after a long film, or boot): anything handed to it in the last moments is shown again (5 Nov)
     [ -f "$CFG/food.pending" ] && menu_front && { menu_card "$(cat "$CFG/food.pending")"; date +%s > "$CFG/food.last"; log "resend: Loot dropped back on the menu"; }
     if [ -f "$CFG/msg.cur" ]; then
