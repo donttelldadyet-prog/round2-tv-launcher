@@ -508,7 +508,9 @@ status_report() {   # the Diagnostics screen's checks, as text (sent with the "l
   for f_ in /mnt/lg/cmn_data/mrcu/mrcu1.info /mnt/lg/cmn_data/mrcu/mrcu2.info /mnt/lg/cmn_data/btsvc/mrcu1.info /mnt/lg/cmn_data/mrcu/paircheck.txt /mnt/lg/cmn_data/mrcu/mrcu_info /mnt/lg/cmn_data/mrcu/srcu.info /mnt/lg/cmn_data/mrcu/reset /mnt/lg/cmn_data/mrcu/common.json /var/btsvc/block_mrcu_pairing /mnt/lg/cmn_data/mrcu/dev_info_failed.txt; do
     [ -f "$f_" ] && echo "  -- $f_ ($(wc -c < "$f_") bytes): $(head -c 700 "$f_" | tr -c '[:print:]' '.' )"
   done
-  for f_ in /mnt/lg/cmn_data/mrcu/pairing_history /mnt/lg/cmn_data/mrcu/mrcu1.scd /mnt/lg/cmn_data/mrcu/mrcu.liq; do [ -f "$f_" ] && echo "  -- $f_ hex: $(od -An -tx1 "$f_" 2>/dev/null | head -n 12 | tr -s ' \n' ' ')"; done
+  echo "  -- pairing history (text):"; tail -n 12 /mnt/lg/cmn_data/mrcu/pairing_history 2>/dev/null | sed 's/^/    /'
+  echo "  -- low signal: $(cat /mnt/lg/cmn_data/mrcu/lowsignalstrength.info 2>/dev/null | tr -c '[:print:]' '.')"
+  for f_ in /mnt/lg/cmn_data/mrcu/*.dcd; do [ -f "$f_" ] && echo "  -- ${f_##*/}: $(od -An -tx1 "$f_" 2>/dev/null | head -n 4 | tr -s ' \n' ' ')"; done
   echo "  files naming the MR23 address: $(grep -rlE '4d:61:0b|4D:61:0B|4d610b' /mnt/lg/cmn_data/mrcu /mnt/lg/cmn_data/btsvc /var/lib/bluetooth 2>/dev/null | head -n 8 | tr '\n' ' ')"
   # (30 Dec: searching LG's own app files for the pairing call took ~2 min and found nothing – removed, keep this log quick)
 }
