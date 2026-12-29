@@ -498,15 +498,18 @@ status_report() {   # the Diagnostics screen's checks, as text (sent with the "l
   # 30 Dec 1am: the text stored right around each "startPairing" inside the service (its setting names usually sit there),
   # file paths / debug switches it reads, and how LG's remote/setup apps call it (fixed-text search in a few folders only)
   for b in /usr/sbin/lginput2; do [ -f "$b" ] && {
-    for o in $(grep -aob 'startPairing' "$b" 2>/dev/null | cut -d: -f1 | head -n 6); do
-      st_=$(( o > 1500 ? o - 1500 : 0 ))
-      echo "  around startPairing @$o: $(dd if="$b" bs=1 skip=$st_ count=3000 2>/dev/null | tr -c '[:print:]' '\n' | grep -E '^.{3,60}$' | tr '\n' '|' | cut -c1-1500)"
-    done
     echo "  paths/switches: $(grep -aoE '/(tmp|var|mnt|etc|home)/[A-Za-z0-9_./-]{3,60}|[A-Za-z_]*[Ff]ake[A-Za-z_]*' "$b" 2>/dev/null | sort -u | head -n 60 | tr '\n' ' ' | cut -c1-2500)"; }; done
   for d in /usr/palm/applications/*emote* /usr/palm/applications/*irstuse* /usr/palm/applications/*airing* /usr/palm/applications/*agic*; do
     [ -d "$d" ] || continue
     for f_ in $(grep -rlF 'startPairing' "$d" 2>/dev/null | head -n 3); do echo "  $f_:"; grep -oE '.{0,200}startPairing.{0,300}' "$f_" 2>/dev/null | head -n 3 | cut -c1-520 | sed 's/^/    /'; done
   done
+  # 30 Dec 1:20am: the Magic Remote service keeps its paired remote in files – show them (small text files, read only)
+  echo "== Magic Remote files"; ls -la /mnt/lg/cmn_data/mrcu /mnt/lg/cmn_data/btsvc /var/btsvc 2>&1 | head -n 70 | sed 's/^/  /'
+  for f_ in /mnt/lg/cmn_data/mrcu/mrcu1.info /mnt/lg/cmn_data/mrcu/mrcu2.info /mnt/lg/cmn_data/btsvc/mrcu1.info /mnt/lg/cmn_data/mrcu/paircheck.txt /mnt/lg/cmn_data/mrcu/mrcu_info /mnt/lg/cmn_data/mrcu/srcu.info /mnt/lg/cmn_data/mrcu/reset /mnt/lg/cmn_data/mrcu/common.json /var/btsvc/block_mrcu_pairing /mnt/lg/cmn_data/mrcu/dev_info_failed.txt; do
+    [ -f "$f_" ] && echo "  -- $f_ ($(wc -c < "$f_") bytes): $(head -c 700 "$f_" | tr -c '[:print:]' '.' )"
+  done
+  for f_ in /mnt/lg/cmn_data/mrcu/pairing_history /mnt/lg/cmn_data/mrcu/mrcu1.scd /mnt/lg/cmn_data/mrcu/mrcu.liq; do [ -f "$f_" ] && echo "  -- $f_ hex: $(od -An -tx1 "$f_" 2>/dev/null | head -n 12 | tr -s ' \n' ' ')"; done
+  echo "  files naming the MR23 address: $(grep -rlE '4d:61:0b|4D:61:0B|4d610b' /mnt/lg/cmn_data/mrcu /mnt/lg/cmn_data/btsvc /var/lib/bluetooth 2>/dev/null | head -n 8 | tr '\n' ' ')"
   # (30 Dec: searching LG's own app files for the pairing call took ~2 min and found nothing – removed, keep this log quick)
 }
 cmd_poll() {   # every 20 s: anything from the control centre?
