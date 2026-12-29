@@ -547,6 +547,24 @@ cmd_poll() {   # every 20 s: anything from the control centre?
       [ -n "$rp_" ] || rp_='{}'; case "$rp_" in *[!a-zA-Z0-9:{}\',.\ _-]*) log "rcu refused: bad payload"; return 0 ;; esac
       rp_=$(printf '%s' "$rp_" | tr "'" '"')   # the payload travels with ' for " (a " would end the command's field)
       rn_=${rn_:-1}; [ "$rn_" -ge 1 ] 2>/dev/null && [ "$rn_" -le 6 ] || rn_=1
+      if [ "${rm_#/}" = findkeys ]; then   # 30 Dec 1:35am: find startPairing's setting by trying every word in the service (background, ≤12 min)
+        ( fk_=$CFG/findkeys.txt; : > "$fk_"; t0_=$(date +%s); n_=0
+          for v_ in true 1 '"ble"' '"BLE"' '"mrcu"'; do
+            for w_ in $(grep -aoE '[a-z][a-zA-Z]{2,24}' /usr/sbin/lginput2 2>/dev/null | sort -u); do
+              [ $(( $(date +%s) - t0_ )) -lt 720 ] || break 2
+              for mt_ in startPairing test/startPairing; do
+                r_=$(luna-send -n 1 -w 2000 "luna://com.webos.service.mrcu/$mt_" "{\"$w_\":$v_}" 2>&1 | tr '\n' ' ' | tr -s ' '); n_=$((n_+1))
+                case "$r_" in *'Invalid Parameter'*|'') ;; *) echo "$mt_ {\"$w_\":$v_} -> $(printf '%s' "$r_" | cut -c1-200)" >> "$fk_";; esac
+              done
+              [ "$(wc -l < "$fk_")" -ge 8 ] && break 2
+            done
+          done
+          printf '%s\n' "===== MAGIC REMOTE CALL $(date '+%d/%m %H:%M:%S') findkeys: $n_ tries in $(( $(date +%s) - t0_ )) s, accepted:" "$(cat "$fk_")" | awk '{gsub(/\\/,"\\\\"); gsub(/"/,"\\\""); gsub(/[\001-\037]/," "); printf "%s\\n", $0}' > "$CFG/rcu.tmp"
+          { printf '{"t":{".sv":"timestamp"},"v":"%s","log":"' "$(app_ver)"; cat "$CFG/rcu.tmp"; printf '"}'; } > "$CFG/rcu.json"
+          curl -s -m 20 $K -X PUT -H 'Content-Type: application/json' --data-binary @"$CFG/rcu.json" "$FB/r2/$2/$1/diag.json" >/dev/null 2>&1
+          rm -f "$CFG/rcu.tmp" "$CFG/rcu.json" ) </dev/null >/dev/null 2>&1 &
+        log "rcu findkeys started"; return 0
+      fi
       svc_=com.webos.service.mrcu; mm_=${rm_#/}; case "$mm_" in bluetooth/*) svc_=com.webos.service.bluetooth2; mm_=${mm_#bluetooth/};; esac   # 30 Dec: Bluetooth too
       ( out=$(luna-send -n "$rn_" -w 90000 "luna://$svc_/$mm_" "$rp_" 2>&1 | sed 's/"scanRecord":\[[0-9, ]*\]//g; s/"data":\[[0-9, ]*\]//g' | head -c 40000)   # 30 Dec: one line per reply, long byte lists dropped – a Bluetooth device list was cut at 6,000
         log "rcu ${rm_#/} $rp_ -> $(printf '%s' "$out" | tr '\n' ' ' | tr -s ' ' | cut -c1-300)"
