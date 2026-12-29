@@ -341,3 +341,15 @@ the menu's own getAppInfo check didn't see it on this webOS – 1.0.293 also che
 Also seen: our helper deletes Homebrew's `webosbrew_failsafe` flag while the boot scripts run (it logs "Homebrew was in
 failsafe mode" on normal boots) – to look at.
 
+
+## Vale (LG) – Magic Remote can't pair: the TV's IR receiver is broken (29–30 Dec 2026)
+- LG pairs a Magic Remote only after the TV gets the remote's IR signal, so with a dead IR receiver the normal wheel press does nothing.
+- Found on Vale (webOS 10.3.2) via helper 1.0.294–1.0.298 (read-only probe in the remote log + guarded `rcu` call, engine staff
+  `tvlog` with `rcu`=method, `p`=payload with ' for ", `n`=replies): the Magic Remote service is `com.webos.service.mrcu`
+  (/usr/sbin/lginput2). `isPaired` / `getConnectionStatus` → **Not Paired**, not connected. `test/getAdapterStatus` → Bluetooth
+  powered, pairable, discoverable, discovering. `startPairing` and `test/startPairing` answer **"Invalid Parameter"** with `{}`,
+  `{"subscribe":true}`, `{"type":"ble"}`, `{"deviceType":"mrcu"}`; `test/startDiscovery {}` is accepted but the MR23GA (owner held
+  Home+Settings, pressed the wheel) did not pair. LG's own apps don't contain the literal call (search removed in 1.0.299 – took 2 min
+  and held the helper; a log request must stay quick).
+- Lesson: never put a whole-filesystem search in the log request – it runs inside the helper loop (Vale needed 2 wall restarts).
+- Real fix: replace the TV's IR receiver board (small board with the power button/LED). Until then the ThinQ app or a USB/BT keyboard.

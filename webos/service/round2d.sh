@@ -491,11 +491,7 @@ status_report() {   # the Diagnostics screen's checks, as text (sent with the "l
   echo "  Bluetooth devices: $(ls /var/lib/bluetooth/*/ 2>/dev/null | tr '\n' ' ' | cut -c1-300)"
   # 29 Dec: startPairing / test/startPairing answer "Invalid Parameter" – the setting names they take, from the service's own words
   for b in /usr/sbin/lginput2; do [ -f "$b" ] && echo "  setting words in $b: $(grep -aoE '"?[a-z][a-zA-Z0-9_]{2,28}"?' "$b" 2>/dev/null | tr -d '"' | grep -E '[Pp]air|[Aa]ddr|[Mm]ac|[Tt]ype|[Mm]ode|[Tt]ime|[Rr]emote|[Dd]evice|[Hh]id|[Dd]iscover|[Ss]can|[Bb]le|rcu|[Rr]emocon|[Ii]nternal|[Aa]uto' | sort -u | head -n 260 | tr '\n' ' ' | cut -c1-5000)"; done
-  # how LG's own apps call it (the remote guide app opens on Vale). 30 Dec: a regex over every app file hung the helper for
-  # minutes – now a fast fixed-text search for the files first, then the words around the call in those few files only
-  fl_=$(grep -rlF 'mrcu/startPairing' /usr/palm/applications /usr/palm/services 2>/dev/null | head -n 4)
-  echo "  LG apps calling Magic Remote pairing: $(echo $fl_)"
-  for f_ in $fl_; do grep -oE '.{0,160}mrcu/startPairing.{0,260}' "$f_" 2>/dev/null | head -n 3 | cut -c1-440 | sed 's/^/    /'; done
+  # (30 Dec: searching LG's own app files for the pairing call took ~2 min and found nothing – removed, keep this log quick)
 }
 cmd_poll() {   # every 20 s: anything from the control centre?
   now=$(date +%s); l=$(cat "$CFG/cmd.last" 2>/dev/null || echo 0)
