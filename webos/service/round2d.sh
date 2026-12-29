@@ -477,6 +477,17 @@ status_report() {   # the Diagnostics screen's checks, as text (sent with the "l
     [ -e "$d" ] && echo "  $d: $(grep -o '"\(title\|vendor\|version\|appDescription\)" *: *"[^"]*"' "$d/appinfo.json" 2>/dev/null | tr '\n' ' ' | cut -c1-220) $( [ -f "$d/round2-adfree.txt" ] && echo '[Round2 kit]')"; done
   echo "  launch info: $(luna-send -n 1 luna://com.webos.applicationManager/getAppInfo '{"id":"youtube.leanback.v4"}' 2>/dev/null | grep -o '"\(title\|vendor\|version\|folderPath\|returnValue\|errorText\)":[^,]*' | tr '\n' ' ' | cut -c1-300)"
   echo "== other apps from Homebrew: $(ls /media/developer/apps/usr/palm/applications 2>/dev/null | tr '\n' ' ' | cut -c1-400)"
+  # owner, 29 Dec: Vale's IR receiver is broken, so its Magic Remote can't be paired the normal way (pairing needs IR).
+  # READ-ONLY probe: which system services handle the Magic Remote / Bluetooth, and what calls they offer. Nothing is called.
+  echo "== Magic Remote / Bluetooth services (read-only)"
+  for f in /usr/share/luna-service2/services.d/* /usr/share/dbus-1/system-services/*; do
+    case "${f##*/}" in *mrcu*|*emote*|*luetooth*|*btservice*|*agic*|*rcu*) echo "  service: ${f##*/} · $(grep -h -m1 '^Exec' "$f" 2>/dev/null | cut -c1-140)";; esac
+  done
+  echo "  allowed calls: $(grep -rhoa 'com\.webos\.service\.\(mrcu\|bluetooth2\|bluetooth\|btcontroller\|rcu\)[a-zA-Z0-9_./*-]*' /usr/share/luna-service2 2>/dev/null | sort -u | tr '\n' ' ' | cut -c1-1800)"
+  for b in $(grep -h -m1 '^Exec' /usr/share/luna-service2/services.d/*mrcu* 2>/dev/null | sed 's/^Exec=//; s/ .*//' | sort -u); do
+    [ -f "$b" ] && echo "  pairing words in $b: $(grep -aoE '/?[A-Za-z]*([Pp]air|[Rr]egist)[A-Za-z/]*' "$b" 2>/dev/null | sort -u | head -n 40 | tr '\n' ' ' | cut -c1-900)"
+  done
+  echo "  Bluetooth devices: $(ls /var/lib/bluetooth/*/ 2>/dev/null | tr '\n' ' ' | cut -c1-300)"
 }
 cmd_poll() {   # every 20 s: anything from the control centre?
   now=$(date +%s); l=$(cat "$CFG/cmd.last" 2>/dev/null || echo 0)
