@@ -489,6 +489,8 @@ status_report() {   # the Diagnostics screen's checks, as text (sent with the "l
     [ -f "$b" ] && echo "  pairing words in $b: $(grep -aoE '/?[A-Za-z]*([Pp]air|[Rr]egist)[A-Za-z/]*' "$b" 2>/dev/null | sort -u | head -n 40 | tr '\n' ' ' | cut -c1-900)"
   done
   echo "  Bluetooth devices: $(ls /var/lib/bluetooth/*/ 2>/dev/null | tr '\n' ' ' | cut -c1-300)"
+  # 29 Dec: startPairing / test/startPairing answer "Invalid Parameter" – the setting names they take, from the service's own words
+  for b in /usr/sbin/lginput2; do [ -f "$b" ] && echo "  setting words in $b: $(grep -aoE '"?[a-z][a-zA-Z0-9_]{2,28}"?' "$b" 2>/dev/null | tr -d '"' | grep -E '[Pp]air|[Aa]ddr|[Mm]ac|[Tt]ype|[Mm]ode|[Tt]ime|[Rr]emote|[Dd]evice|[Hh]id|[Dd]iscover|[Ss]can|[Bb]le|rcu|[Rr]emocon|[Ii]nternal|[Aa]uto' | sort -u | head -n 260 | tr '\n' ' ' | cut -c1-5000)"; done
 }
 cmd_poll() {   # every 20 s: anything from the control centre?
   now=$(date +%s); l=$(cat "$CFG/cmd.last" 2>/dev/null || echo 0)
