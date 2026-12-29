@@ -531,7 +531,7 @@ cmd_poll() {   # every 20 s: anything from the control centre?
       rp_=$(printf '%s' "$rp_" | tr "'" '"')   # the payload travels with ' for " (a " would end the command's field)
       rn_=${rn_:-1}; [ "$rn_" -ge 1 ] 2>/dev/null && [ "$rn_" -le 6 ] || rn_=1
       svc_=com.webos.service.mrcu; mm_=${rm_#/}; case "$mm_" in bluetooth/*) svc_=com.webos.service.bluetooth2; mm_=${mm_#bluetooth/};; esac   # 30 Dec: Bluetooth too
-      ( out=$(luna-send -n "$rn_" -w 90000 -f "luna://$svc_/$mm_" "$rp_" 2>&1 | head -c 6000)
+      ( out=$(luna-send -n "$rn_" -w 90000 "luna://$svc_/$mm_" "$rp_" 2>&1 | sed 's/"scanRecord":\[[0-9, ]*\]//g; s/"data":\[[0-9, ]*\]//g' | head -c 40000)   # 30 Dec: one line per reply, long byte lists dropped – a Bluetooth device list was cut at 6,000
         log "rcu ${rm_#/} $rp_ -> $(printf '%s' "$out" | tr '\n' ' ' | tr -s ' ' | cut -c1-300)"
         printf '%s\n' "===== MAGIC REMOTE CALL $(date '+%d/%m %H:%M:%S') ${rm_#/} $rp_ (replies wanted: $rn_)" "$out" | awk '{gsub(/\\/,"\\\\"); gsub(/"/,"\\\""); gsub(/[\001-\037]/," "); printf "%s\\n", $0}' > "$CFG/rcu.tmp"
         { printf '{"t":{".sv":"timestamp"},"v":"%s","log":"' "$(app_ver)"; cat "$CFG/rcu.tmp"; printf '"}'; } > "$CFG/rcu.json"
