@@ -495,6 +495,18 @@ status_report() {   # the Diagnostics screen's checks, as text (sent with the "l
   for b in /usr/sbin/lginput2; do [ -f "$b" ] && {
     echo "  JSON rules in $b:"; grep -aoE '\{ *"(type|properties|required|additionalProperties)"[^\x00]{0,700}' "$b" 2>/dev/null | grep -i 'propert' | head -n 40 | cut -c1-700 | sed 's/^/    /'
     echo "  words h-z: $(grep -aoE '"?[h-z][a-zA-Z0-9_]{2,28}"?' "$b" 2>/dev/null | tr -d '"' | grep -E '[Pp]air|[Aa]ddr|[Tt]ype|[Mm]ode|[Tt]ime|[Rr]emote|[Dd]evice|[Dd]iscover|[Ss]can|[Bb]le|[Ii]nternal|[Aa]uto|[Ss]tep|[Ff]orce|[Ff]ake' | sort -u | head -n 220 | tr '\n' ' ' | cut -c1-4000)"; }; done
+  # 30 Dec 1am: the text stored right around each "startPairing" inside the service (its setting names usually sit there),
+  # file paths / debug switches it reads, and how LG's remote/setup apps call it (fixed-text search in a few folders only)
+  for b in /usr/sbin/lginput2; do [ -f "$b" ] && {
+    for o in $(grep -aob 'startPairing' "$b" 2>/dev/null | cut -d: -f1 | head -n 6); do
+      st_=$(( o > 1500 ? o - 1500 : 0 ))
+      echo "  around startPairing @$o: $(dd if="$b" bs=1 skip=$st_ count=3000 2>/dev/null | tr -c '[:print:]' '\n' | grep -E '^.{3,60}$' | tr '\n' '|' | cut -c1-1500)"
+    done
+    echo "  paths/switches: $(grep -aoE '/(tmp|var|mnt|etc|home)/[A-Za-z0-9_./-]{3,60}|[A-Za-z_]*[Ff]ake[A-Za-z_]*' "$b" 2>/dev/null | sort -u | head -n 60 | tr '\n' ' ' | cut -c1-2500)"; }; done
+  for d in /usr/palm/applications/*emote* /usr/palm/applications/*irstuse* /usr/palm/applications/*airing* /usr/palm/applications/*agic*; do
+    [ -d "$d" ] || continue
+    for f_ in $(grep -rlF 'startPairing' "$d" 2>/dev/null | head -n 3); do echo "  $f_:"; grep -oE '.{0,200}startPairing.{0,300}' "$f_" 2>/dev/null | head -n 3 | cut -c1-520 | sed 's/^/    /'; done
+  done
   # (30 Dec: searching LG's own app files for the pairing call took ~2 min and found nothing – removed, keep this log quick)
 }
 cmd_poll() {   # every 20 s: anything from the control centre?
