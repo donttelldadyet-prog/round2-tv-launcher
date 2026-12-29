@@ -370,3 +370,7 @@ failsafe mode" on normal boots) – to look at.
   What did NOT work: mrcu startPairing / test/startPairing (no single setting accepted – 7,636 tried on the TV by rcu
   `findkeys`), mrcu test/pair, mrcu hid/connect, restarting the TV. Unpair cause on 29 Dec 21:56: the remote's own
   Back-combo (pairing_history "UNPAIR(KEY_BACK)") – a guest/staff holding Back + another key.
+- **Staff tools › "Re-pair Magic Remote" (LG, rooted; TV 1.0.306, 30 Dec 2am, owner):** the recipe above as one button. Staff hold
+  Home + Settings 5 s until the remote blinks, press OK on the item (with the LG ThinQ phone app if the remote is dead), then press
+  the remote's wheel every 2 s. Helper `round2d.sh rcpair`: scan up to 75 s for "LGE MR…/LG MR…/MRnn", pair, connect as input,
+  check `getConnectionStatus`, retry once; progress lines in /var/lib/webosbrew/round2/rcpair.txt, shown as toasts. Only OK starts it.
