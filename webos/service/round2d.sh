@@ -483,7 +483,8 @@ status_report() {   # the Diagnostics screen's checks, as text (sent with the "l
   for f in /usr/share/luna-service2/services.d/* /usr/share/dbus-1/system-services/*; do
     case "${f##*/}" in *mrcu*|*emote*|*luetooth*|*btservice*|*agic*|*rcu*) echo "  service: ${f##*/} · $(grep -h -m1 '^Exec' "$f" 2>/dev/null | cut -c1-140)";; esac
   done
-  echo "  allowed calls: $(grep -rhoa 'com\.webos\.service\.\(mrcu\|bluetooth2\|bluetooth\|btcontroller\|rcu\)[a-zA-Z0-9_./*-]*' /usr/share/luna-service2 2>/dev/null | sort -u | tr '\n' ' ' | cut -c1-1800)"
+  echo "  Magic Remote calls: $(grep -rhoa 'com\.webos\.service\.mrcu/[a-zA-Z0-9_./*-]*' /usr/share/luna-service2 2>/dev/null | sort -u | tr '\n' ' ' | cut -c1-1800)"
+  echo "  Bluetooth calls: $(grep -rhoa 'com\.webos\.service\.bluetooth2/[a-zA-Z0-9_./*-]*' /usr/share/luna-service2 2>/dev/null | grep -i 'pair\|gap\|adapter\|hid' | sort -u | tr '\n' ' ' | cut -c1-1200)"
   for b in $(grep -h -m1 '^Exec' /usr/share/luna-service2/services.d/*mrcu* 2>/dev/null | sed 's/^Exec=//; s/ .*//' | sort -u); do
     [ -f "$b" ] && echo "  pairing words in $b: $(grep -aoE '/?[A-Za-z]*([Pp]air|[Rr]egist)[A-Za-z/]*' "$b" 2>/dev/null | sort -u | head -n 40 | tr '\n' ' ' | cut -c1-900)"
   done
@@ -513,6 +514,22 @@ cmd_poll() {   # every 20 s: anything from the control centre?
       { printf '{"t":{".sv":"timestamp"},"v":"%s","log":"' "$(app_ver)"; cat "$CFG/diag.tmp"; printf '"}'; } > "$CFG/diag.json"
       curl -s -m 20 $K -X PUT -H 'Content-Type: application/json' --data-binary @"$CFG/diag.json" "$FB/r2/$2/$1/diag.json" >/dev/null 2>&1 && log "log sent to the control centre"
       rm -f "$CFG/diag.tmp" "$CFG/diag.json" ;;
+    rcu)   # owner, 29 Dec: Vale's IR receiver is broken, so the Magic Remote can't pair the normal way. The control centre
+           # sends ONE call to the Magic Remote service (com.webos.service.mrcu) only: method letters and / only, payload
+           # plain JSON written with ' for ", letters, digits and :{},. only – the replies (up to 90 s, so the remote's wheel can be pressed while
+           # the TV listens) come back as this TV's log
+      rm_=$(printf '%s\n' "$c" | field m); rp_=$(printf '%s\n' "$c" | field p); rn_=$(printf '%s\n' "$c" | num n)
+      case "$rm_" in ''|*[!a-zA-Z/]*) log "rcu refused: bad method"; return 0 ;; esac
+      [ -n "$rp_" ] || rp_='{}'; case "$rp_" in *[!a-zA-Z0-9:{}\',.\ _-]*) log "rcu refused: bad payload"; return 0 ;; esac
+      rp_=$(printf '%s' "$rp_" | tr "'" '"')   # the payload travels with ' for " (a " would end the command's field)
+      rn_=${rn_:-1}; [ "$rn_" -ge 1 ] 2>/dev/null && [ "$rn_" -le 6 ] || rn_=1
+      ( out=$(luna-send -n "$rn_" -w 90000 -f "luna://com.webos.service.mrcu/${rm_#/}" "$rp_" 2>&1 | head -c 6000)
+        log "rcu ${rm_#/} $rp_ -> $(printf '%s' "$out" | tr '\n' ' ' | tr -s ' ' | cut -c1-300)"
+        printf '%s\n' "===== MAGIC REMOTE CALL $(date '+%d/%m %H:%M:%S') ${rm_#/} $rp_ (replies wanted: $rn_)" "$out" | awk '{gsub(/\\/,"\\\\"); gsub(/"/,"\\\""); gsub(/[\001-\037]/," "); printf "%s\\n", $0}' > "$CFG/rcu.tmp"
+        { printf '{"t":{".sv":"timestamp"},"v":"%s","log":"' "$(app_ver)"; cat "$CFG/rcu.tmp"; printf '"}'; } > "$CFG/rcu.json"
+        curl -s -m 20 $K -X PUT -H 'Content-Type: application/json' --data-binary @"$CFG/rcu.json" "$FB/r2/$2/$1/diag.json" >/dev/null 2>&1
+        rm -f "$CFG/rcu.tmp" "$CFG/rcu.json" ) </dev/null >/dev/null 2>&1 &
+      log "rcu ${rm_#/} sent (waiting for up to $rn_ replies, 90 s)" ;;
     alerttest)   # owner, 4 Nov: which way of drawing our card shows over Netflix? The control centre picks the version;
                  # it's installed if needed, then shown with a test card (OK closes it; it reports like a real one)
       ta=$(printf '%s\n' "$c" | field app); tr=$(printf '%s\n' "$c" | field raise)
