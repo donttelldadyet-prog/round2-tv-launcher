@@ -361,3 +361,12 @@ failsafe mode" on normal boots) – to look at.
   returnValue true and change nothing; a TV restart keeps the bond but no connection. `startPairing` / `test/startPairing` still
   "Invalid Parameter" (also with `address`). lginput2 has no JSON schema strings (json-c); setting names still unknown.
   The BT device list also holds guests' phones paired in the past – don't copy it anywhere.
+- **✅ FIXED 30 Dec 1:52am – recipe that re-pairs an LG Magic Remote with NO IR (helper 1.0.301+, engine 95e08db3+):**
+  1. On the remote: hold Home + Settings (MR23; older: Home + Back) 5 s until it blinks, then press the wheel every ~2 s.
+  2. `tvlog` rcu `bluetooth/adapter/startDiscovery {}` then `bluetooth/device/getStatus {'subscribe':true}` n=4 → find "LGE MRxx" + address.
+  3. `bluetooth/adapter/pair {'address':'<addr>','subscribe':true}` n=2 → `"request":"endPairing"` (still pressing the wheel).
+  4. `bluetooth/hid/connect {'address':'<addr>'}` → "Already connected" = good. Check `getConnectionStatus` → connected:true,
+     isBleRemocon:true. (Vale's MR23 = 00:00:00:4d:61:0b – its normal address since 20 Jul, not damaged.)
+  What did NOT work: mrcu startPairing / test/startPairing (no single setting accepted – 7,636 tried on the TV by rcu
+  `findkeys`), mrcu test/pair, mrcu hid/connect, restarting the TV. Unpair cause on 29 Dec 21:56: the remote's own
+  Back-combo (pairing_history "UNPAIR(KEY_BACK)") – a guest/staff holding Back + another key.
