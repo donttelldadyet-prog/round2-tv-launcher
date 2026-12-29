@@ -491,6 +491,10 @@ status_report() {   # the Diagnostics screen's checks, as text (sent with the "l
   echo "  Bluetooth devices: $(ls /var/lib/bluetooth/*/ 2>/dev/null | tr '\n' ' ' | cut -c1-300)"
   # 29 Dec: startPairing / test/startPairing answer "Invalid Parameter" – the setting names they take, from the service's own words
   for b in /usr/sbin/lginput2; do [ -f "$b" ] && echo "  setting words in $b: $(grep -aoE '"?[a-z][a-zA-Z0-9_]{2,28}"?' "$b" 2>/dev/null | tr -d '"' | grep -E '[Pp]air|[Aa]ddr|[Mm]ac|[Tt]ype|[Mm]ode|[Tt]ime|[Rr]emote|[Dd]evice|[Hh]id|[Dd]iscover|[Ss]can|[Bb]le|rcu|[Rr]emocon|[Ii]nternal|[Aa]uto' | sort -u | head -n 260 | tr '\n' ' ' | cut -c1-5000)"; done
+  # 30 Dec: "Invalid Parameter" comes from the service's JSON rules – print the rules stored inside it, and words h–z
+  for b in /usr/sbin/lginput2; do [ -f "$b" ] && {
+    echo "  JSON rules in $b:"; grep -aoE '\{ *"(type|properties|required|additionalProperties)"[^\x00]{0,700}' "$b" 2>/dev/null | grep -i 'propert' | head -n 40 | cut -c1-700 | sed 's/^/    /'
+    echo "  words h-z: $(grep -aoE '"?[h-z][a-zA-Z0-9_]{2,28}"?' "$b" 2>/dev/null | tr -d '"' | grep -E '[Pp]air|[Aa]ddr|[Tt]ype|[Mm]ode|[Tt]ime|[Rr]emote|[Dd]evice|[Dd]iscover|[Ss]can|[Bb]le|[Ii]nternal|[Aa]uto|[Ss]tep|[Ff]orce|[Ff]ake' | sort -u | head -n 220 | tr '\n' ' ' | cut -c1-4000)"; }; done
   # (30 Dec: searching LG's own app files for the pairing call took ~2 min and found nothing – removed, keep this log quick)
 }
 cmd_poll() {   # every 20 s: anything from the control centre?
@@ -526,7 +530,8 @@ cmd_poll() {   # every 20 s: anything from the control centre?
       [ -n "$rp_" ] || rp_='{}'; case "$rp_" in *[!a-zA-Z0-9:{}\',.\ _-]*) log "rcu refused: bad payload"; return 0 ;; esac
       rp_=$(printf '%s' "$rp_" | tr "'" '"')   # the payload travels with ' for " (a " would end the command's field)
       rn_=${rn_:-1}; [ "$rn_" -ge 1 ] 2>/dev/null && [ "$rn_" -le 6 ] || rn_=1
-      ( out=$(luna-send -n "$rn_" -w 90000 -f "luna://com.webos.service.mrcu/${rm_#/}" "$rp_" 2>&1 | head -c 6000)
+      svc_=com.webos.service.mrcu; mm_=${rm_#/}; case "$mm_" in bluetooth/*) svc_=com.webos.service.bluetooth2; mm_=${mm_#bluetooth/};; esac   # 30 Dec: Bluetooth too
+      ( out=$(luna-send -n "$rn_" -w 90000 -f "luna://$svc_/$mm_" "$rp_" 2>&1 | head -c 6000)
         log "rcu ${rm_#/} $rp_ -> $(printf '%s' "$out" | tr '\n' ' ' | tr -s ' ' | cut -c1-300)"
         printf '%s\n' "===== MAGIC REMOTE CALL $(date '+%d/%m %H:%M:%S') ${rm_#/} $rp_ (replies wanted: $rn_)" "$out" | awk '{gsub(/\\/,"\\\\"); gsub(/"/,"\\\""); gsub(/[\001-\037]/," "); printf "%s\\n", $0}' > "$CFG/rcu.tmp"
         { printf '{"t":{".sv":"timestamp"},"v":"%s","log":"' "$(app_ver)"; cat "$CFG/rcu.tmp"; printf '"}'; } > "$CFG/rcu.json"
