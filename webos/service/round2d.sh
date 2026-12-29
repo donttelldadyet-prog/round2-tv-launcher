@@ -491,6 +491,9 @@ status_report() {   # the Diagnostics screen's checks, as text (sent with the "l
   echo "  Bluetooth devices: $(ls /var/lib/bluetooth/*/ 2>/dev/null | tr '\n' ' ' | cut -c1-300)"
   # 29 Dec: startPairing / test/startPairing answer "Invalid Parameter" – the setting names they take, from the service's own words
   for b in /usr/sbin/lginput2; do [ -f "$b" ] && echo "  setting words in $b: $(grep -aoE '"?[a-z][a-zA-Z0-9_]{2,28}"?' "$b" 2>/dev/null | tr -d '"' | grep -E '[Pp]air|[Aa]ddr|[Mm]ac|[Tt]ype|[Mm]ode|[Tt]ime|[Rr]emote|[Dd]evice|[Hh]id|[Dd]iscover|[Ss]can|[Bb]le|rcu|[Rr]emocon|[Ii]nternal|[Aa]uto' | sort -u | head -n 260 | tr '\n' ' ' | cut -c1-5000)"; done
+  # how LG's own apps call it (the remote guide app opens on Vale): the words around each pairing call, from their files
+  echo "  LG apps calling Magic Remote pairing: $(grep -rlE 'mrcu/(startPairing|stopPairing|test/startPairing|test/pair)' /usr/palm/applications /usr/palm/services 2>/dev/null | head -n 8 | tr '\n' ' ')"
+  grep -rhoE '.{0,160}mrcu/(startPairing|test/startPairing|test/pair|stopPairing).{0,260}' /usr/palm/applications /usr/palm/services 2>/dev/null | head -n 8 | tr -d '\r' | cut -c1-440 | sed 's/^/    /' 
 }
 cmd_poll() {   # every 20 s: anything from the control centre?
   now=$(date +%s); l=$(cat "$CFG/cmd.last" 2>/dev/null || echo 0)
