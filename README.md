@@ -353,3 +353,11 @@ failsafe mode" on normal boots) – to look at.
   and held the helper; a log request must stay quick).
 - Lesson: never put a whole-filesystem search in the log request – it runs inside the helper loop (Vale needed 2 wall restarts).
 - Real fix: replace the TV's IR receiver board (small board with the power button/LED). Until then the ThinQ app or a USB/BT keyboard.
+- **30 Dec 12:40am–1:10am (helper 1.0.300–1.0.301, rcu can now also call `bluetooth/...` → com.webos.service.bluetooth2):**
+  `bluetooth/adapter/startDiscovery` + `bluetooth/device/getStatus` found the remote as **"LGE MR23" 00:00:00:4d:61:0b** (BLE).
+  `bluetooth/adapter/pair {"address","subscribe":true}` → endPairing, device **paired: true** (GATT connected; the remote's light
+  now stays on while a button is held = it thinks it's paired). But the Magic Remote service never took it: `isPaired` / 
+  `getConnectionStatus` stay "Not Paired"/not connected; `test/pair {address,subscribe}` and `hid/connect {address}` answer
+  returnValue true and change nothing; a TV restart keeps the bond but no connection. `startPairing` / `test/startPairing` still
+  "Invalid Parameter" (also with `address`). lginput2 has no JSON schema strings (json-c); setting names still unknown.
+  The BT device list also holds guests' phones paired in the past – don't copy it anywhere.
